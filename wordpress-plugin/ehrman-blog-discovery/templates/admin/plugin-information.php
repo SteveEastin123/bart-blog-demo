@@ -10,7 +10,7 @@ namespace EhrmanBlogDiscovery;
 $ehrman_blog_discovery_status = is_array( $ehrman_blog_discovery_context['status'] ?? null ) ? $ehrman_blog_discovery_context['status'] : array();
 ?>
 <div class="wrap">
-	<h1><?php esc_html_e( 'Info & Documentation', 'ehrman-blog-discovery' ); ?></h1>
+	<h1><?php esc_html_e( 'Guide & System Info', 'ehrman-blog-discovery' ); ?></h1>
 	<section aria-labelledby="ehrman-publisher-guide-label">
 		<h2 id="ehrman-publisher-guide-label"><?php esc_html_e( 'Ehrman Blog Publisher Guide', 'ehrman-blog-discovery' ); ?></h2>
 		<p>

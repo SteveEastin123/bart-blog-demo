@@ -49,7 +49,7 @@ final class Admin_Menu {
 			self::ORGANIZATION => array( __( 'Manage Topics', 'ehrman-blog-discovery' ), array( Topic_Organization_Page::class, 'render' ) ),
 			self::ANALYTICS    => array( __( 'AI Analytics', 'ehrman-blog-discovery' ), array( AI_Analytics_Page::class, 'render' ) ),
 			self::SETTINGS     => array( __( 'Settings', 'ehrman-blog-discovery' ), array( Plugin::instance(), 'render_admin_page' ) ),
-			self::INFORMATION  => array( __( 'Info & Documentation', 'ehrman-blog-discovery' ), array( Plugin::instance(), 'render_information_page' ) ),
+			self::INFORMATION  => array( __( 'Guide & System Info', 'ehrman-blog-discovery' ), array( Plugin::instance(), 'render_information_page' ) ),
 		);
 		foreach ( $pages as $slug => $page ) {
 			$label = self::METADATA === $slug ? Post_Ingestion_Admin_Status::menu_title( $page[0] ) : $page[0];

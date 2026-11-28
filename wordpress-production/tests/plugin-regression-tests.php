@@ -91,7 +91,7 @@ try {
 		}
 		$assert( str_contains( $info, number_format_i18n( Database::counts()['external_posts'] ) ), 'Information page lost the current post count.' );
 		$assert( ! str_contains( $info, 'type="radio"' ) && ! str_contains( $info, '<form' ), 'Information page is not read-only.' );
-		$assert( str_contains( $info, 'Info &amp; Documentation' ), 'The information heading is missing.' );
+		$assert( str_contains( $info, '<h1>Guide &amp; System Info</h1>' ), 'The guide and system information heading is missing.' );
 		$assert( strpos( $info, 'Ehrman Blog Publisher Guide' ) < strpos( $info, 'System Information' ), 'Documentation must precede system information.' );
 		foreach ( array( 'html', 'pdf' ) as $extension ) {
 			$guide = 'docs/ehrman_blog_publisher_guide.' . $extension;

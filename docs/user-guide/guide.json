@@ -14,7 +14,7 @@
           ["<a href=\"#manage\"><b><u>Blog Search > Manage Topics</u></b></a>", "Maintain Subject Areas, Categories, Topics, and the links between them."],
           ["<a href=\"#analytics\"><b><u>Blog Search > AI Analytics</u></b></a>", "Review Ask AI usage, metadata-generation activity, and estimated costs."],
           ["<a href=\"#settings\"><b><u>Blog Search > Settings</u></b></a>", "Set the default generation mode and enable or disable organization deletion."],
-          ["<a href=\"#system-status\"><b><u>Blog Search > Info &amp; Documentation</u></b></a>", "Read or download this guide and check system information."]
+          ["<a href=\"#system-status\"><b><u>Blog Search > Guide &amp; System Info</u></b></a>", "Read or download this guide and check system information."]
         ]},
         {"type": "p", "text": "Sign in using your own WordPress account. These management screens require appropriate administrator permissions. Contact your site administrator if a menu or action is unavailable."},
         {"type": "h2", "id": "search-metadata", "text": "1.2 What Is Search Metadata?"},
@@ -28,12 +28,19 @@
       "intro": "Open Posts > Add Post and work down the form.",
       "blocks": [
         {"type": "steps", "items": [
-          "Enter the <b>Title</b>, select the <b>Author</b>, and enter the article in <b>Post</b>.",
-          "Below the article, find <b>Metadata Generation</b>. Choose <b>Manual</b> to review generated metadata before approving it, or <b>Automatic</b> to have it generated and approved after publication. The current site default is marked <b>(site default)</b>.",
+          "Enter the <b>Title</b>, select the <b>Author</b>, and enter the article in <b>Post</b>."
+        ]},
+        {"type": "image", "file": "post-fields.png", "height": 520, "caption": "Title, Author, and Post at the top of the Add Post form."},
+        {"type": "page_break"},
+        {"type": "steps", "start": 2, "items": [
+          "Below the article, find <b>Metadata Generation</b>. Choose <b>Manual</b> to review generated metadata before approving it, or <b>Automatic</b> to have it generated and approved after publication. The current site default is marked <b>(site default)</b>."
+        ]},
+        {"type": "image", "file": "metadata-mode.png", "height": 100, "caption": "Choose Manual or Automatic before publishing."},
+        {"type": "steps", "start": 3, "items": [
           "In the <b>Publish</b> panel below the mode choice, use <b>Save Draft</b> while working and <b>Preview</b> to check the article. To schedule it, edit the date beside <b>Publish immediately</b>.",
           "Select <b>Publish</b>, or <b>Schedule</b> for a future date. Continue with <a href=\"#publishing-modes\">Manual (2.2)</a> or <a href=\"#automatic-publishing\">Automatic (2.3)</a> below."
         ]},
-        {"type": "image", "file": "publishing-controls.png", "height": 310, "caption": "The mode choice and native Publish controls now appear below the Post editor, before Post Metadata."},
+        {"type": "image", "file": "publish-panel.png", "height": 245, "caption": "Use the Publish panel to save, preview, publish, or schedule the article."},
         {"type": "note", "text": "The mode choice is saved with this post and is locked after first publication. Changing the site default affects new posts, not previously published articles."}
       ]
     },
@@ -176,7 +183,7 @@
       ]
     },
     {
-      "id": "delete-export", "section": "4. Managing Topics", "title": "4.4 Delete carefully; export the outline",
+      "id": "delete-export", "section": "4. Managing Topics", "title": "4.4 Delete carefully",
       "blocks": [
         {"type": "h2", "text": "Deletion is different from unlinking"},
         {"type": "steps", "items": [
@@ -189,10 +196,22 @@
           "Deleting a <b>Category</b> is blocked if a Topic would lose its last Category. Link those Topics to another Category first.",
           "Deleting a <b>Topic</b> is blocked while it is assigned to posts. It does not silently strip that Topic from articles."
         ]},
-        {"type": "note", "text": "These deletions cannot be undone on this screen. They do not delete WordPress articles or other linked records. Use unlinking when you only want to reorganize an item."},
-        {"type": "h2", "text": "Download a PDF or CSV"},
-        {"type": "image", "file": "export.png", "height": 180, "caption": "The Export tab provides a readable PDF or a spreadsheet-friendly CSV."},
-        {"type": "p", "text": "Choose <b>Export</b>, then <b>Entire structure</b> or <b>Selected Subject Areas</b>. Check one or more areas for a selection, then choose <b>Download PDF</b> or <b>Download CSV</b>. Both are alphabetical; shared items repeat under each parent. Unlinked Categories and Topics are omitted. This outline is not a backup of posts, metadata, or vectors."}
+        {"type": "note", "text": "These deletions cannot be undone on this screen. They do not delete WordPress articles or other linked records. Use unlinking when you only want to reorganize an item."}
+      ]
+    },
+    {
+      "id": "export", "section": "4. Managing Topics", "title": "4.5 Export the structure",
+      "intro": "Open Blog Search > Manage Topics and select the Export tab to download the Subject Area, Category, and Topic structure.",
+      "blocks": [
+        {"type": "image", "file": "export.png", "height": 235, "caption": "The Export tab provides a readable PDF or a spreadsheet-friendly CSV."},
+        {"type": "steps", "items": [
+          "Choose <b>Entire structure</b> to include all Subject Areas, or <b>Selected Subject Areas</b> to export only part of the structure.",
+          "If you choose <b>Selected Subject Areas</b>, check one or more areas to include.",
+          "Select <b>Download PDF</b> for a readable document, or <b>Download CSV</b> for a spreadsheet-friendly file."
+        ]},
+        {"type": "h2", "text": "What the export includes"},
+        {"type": "p", "text": "Both formats list Subject Areas, Categories, and Topics alphabetically. Shared items repeat under each parent. Unlinked Categories and Topics are omitted."},
+        {"type": "note", "text": "This outline is not a backup of posts, metadata, or vectors."}
       ]
     },
     {
@@ -251,11 +270,11 @@
           "A failed attempt may still have a recorded charge. Follow any warning about missing usage or incomplete estimates.",
           "Cost history can remain after an article is deleted. Deleting an article does not undo earlier API spending."
         ]},
-        {"type": "note", "text": "To create or review metadata from Blog Search > Post Metadata, see <a href=\"#manual\">Section 3.1</a>. For unexpected costs, missing usage, or persistent errors, follow <a href=\"#system-status\">the support guidance in Section 6.2</a>."}
+        {"type": "note", "text": "To create or review metadata from Blog Search > Post Metadata, see <a href=\"#manual\">Section 3.1</a>."}
       ]
     },
     {
-      "id": "settings", "section": "6. Settings, Info & Documentation", "title": "6.1 Set the site defaults",
+      "id": "settings", "section": "6. Settings", "title": "6.1 Set the site defaults",
       "intro": "Open Blog Search > Settings. These administrator settings control the default metadata workflow and whether organization items may be deleted.",
       "blocks": [
         {"type": "image", "file": "settings.png", "height": 245, "caption": "Both settings use radio buttons and save immediately. This demo has Automatic and Enabled selected; your site's choices may differ."},
@@ -272,10 +291,13 @@
       ]
     },
     {
-      "id": "system-status", "section": "6. Settings, Info & Documentation", "title": "6.2 Find documentation and system info",
-      "intro": "Open Blog Search > Info &amp; Documentation. This read-only page provides the publisher guide and information about the installed plugin and search index.",
+      "id": "system-status", "section": "7. Guide & System Info", "title": "7.1 Read or download the publisher guide",
+      "intro": "Open Blog Search > Guide &amp; System Info to find the publisher guide.",
       "blocks": [
         {"type": "p", "text": "Select <b>Read Guide</b> to open the Ehrman Blog Publisher Guide in a new browser tab, or <b>Download PDF</b> to keep a copy for offline reading or printing. Both copies are included with the installed plugin."},
+        {"type": "image", "file": "guide-buttons.png", "height": 48, "display_width": 260, "caption": "Read online or download a PDF copy."},
+        {"type": "h2", "id": "system-information", "text": "7.2 View system information"},
+        {"type": "p", "text": "The System Information table on the same screen describes the installed plugin and search index. These values are read-only."},
         {"type": "table", "widths": [0.28, 0.72], "headers": ["Status item", "What it means"], "rows": [
           ["Plugin version", "The installed plugin release. Include this when reporting a problem."],
           ["Schema version", "The version of the plugin's database structure. This is not the WordPress or MariaDB version."],
@@ -283,17 +305,7 @@
           ["Import state", "The recorded state of the search-data import. Complete does not mean every new post has metadata or a completed vector."],
           ["Imported posts", "The number of article records in the discovery index. It is not a count of every WordPress post or draft."],
           ["Topics / Secondary keywords", "The vocabulary records stored in the search index, not the number of assignments to individual articles."]
-        ]},
-        {"type": "h2", "text": "Use the right screen for the question"},
-        {"type": "bullets", "items": [
-          "Is this article ready for search? Use <a href=\"#metadata-status\">Post Metadata</a> and check both its metadata and vector status.",
-          "What did generation cost? Use <a href=\"#analytics\">AI Analytics</a> and select the relevant date range.",
-          "Why is a Delete button disabled? Check Allow Deletion, then read the item's safeguard message in <a href=\"#delete-export\">Manage Topics</a>."
-        ]},
-        {"type": "h2", "text": "When to contact your site administrator"},
-        {"type": "p", "text": "Ask for help if generation stays stuck, retries repeatedly fail, the database is unavailable, or an expected action is missing. An unexpected import state or count also needs investigation; do not rebuild or reload data as a routine publishing step."},
-        {"type": "p", "text": "Include the article title when relevant, the exact message, the approximate time, and the plugin version. A screenshot can help, but do not include passwords or API keys."},
-        {"type": "note", "text": "Installation, AI-account configuration, backups, and infrastructure troubleshooting are covered by the separate developer documentation."}
+        ]}
       ]
     }
   ]

@@ -40,7 +40,7 @@ const samples = process.argv[2] ? JSON.parse(fs.readFileSync(process.argv[2], 'u
     const menuItems = await menu.locator('.wp-submenu li:not(.wp-submenu-head) a').allTextContents();
     assert.equal(menuItems.length, 5);
     assert.match(menuItems[0], /^Post Metadata/);
-    assert.deepEqual(menuItems.slice(1), ['Manage Topics', 'AI Analytics', 'Settings', 'Info & Documentation']);
+    assert.deepEqual(menuItems.slice(1), ['Manage Topics', 'AI Analytics', 'Settings', 'Guide & System Info']);
     const slugs = ['ehrman-post-ingestion', 'ehrman-search-organization', 'ehrman-ai-analytics', 'ehrman-blog-discovery', 'ehrman-info-documentation'];
     assert.deepEqual(await menu.locator('.wp-submenu li:not(.wp-submenu-head) a').evaluateAll(links => links.map(link => link.getAttribute('href'))), slugs.map(slug => 'admin.php?page=' + slug));
     assert.equal(await page.locator('#menu-tools a[href*="page=ehrman-"]').count(), 0, 'Plugin pages remain under Tools');
@@ -134,7 +134,7 @@ const samples = process.argv[2] ? JSON.parse(fs.readFileSync(process.argv[2], 'u
 
       await page.goto(base + '/wp-admin/admin.php?page=ehrman-info-documentation');
       const info = page.locator('#wpbody-content .wrap').first();
-      assert.equal(await info.getByRole('heading', { name: 'Info & Documentation', exact: true }).count(), 1);
+      assert.equal(await info.getByRole('heading', { name: 'Guide & System Info', exact: true }).count(), 1);
       assert.equal(await info.getByRole('row').filter({ has: page.getByRole('rowheader', { name: 'Import state', exact: true }) }).getByRole('cell').innerText(), 'Complete');
       assert.equal(await info.getByRole('rowheader').count(), 7);
       assert.equal(await info.locator('form, input, select').count(), 0, 'Information page contains settings controls');
@@ -152,7 +152,8 @@ const samples = process.argv[2] ? JSON.parse(fs.readFileSync(process.argv[2], 'u
     assert.equal(new URL(guide.url()).origin, new URL(base).origin);
     assert.equal(await guide.locator('table[aria-label="Quick Guide"] a').count(), 6);
     assert.equal(await guide.getByRole('heading', { name: '1. Introduction', exact: true }).count(), 1);
-    assert.equal(await guide.locator('nav[aria-label="Table of Contents"] a').count(), 21);
+    assert.equal(await guide.locator('nav[aria-label="Table of Contents"] a').count(), 25);
+    assert.equal(await guide.getByRole('heading', { name: '7. Guide & System Info', exact: true }).count(), 1);
     assert(await guide.locator('img').evaluateAll(images => images.length > 0 && images.every(image => image.complete && image.naturalWidth > 0)));
     await guide.close();
     const downloadPromise = page.waitForEvent('download');

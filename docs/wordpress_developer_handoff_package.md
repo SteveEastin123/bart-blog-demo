@@ -14,7 +14,7 @@ this review does not certify the final delivery archive or production deployment
 The plugin contains Keyword Search, Browse Topics, the selected title-and-summary semantic Ask AI search, autocomplete, result ranking, category filtering, database integration, data importing, REST endpoints, and administrative tools.
 
 The **Blog Search** administration menu groups **Post Metadata** (the default),
-**Manage Topics**, **AI Analytics**, **Settings**, and **Info & Documentation**. These screens
+**Manage Topics**, **AI Analytics**, **Settings**, and **Guide & System Info**. These screens
 remain restricted to administrators with `manage_options`. Existing plugin
 `tools.php?page=...` links redirect to their `admin.php?page=...` equivalents;
 WordPress's other Tools entries are unchanged.
@@ -134,7 +134,7 @@ Include the database schema and technical architecture as appendices.
 ### Initial Data Installation
 
 **Blog Search > Settings** provides the administrator-only Manual/Automatic
-metadata default and Allow Deletion controls. **Blog Search > Info & Documentation**
+metadata default and Allow Deletion controls. **Blog Search > Guide & System Info**
 provides database information, record counts, and the bundled publisher guide
 with Read Guide and Download PDF links. Keep the plugin's `docs/` directory in
 the installation package; the guide works without the demo theme or demo URLs.
@@ -448,7 +448,7 @@ These materials allow the developers to verify that their implementation behaves
 
 - Publisher-facing [Ehrman Blog Publisher Guide](user-guide/ehrman_blog_publisher_guide.html),
   plus its PDF at `output/pdf/ehrman_blog_publisher_guide.pdf`. Both are also bundled
-  in the plugin's `docs/` directory for its Info & Documentation page. Deliver both;
+  in the plugin's `docs/` directory for its Guide & System Info page. Deliver both;
   see [guide maintenance instructions](user-guide/README.md) for rebuilding them.
 - Live demonstration website
 - Companion demo theme as an optional visual reference

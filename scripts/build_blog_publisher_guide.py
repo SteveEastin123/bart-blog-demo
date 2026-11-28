@@ -58,10 +58,10 @@ def paragraph(text, style="body"):
     return Paragraph(text, STYLES[style])
 
 
-def list_flow(items, numbered, width):
+def list_flow(items, numbered, width, start=1):
     return ListFlowable(
         [ListItem(paragraph(text), spaceAfter=7) for text in items],
-        bulletType="1" if numbered else "bullet", start="1" if numbered else None,
+        bulletType="1" if numbered else "bullet", start=str(start) if numbered else None,
         leftIndent=17, bulletFontName=FONT, bulletFontSize=10, bulletColor=ACCENT,
         bulletOffsetY=0, spaceAfter=0,
     )
@@ -95,7 +95,7 @@ def pdf_blocks(block, width):
         style = "task" if "id" in block else ("body" if kind == "p" else kind)
         return [(paragraph(block["text"], style), HEADING_SPACE_AFTER if kind == "h2" else 8)]
     if kind in ("steps", "bullets"):
-        return [(list_flow(block["items"], kind == "steps", width), 4)]
+        return [(list_flow(block["items"], kind == "steps", width, block.get("start", 1)), 4)]
     if kind == "table":
         return [(table_flow(block, width), 10)]
     if kind == "image":
@@ -118,14 +118,29 @@ def pdf_blocks(block, width):
     raise ValueError(f"Unknown guide block: {kind}")
 
 
+def pdf_pages(guide):
+    """Split long tasks only at explicit PDF breaks, preserving logical headings."""
+    pages = []
+    for page in guide["pages"]:
+        current = {**page, "blocks": []}
+        for block in page["blocks"]:
+            if block["type"] == "page_break":
+                pages.append(current)
+                current = {**page, "blocks": [], "intro": "", "continued": True}
+            else:
+                current["blocks"].append(block)
+        pages.append(current)
+    return pages
+
+
 def contents_sections(guide):
     """Derive both contents formats from the printed headings and page order."""
     sections = []
-    for page_number, page in enumerate(guide["pages"], 2):
+    for page_number, page in enumerate(pdf_pages(guide), 2):
         if not sections or sections[-1]["title"] != page["section"]:
             sections.append({"title": page["section"], "target": "section-" + page["id"],
                              "page": page_number, "children": []})
-        if page["title"] != page["section"]:
+        if page["title"] != page["section"] and not page.get("continued"):
             sections[-1]["children"].append({"title": page["title"], "target": page["id"], "page": page_number})
         for block in page["blocks"]:
             if block["type"] == "h2" and "id" in block:
@@ -139,7 +154,7 @@ def pdf_footer(c, guide, page_number):
     c.setFillColor(MUTED)
     c.setFont(FONT, 8)
     c.drawString(MARGIN, 25, guide["title"] + " | " + guide["date"])
-    c.drawRightString(WIDTH - MARGIN, 25, f'{page_number} / {len(guide["pages"]) + 1}')
+    c.drawRightString(WIDTH - MARGIN, 25, f'{page_number} / {len(pdf_pages(guide)) + 1}')
 
 
 def pdf_contents(c, guide):
@@ -193,13 +208,14 @@ def build_pdf(guide):
     c.setSubject(guide["subtitle"])
     measurements = [pdf_contents(c, guide)]
     previous_section = None
-    for number, page in enumerate(guide["pages"], 2):
-        c.bookmarkPage(page["id"])
+    for number, page in enumerate(pdf_pages(guide), 2):
+        if not page.get("continued"):
+            c.bookmarkPage(page["id"])
         if page["section"] != previous_section:
             section_key = "section-" + page["id"]
             c.bookmarkPage(section_key)
             c.addOutlineEntry(page["section"], section_key, 0)
-        if page["title"] != page["section"]:
+        if page["title"] != page["section"] and not page.get("continued"):
             c.addOutlineEntry(page["title"], page["id"], 1)
         previous_section = page["section"]
         y = 766
@@ -212,7 +228,8 @@ def build_pdf(guide):
         c.line(MARGIN, y, WIDTH - MARGIN, y)
         y -= 12
         if page["title"] != page["section"]:
-            title = paragraph(html.escape(page["title"]), "task")
+            title_text = page["title"] + (" (continued)" if page.get("continued") else "")
+            title = paragraph(html.escape(title_text), "task")
             _, height = title.wrap(CONTENT, HEIGHT)
             title.drawOn(c, MARGIN, y - height)
             y -= height + 12
@@ -243,23 +260,29 @@ def build_pdf(guide):
     return measurements
 
 
-def image_html(filename, caption):
+def image_html(filename, caption, display_width=None):
     encoded = base64.b64encode((SOURCE / "images" / filename).read_bytes()).decode("ascii")
-    return f'<figure><img src="data:image/png;base64,{encoded}" alt="{html.escape(caption)}"><figcaption>{html.escape(caption)}</figcaption></figure>'
+    size = f' width="{int(display_width)}"' if display_width is not None else ""
+    return f'<figure><img src="data:image/png;base64,{encoded}" alt="{html.escape(caption)}"{size}><figcaption>{html.escape(caption)}</figcaption></figure>'
 
 
 def html_block(block, heading_level=4):
     kind = block["type"]
+    if kind == "page_break":
+        return ""
     if kind == "h2":
+        if "id" in block:
+            heading_level = 3
         anchor = f' id="{html.escape(block["id"], quote=True)}"' if "id" in block else ""
         return f'<h{heading_level}{anchor}>{block["text"]}</h{heading_level}>'
     if kind in ("p", "note"):
         return f'<p class="{kind}">{block["text"]}</p>'
     if kind in ("steps", "bullets"):
         tag = "ol" if kind == "steps" else "ul"
-        return f'<{tag}>' + "".join(f'<li>{item}</li>' for item in block["items"]) + f'</{tag}>'
+        start = f' start="{int(block["start"])}"' if kind == "steps" and "start" in block else ""
+        return f'<{tag}{start}>' + "".join(f'<li>{item}</li>' for item in block["items"]) + f'</{tag}>'
     if kind == "image":
-        return image_html(block["file"], block["caption"])
+        return image_html(block["file"], block["caption"], block.get("display_width"))
     if kind == "split":
         return '<div class="split">' + image_html(block["file"], block["caption"]) + html_block({"type": "steps", "items": block["items"]}, heading_level) + '</div>'
     if kind == "table":

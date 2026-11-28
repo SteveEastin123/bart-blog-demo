@@ -70,7 +70,7 @@ and experimental search methods. Developer regression tests are delivered separa
 6. Use `[ehrman_browse_topics]`, `[ehrman_keyword_search]`, and `[ehrman_ask_ai]`
    on WordPress pages. Canonical managed URLs are `/browse-topics/`,
    `/keyword-search/`, and `/ask-ai/`.
-7. Check Blog Search > Info & Documentation for database status and the publisher guide (HTML/PDF). Use Blog Search > Settings for publishing defaults and deletion controls. Keep the plugin's docs directory when packaging or installing it.
+7. Check Blog Search > Guide & System Info for database status and the publisher guide (HTML/PDF). Use Blog Search > Settings for publishing defaults and deletion controls. Keep the plugin's docs directory when packaging or installing it.
    Leave Manual selected unless Automatic is intended and cron is configured.
 
 Use the accompanying developer handoff and post-ingestion guides for installation

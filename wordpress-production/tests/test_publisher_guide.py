@@ -43,7 +43,8 @@ class PublisherGuideTests(unittest.TestCase):
         self.assertIn("<title>Ehrman Blog Publisher Guide</title>", html)
         self.assertNotIn("Settings and Status", html)
         self.assertIn("Blog Search > Settings", html)
-        self.assertIn("Blog Search > Info &amp; Documentation", html)
+        self.assertIn("Blog Search > Guide &amp; System Info", html)
+        self.assertNotIn("Info &amp; Documentation", html)
         self.assertIn("Download PDF", html)
         self.assertIn('aria-label="Quick Guide"', html)
         self.assertIn("What Is Search Metadata?", html)
@@ -68,16 +69,16 @@ class PublisherGuideTests(unittest.TestCase):
             previous = page["section"]
         self.assertEqual(expected_ids, parser.ids)
         self.assertTrue(parser.links)
-        self.assertEqual(22, len(expected_contents))
-        self.assertEqual(expected_contents, parser.links[:22])
-        self.assertEqual(["#publish", "#manual", "#manage", "#analytics", "#settings", "#system-status"], parser.links[22:28])
+        self.assertEqual(25, len(expected_contents))
+        self.assertEqual(expected_contents, parser.links[:25])
+        self.assertEqual(["#publish", "#manual", "#manage", "#analytics", "#settings", "#system-status"], parser.links[25:31])
         for link in parser.links:
             self.assertTrue(link.startswith("#") and link[1:] in parser.ids, link)
         self.assertTrue(parser.images)
         self.assertTrue(all(image.startswith("data:image/") for image in parser.images))
-        self.assertEqual(6, len(set(page["section"] for page in source["pages"])))
+        self.assertEqual(7, len(set(page["section"] for page in source["pages"])))
         self.assertEqual(1, parser.heading_levels.count(1))
-        self.assertEqual(7, parser.heading_levels.count(2))
+        self.assertEqual(8, parser.heading_levels.count(2))
         self.assertEqual("1. Introduction", source["pages"][0]["title"])
         for previous, current in zip(parser.heading_levels, parser.heading_levels[1:]):
             self.assertLessEqual(current, previous + 1, "Heading levels must not be skipped")
@@ -90,11 +91,51 @@ class PublisherGuideTests(unittest.TestCase):
             if page["title"] != page["section"]:
                 titles.append(page["title"])
             titles.extend(block["text"] for block in page["blocks"] if "id" in block)
-        self.assertEqual([2, 3, 2, 4, 3, 2], [len(titles) for titles in groups.values()])
+        self.assertEqual([2, 3, 2, 5, 3, 1, 2], [len(titles) for titles in groups.values()])
         for section_number, (section, titles) in enumerate(groups.items(), 1):
             self.assertTrue(section.startswith(f"{section_number}. "), section)
             for subsection_number, title in enumerate(titles, 1):
                 self.assertTrue(title.startswith(f"{section_number}.{subsection_number} "), title)
+
+    def test_settings_and_documentation_have_separate_sections(self):
+        source = json.loads((ROOT / "docs/user-guide/guide.json").read_text(encoding="utf-8"))
+        pages = {page["id"]: page for page in source["pages"]}
+        self.assertEqual("6. Settings", pages["settings"]["section"])
+        self.assertEqual("6.1 Set the site defaults", pages["settings"]["title"])
+        self.assertEqual("7. Guide & System Info", pages["system-status"]["section"])
+        self.assertEqual("7.1 Read or download the publisher guide", pages["system-status"]["title"])
+        self.assertNotIn("Section 6.2", json.dumps(source))
+        blocks = pages["system-status"]["blocks"]
+        self.assertEqual(["p", "image", "h2", "p", "table"], [block["type"] for block in blocks])
+        self.assertIn("Read Guide", blocks[0]["text"])
+        self.assertIn("Download PDF", blocks[0]["text"])
+        self.assertEqual("guide-buttons.png", blocks[1]["file"])
+        self.assertEqual("system-information", blocks[2]["id"])
+        self.assertEqual("7.2 View system information", blocks[2]["text"])
+        html = (PLUGIN_DOCS / "ehrman_blog_publisher_guide.html").read_text(encoding="utf-8")
+        self.assertIn('<h3 id="system-information">7.2 View system information</h3>', html)
+        self.assertIn('width="260"', html)
+        for phrase in ("Use the right screen for the question", "When to contact your site administrator",
+                       "Installation, AI-account configuration", "the support guidance in Section"):
+            self.assertNotIn(phrase, json.dumps(source))
+
+    def test_deletion_and_export_are_separate_tasks(self):
+        source = json.loads((ROOT / "docs/user-guide/guide.json").read_text(encoding="utf-8"))
+        pages = {page["id"]: page for page in source["pages"]}
+        deletion = pages["delete-export"]
+        export = pages["export"]
+        self.assertEqual("4.4 Delete carefully", deletion["title"])
+        self.assertEqual("4.5 Export the structure", export["title"])
+        self.assertEqual(deletion["section"], export["section"])
+        self.assertEqual(source["pages"].index(deletion) + 1, source["pages"].index(export))
+        self.assertNotIn("Download", json.dumps(deletion))
+        for phrase in ("Allow Deletion", "last Category", "assigned to posts", "unlinking"):
+            self.assertIn(phrase, json.dumps(deletion))
+        for phrase in ("Entire structure", "Selected Subject Areas", "Download PDF", "Download CSV",
+                       "alphabetically", "Unlinked Categories and Topics", "not a backup"):
+            self.assertIn(phrase, json.dumps(export))
+        self.assertTrue(any(block.get("file") == "export.png" for block in export["blocks"]))
+        self.assertNotIn("Permanently Delete", json.dumps(export))
 
     def test_manual_publishing_and_metadata_page_are_separate_workflows(self):
         source = json.loads((ROOT / "docs/user-guide/guide.json").read_text(encoding="utf-8"))
@@ -123,14 +164,26 @@ class PublisherGuideTests(unittest.TestCase):
         source = json.loads((ROOT / "docs/user-guide/guide.json").read_text(encoding="utf-8"))
         pages = {page["id"]: page for page in source["pages"]}
         form = pages["publish"]
-        steps = next(block["items"] for block in form["blocks"] if block["type"] == "steps")
+        steps = [item for block in form["blocks"] if block["type"] == "steps" for item in block["items"]]
         self.assertIn("Title", steps[0])
         self.assertIn("Metadata Generation", steps[1])
         self.assertIn("site default", steps[1])
         self.assertIn("Publish", steps[2])
         self.assertIn('href="#publishing-modes"', steps[3])
         self.assertIn('href="#automatic-publishing"', steps[3])
-        self.assertTrue(any(block.get("file") == "publishing-controls.png" for block in form["blocks"]))
+        self.assertEqual([1, 2, 3], [block.get("start", 1) for block in form["blocks"] if block["type"] == "steps"])
+        after_step = 0
+        screenshots = []
+        for block in form["blocks"]:
+            if block["type"] == "steps":
+                after_step += len(block["items"])
+            elif block["type"] == "image":
+                screenshots.append((after_step, block["file"]))
+        self.assertEqual([(1, "post-fields.png"), (2, "metadata-mode.png"), (4, "publish-panel.png")], screenshots)
+        self.assertEqual(1, sum(block["type"] == "page_break" for block in form["blocks"]))
+        html = (PLUGIN_DOCS / "ehrman_blog_publisher_guide.html").read_text(encoding="utf-8")
+        self.assertIn('<ol start="2">', html)
+        self.assertIn('<ol start="3">', html)
         automatic = pages["automatic-publishing"]
         self.assertEqual("2.3 Publish with Automatic metadata", automatic["title"])
         steps = next(block["items"] for block in automatic["blocks"] if block["type"] == "steps")
