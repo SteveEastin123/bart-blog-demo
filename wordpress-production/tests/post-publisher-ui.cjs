@@ -15,6 +15,7 @@ let authorId = 0;
   cli(['eval', 'if (!defined("DISABLE_WP_CRON") || !DISABLE_WP_CRON || !defined("WP_HTTP_BLOCK_EXTERNAL") || !WP_HTTP_BLOCK_EXTERNAL) throw new RuntimeException("Isolated site required.");']);
   fs.mkdirSync(output, { recursive: true });
   const oldMode = JSON.parse(cli(['eval', 'echo wp_json_encode(get_option("ehrman_ingestion_default_mode",false));']));
+  const layoutUser = JSON.parse(cli(['eval', '$u=get_user_by("login",getenv("WORDPRESS_ADMIN_USER"));echo wp_json_encode(array("id"=>$u->ID,"layout"=>get_user_option("screen_layout_post",$u->ID)));']));
   const credentials = docker(['printenv', 'WORDPRESS_ADMIN_USER', 'WORDPRESS_ADMIN_PASSWORD']).split(/\r?\n/);
   const browser = await chromium.launch({ channel: 'msedge', headless: true });
   const context = await browser.newContext({ viewport: { width: 1440, height: 1100 } });
@@ -46,7 +47,7 @@ let authorId = 0;
     await route.fulfill({ json: record });
   });
   const panel = page.locator('#ehrman-post-metadata');
-  const publishing = page.locator('#submitdiv');
+  const modeControls = page.locator('#ehrman-post-metadata-mode');
   const button = name => panel.getByRole('button', { name, exact: true });
   async function save(selector) {
     await Promise.all([page.waitForNavigation({ waitUntil: 'load' }), page.locator(selector).click()]);
@@ -84,25 +85,37 @@ let authorId = 0;
     }, null, { timeout: 5000 });
   }
   async function checkModePlacement(target = page) {
-    const mode = target.locator('#submitdiv .ehrman-publisher-mode');
+    const group = target.locator('#post-body-content #ehrman-post-metadata-mode');
+    const mode = group.locator('.ehrman-publisher-mode');
     assert.equal(await target.locator('.ehrman-publisher-mode').count(), 1, 'Duplicate metadata mode controls.');
     assert.equal(await target.locator('#ehrman-post-metadata input[type="radio"]').count(), 0, 'Mode controls remain in the review panel.');
-    assert.equal(await target.locator('#submitdiv input[name="ehrman_publisher_nonce"]').count(), 1);
+    assert.equal(await target.locator('#submitdiv .ehrman-publisher-mode, #submitdiv input[name="ehrman_publisher_nonce"]').count(), 0, 'Mode controls remain in the Publish panel.');
+    assert.equal(await target.locator('form#post input[name="ehrman_publisher_nonce"]').count(), 1);
+    assert.equal(await group.locator('input[name="ehrman_publisher_nonce"]').count(), 1);
     assert.equal(await mode.getByRole('radio').count(), 2);
+    const groupBox = await group.boundingBox();
     const modeBox = await mode.boundingBox();
-    const actionsBox = await target.locator('#major-publishing-actions').boundingBox();
-    const publishBox = await target.locator('#submitdiv').boundingBox();
-    assert(modeBox.y + modeBox.height <= actionsBox.y, 'Mode choice is not above Publish/Update.');
-    assert(modeBox.x >= publishBox.x && modeBox.x + modeBox.width <= publishBox.x + publishBox.width, 'Mode choice escapes Publish panel.');
+    const titleBox = await target.locator('#titlediv').boundingBox();
     const editorBox = await target.locator('#postdivrich').boundingBox();
     const reviewBox = await target.locator('#ehrman-post-metadata').boundingBox();
-    assert(reviewBox.y >= editorBox.y + editorBox.height, 'Metadata review moved above the editor.');
+    const publishBox = await target.locator('#submitdiv').boundingBox();
+    assert(groupBox.y >= editorBox.y + editorBox.height + 16, 'Mode choice is not below the article editor.');
+    assert(reviewBox.y >= groupBox.y + groupBox.height, 'Mode choice is not before metadata review.');
+    assert(publishBox.y >= groupBox.y + groupBox.height, 'Publish panel is not below the metadata mode choice.');
+    assert(reviewBox.y >= publishBox.y + publishBox.height, 'Publish panel is not before metadata review.');
+    assert(Math.abs(publishBox.x - titleBox.x) <= 1 && Math.abs(publishBox.width - titleBox.width) <= 1, 'Publish panel does not align with the main form.');
+    assert.equal(await target.locator('#post-body.columns-1').count(), 1, 'Publisher is not using the native one-column layout.');
+    assert.equal(await target.locator('input[name="screen_columns"][value="2"]').count(), 0, 'Publisher still offers a two-column layout.');
+    assert(Math.abs(groupBox.x - titleBox.x) <= 1 && Math.abs(groupBox.width - titleBox.width) <= 1, 'Mode group does not align with the main form.');
+    assert(modeBox.x >= groupBox.x && modeBox.x + modeBox.width <= groupBox.x + groupBox.width, 'Mode choice escapes its field group.');
+    assert.equal(await target.locator('#submitdiv #publish').count(), 1, 'Publish/Update moved out of its native panel.');
   }
   const typography = locator => locator.evaluate(element => {
     const style = getComputedStyle(element);
     return { family: style.fontFamily, size: style.fontSize, weight: style.fontWeight };
   });
   try {
+    cli(['eval', `update_user_option(${layoutUser.id},"screen_layout_post",2);`]);
     cli(['option', 'update', 'ehrman_ingestion_default_mode', 'automatic']);
     authorId = Number(cli(['eval', '$id=wp_insert_user(array("user_login"=>"publisher-author-".wp_generate_uuid4(),"user_pass"=>wp_generate_password(),"display_name"=>"Publisher Author Fixture","role"=>"author"));if(is_wp_error($id))throw new RuntimeException($id->get_error_message());echo $id;']));
     assert(authorId > 0);
@@ -124,7 +137,7 @@ let authorId = 0;
     assert(await page.locator('#menu-media > a').isVisible(), 'Media Library navigation was removed.');
     assert.equal(await page.locator('#categorydiv, #tagsdiv-post_tag').count(), 0);
     assert.equal(await panel.getByRole('combobox').count(), 0);
-    assert(await publishing.getByRole('radio', { name: 'Automatic (site default)', exact: true }).isChecked());
+    assert(await modeControls.getByRole('radio', { name: 'Automatic (site default)', exact: true }).isChecked());
     for (const width of [1440, 390, 320]) {
       await page.setViewportSize({ width, height: 1100 });
       await checkModePlacement();
@@ -132,12 +145,18 @@ let authorId = 0;
       await page.screenshot({ path: path.join(output, 'publisher-new-' + width + '.png'), fullPage: true });
     }
     await page.setViewportSize({ width: 1440, height: 1100 });
+    await page.locator('.edit-timestamp').click();
+    await page.locator('#timestampdiv').waitFor({ state: 'visible' });
+    await page.locator('.cancel-timestamp').click();
+    await page.locator('.edit-visibility').click();
+    await page.locator('#post-visibility-select').waitFor({ state: 'visible' });
+    await page.locator('.cancel-post-visibility').click();
     assert(await button('Create Metadata').isDisabled());
     await checkTitleLabel();
     const headingStyle = await typography(page.locator('.ehrman-post-heading'));
     assert.equal(headingStyle.size, '14px');
     assert.equal(headingStyle.weight, '600');
-    for (const selector of ['#title-prompt-text', '#ehrman-post-author label', '#submitdiv h2', '#ehrman-post-metadata h2']) {
+    for (const selector of ['#title-prompt-text', '#ehrman-post-author label', '#submitdiv h2', '#ehrman-post-metadata h2', '.ehrman-publisher-mode legend']) {
       assert.deepEqual(await typography(page.locator(selector)), headingStyle, 'Inconsistent heading: ' + selector);
     }
     for (const action of [page.locator('#save-post'), page.locator('#post-preview'), page.locator('#publish'), button('Create Metadata')]) {
@@ -146,7 +165,7 @@ let authorId = 0;
     const history = panel.getByRole('link', { name: 'Open Post Metadata', exact: true });
     assert.equal(await history.getAttribute('href'), record.reviewUrl);
     assert.equal(await history.evaluate(element => getComputedStyle(element).marginTop), '16px');
-    await publishing.getByRole('radio', { name: 'Manual', exact: true }).check();
+    await modeControls.getByRole('radio', { name: 'Manual', exact: true }).check();
     await page.locator('#post_author_override').selectOption(String(authorId));
     await page.locator('#title').fill('Native publisher UI fixture');
     await checkTitleLabel();
@@ -154,7 +173,7 @@ let authorId = 0;
     await page.locator('#content').fill('<p>Native publisher <strong>content</strong> and <a href="https://example.test/">link</a>.</p><p><img src="' + base + '/wp-includes/images/w-logo-blue.png" alt="Publisher image fixture" width="24" height="24" /></p>');
     await save('#save-post');
     await checkTitleLabel();
-    assert(await publishing.getByRole('radio', { name: 'Manual', exact: true }).isChecked());
+    assert(await modeControls.getByRole('radio', { name: 'Manual', exact: true }).isChecked());
     await checkModePlacement();
     assert.equal(cli(['post', 'meta', 'get', String(postId), '_ehrman_form_editor']), '1');
     assert.equal(cli(['post', 'get', String(postId), '--field=post_status']), 'draft');
@@ -177,7 +196,7 @@ let authorId = 0;
     assert.equal(cli(['post', 'get', String(postId), '--field=post_author']), String(authorId));
     assert.equal(cli(['post', 'meta', 'get', String(postId), '_ehrman_metadata_mode']), 'manual');
     assert.equal(cli(['eval', `$db=EhrmanBlogDiscovery\\Database::client();$table=EhrmanBlogDiscovery\\Database::tables()["ingestion_drafts"];echo $db->get_var($db->prepare("SELECT COUNT(*) FROM %i WHERE wordpress_post_id=%d",$table,${postId}));`]), '0');
-    assert(await publishing.getByRole('radio', { name: 'Manual', exact: true }).isDisabled());
+    assert(await modeControls.getByRole('radio', { name: 'Manual', exact: true }).isDisabled());
     await button('Create Metadata').waitFor({ state: 'visible' });
     await page.waitForFunction(() => !window.EhrmanPostPublisher.read().isDirty);
     assert(await button('Create Metadata').isEnabled());
@@ -247,6 +266,7 @@ let authorId = 0;
     assert.equal(await panel.getByLabel('Description', { exact: true }).inputValue(), 'Explains the revised publisher description.');
     acceptDialog = true;
     await panel.getByRole('button', { name: 'Remove topic: ' + topics[1], exact: true }).click();
+    await panel.getByRole('button', { name: 'Restore topic: ' + topics[1], exact: true }).waitFor({ state: 'visible' });
     assert.equal(await panel.getByRole('button', { name: 'Add topic', exact: true }).count(), 1);
     assert.equal(await panel.getByRole('button', { name: 'Add keyword', exact: true }).count(), 1);
     await button('Approve and Add to Search').click();
@@ -282,7 +302,7 @@ let authorId = 0;
     await checkTitleLabel(plainPage);
     await checkAuthorPlacement(plainPage);
     await checkModePlacement(plainPage);
-    assert(await plainPage.locator('#submitdiv').getByRole('radio', { name: 'Manual', exact: true }).isChecked());
+    assert(await plainPage.locator('#ehrman-post-metadata-mode').getByRole('radio', { name: 'Manual', exact: true }).isChecked());
     assert.equal(await plainPage.locator('#post_author_override').inputValue(), String(authorId));
     assert(await plainPage.locator('#content').isVisible());
     assert(await plainPage.locator('#publish').isEnabled());
@@ -343,9 +363,12 @@ let authorId = 0;
       } finally { await automaticContext.close(); }
     }
     assert.deepEqual(errors, []);
+    assert.equal(cli(['eval', `echo get_user_option("screen_layout_post",${layoutUser.id});`]), '2', 'Publisher changed the stored layout preference.');
     console.log('Native publisher UI: automatic publication returns to Posts with scoped status/link, no-JS and queue failure, unchanged manual review, typography, author, modes, draft/preview/publish and desktop/tablet/mobile: OK');
   } finally {
     await browser.close();
+    if (layoutUser.layout === false) cli(['eval', `delete_user_option(${layoutUser.id},"screen_layout_post");`]);
+    else cli(['eval', `update_user_option(${layoutUser.id},"screen_layout_post",${Number(layoutUser.layout)});`]);
     if (oldMode === false) cli(['option', 'delete', 'ehrman_ingestion_default_mode']);
     else cli(['option', 'update', 'ehrman_ingestion_default_mode', oldMode]);
     for (const id of ids) cli(['post', 'delete', String(id), '--force']);

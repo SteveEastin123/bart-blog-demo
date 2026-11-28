@@ -68,9 +68,9 @@ class PublisherGuideTests(unittest.TestCase):
             previous = page["section"]
         self.assertEqual(expected_ids, parser.ids)
         self.assertTrue(parser.links)
-        self.assertEqual(21, len(expected_contents))
-        self.assertEqual(expected_contents, parser.links[:21])
-        self.assertEqual(["#publish", "#manual", "#manage", "#analytics", "#settings", "#system-status"], parser.links[21:27])
+        self.assertEqual(22, len(expected_contents))
+        self.assertEqual(expected_contents, parser.links[:22])
+        self.assertEqual(["#publish", "#manual", "#manage", "#analytics", "#settings", "#system-status"], parser.links[22:28])
         for link in parser.links:
             self.assertTrue(link.startswith("#") and link[1:] in parser.ids, link)
         self.assertTrue(parser.images)
@@ -90,11 +90,58 @@ class PublisherGuideTests(unittest.TestCase):
             if page["title"] != page["section"]:
                 titles.append(page["title"])
             titles.extend(block["text"] for block in page["blocks"] if "id" in block)
-        self.assertEqual([2, 2, 2, 4, 3, 2], [len(titles) for titles in groups.values()])
+        self.assertEqual([2, 3, 2, 4, 3, 2], [len(titles) for titles in groups.values()])
         for section_number, (section, titles) in enumerate(groups.items(), 1):
             self.assertTrue(section.startswith(f"{section_number}. "), section)
             for subsection_number, title in enumerate(titles, 1):
                 self.assertTrue(title.startswith(f"{section_number}.{subsection_number} "), title)
+
+    def test_manual_publishing_and_metadata_page_are_separate_workflows(self):
+        source = json.loads((ROOT / "docs/user-guide/guide.json").read_text(encoding="utf-8"))
+        pages = {page["id"]: page for page in source["pages"]}
+        publishing = pages["publishing-modes"]
+        self.assertEqual("2.2 Publish with Manual metadata", publishing["title"])
+        manual_steps = next(block["items"] for block in publishing["blocks"] if block["type"] == "steps")
+        manual_text = " ".join(manual_steps)
+        for text in ("Add/Edit Post screen", "Create Metadata", "Description", "Summary", "Topics",
+                     "Keywords", "Add topic", "Add keyword", "Approve and Add to Search", "same screen"):
+            self.assertIn(text, manual_text)
+        self.assertNotIn("Blog Search > Post Metadata", manual_text)
+        self.assertNotIn('href="#manual"', manual_text)
+        self.assertNotIn("Section 3.1", manual_text)
+        self.assertTrue(any(block.get("file") == "metadata-review.png" for block in publishing["blocks"]))
+        review = pages["manual"]
+        self.assertEqual("3.1 Create and review from Post Metadata", review["title"])
+        self.assertIn("alternative", review["intro"])
+        review_text = " ".join(review["blocks"][0]["items"])
+        for text in ("Blog Search > Post Metadata", "Not generated", "progress page", "Needs approval",
+                     "Review and approve", "review page"):
+            self.assertIn(text, review_text)
+        self.assertFalse(any(block.get("file") == "metadata-review.png" for block in review["blocks"]))
+
+    def test_publishing_order_and_automatic_follow_up(self):
+        source = json.loads((ROOT / "docs/user-guide/guide.json").read_text(encoding="utf-8"))
+        pages = {page["id"]: page for page in source["pages"]}
+        form = pages["publish"]
+        steps = next(block["items"] for block in form["blocks"] if block["type"] == "steps")
+        self.assertIn("Title", steps[0])
+        self.assertIn("Metadata Generation", steps[1])
+        self.assertIn("site default", steps[1])
+        self.assertIn("Publish", steps[2])
+        self.assertIn('href="#publishing-modes"', steps[3])
+        self.assertIn('href="#automatic-publishing"', steps[3])
+        self.assertTrue(any(block.get("file") == "publishing-controls.png" for block in form["blocks"]))
+        automatic = pages["automatic-publishing"]
+        self.assertEqual("2.3 Publish with Automatic metadata", automatic["title"])
+        steps = next(block["items"] for block in automatic["blocks"] if block["type"] == "steps")
+        text = " ".join(steps)
+        for phrase in ("Posts list", "background", "View Metadata", "do not need to keep the editor open"):
+            self.assertIn(phrase, text)
+        self.assertTrue(any(block.get("file") == "automatic-confirmation.png" for block in automatic["blocks"]))
+        notes = " ".join(next(block["items"] for block in automatic["blocks"] if block["type"] == "bullets"))
+        self.assertIn("Schedule", notes)
+        self.assertIn("leaves you in the editor", notes)
+        self.assertIn("Later article edits do not automatically regenerate", notes)
 
 
 if __name__ == "__main__":

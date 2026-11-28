@@ -1,6 +1,6 @@
 <?php
 /**
- * Native publisher metadata preference in the Publish panel.
+ * Native publisher metadata preference below the article editor.
  *
  * @package EhrmanBlogDiscovery
  */
@@ -16,9 +16,9 @@ $modes = array(
 	'manual'    => __( 'Manual', 'ehrman-blog-discovery' ),
 	'automatic' => __( 'Automatic', 'ehrman-blog-discovery' ),
 );
-wp_nonce_field( 'ehrman-publisher-' . $view['post_id'], 'ehrman_publisher_nonce' );
 ?>
-<div class="misc-pub-section">
+<div id="ehrman-post-metadata-mode">
+	<?php wp_nonce_field( 'ehrman-publisher-' . $view['post_id'], 'ehrman_publisher_nonce' ); ?>
 	<fieldset class="ehrman-publisher-mode" <?php disabled( $view['locked'] ); ?>>
 		<legend><?php esc_html_e( 'Metadata Generation', 'ehrman-blog-discovery' ); ?></legend>
 		<?php foreach ( $modes as $value => $label ) : ?>

@@ -23,12 +23,14 @@ final class Post_Publisher {
 		add_filter( 'enter_title_here', array( self::class, 'title_label' ), 10, 2 );
 		add_filter( 'mce_css', array( self::class, 'editor_styles' ) );
 		add_filter( 'wp_editor_settings', array( self::class, 'editor_settings' ), 10, 2 );
+		add_filter( 'screen_layout_columns', array( self::class, 'layout_columns' ) );
+		add_filter( 'get_user_option_screen_layout_post', array( self::class, 'layout_preference' ) );
 		add_action( 'add_meta_boxes_post', array( self::class, 'boxes' ) );
 		add_action( 'admin_enqueue_scripts', array( self::class, 'assets' ) );
 		add_filter( 'admin_body_class', array( self::class, 'body_class' ) );
 		add_action( 'edit_form_after_title', array( self::class, 'author_field' ), 5 );
 		add_action( 'edit_form_after_title', array( self::class, 'content_heading' ) );
-		add_action( 'post_submitbox_misc_actions', array( self::class, 'mode_controls' ) );
+		add_action( 'edit_form_after_editor', array( self::class, 'mode_controls' ) );
 		add_action( 'wp_after_insert_post', array( self::class, 'save_preferences' ), 5, 4 );
 		Post_Publication_Confirmation::register();
 	}
@@ -92,6 +94,29 @@ final class Post_Publisher {
 	}
 
 	/**
+	 * Uses native one-column ordering: article, mode, Publish, then metadata review.
+	 *
+	 * @param array<string,int> $columns Existing screen layouts.
+	 * @return array<string,int>
+	 */
+	public static function layout_columns( array $columns ): array {
+		if ( null !== self::screen_post() ) {
+			$columns['post'] = 1;
+		}
+		return $columns;
+	}
+
+	/**
+	 * Overrides a saved two-column choice only for this form, without changing user settings.
+	 *
+	 * @param mixed $columns Existing user preference.
+	 * @return mixed
+	 */
+	public static function layout_preference( $columns ) {
+		return null !== self::screen_post() ? 1 : $columns;
+	}
+
+	/**
 	 * Locks the saved choice after first publication, including later drafts or restores.
 	 *
 	 * @param WP_Post $post Native post.
@@ -133,7 +158,7 @@ final class Post_Publisher {
 	}
 
 	/**
-	 * Renders the saved mode beside native publishing controls.
+	 * Renders the saved mode below the article editor, before metadata review.
 	 *
 	 * @param WP_Post $post Native post.
 	 */

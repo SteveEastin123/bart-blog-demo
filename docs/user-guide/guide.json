@@ -1,7 +1,7 @@
 {
   "title": "Ehrman Blog Publisher Guide",
   "subtitle": "Publishing Posts, Managing Search Content, and Reviewing AI Usage",
-  "date": "November 27, 2026",
+  "date": "November 28, 2026",
   "pages": [
     {
       "id": "start", "section": "1. Introduction", "title": "1. Introduction",
@@ -24,58 +24,74 @@
       ]
     },
     {
-      "id": "publish", "section": "2. Adding a Post", "title": "2.1 Write and publish an article",
-      "intro": "Open Posts > Add Post. Choose the metadata mode before first publication.",
+      "id": "publish", "section": "2. Adding a Post", "title": "2.1 Complete the Add Post form",
+      "intro": "Open Posts > Add Post and work down the form.",
       "blocks": [
-        {"type": "image", "file": "add-post.png", "height": 350, "caption": "The article form and Publish panel. This example has Manual selected as the site default."},
         {"type": "steps", "items": [
-          "Enter the <b>Title</b>, select the <b>Author</b>, and enter the article in <b>Post</b>. Use Visual for formatted editing; Code exposes the underlying markup.",
-          "Use <b>Save Draft</b> while working and <b>Preview</b> to check the article. To schedule publication, edit the date beside <b>Publish immediately</b>.",
-          "Under <b>Metadata Generation</b>, choose <b>Manual</b> to review before approval, or <b>Automatic</b> to generate and approve without a separate review. The site's current choice is marked <b>(site default)</b>.",
-          "Select <b>Publish</b>, or <b>Schedule</b> for a future date. Metadata is created only after publication, not while the post is a draft."
+          "Enter the <b>Title</b>, select the <b>Author</b>, and enter the article in <b>Post</b>.",
+          "Below the article, find <b>Metadata Generation</b>. Choose <b>Manual</b> to review generated metadata before approving it, or <b>Automatic</b> to have it generated and approved after publication. The current site default is marked <b>(site default)</b>.",
+          "In the <b>Publish</b> panel below the mode choice, use <b>Save Draft</b> while working and <b>Preview</b> to check the article. To schedule it, edit the date beside <b>Publish immediately</b>.",
+          "Select <b>Publish</b>, or <b>Schedule</b> for a future date. Continue with <a href=\"#publishing-modes\">Manual (2.2)</a> or <a href=\"#automatic-publishing\">Automatic (2.3)</a> below."
         ]},
+        {"type": "image", "file": "publishing-controls.png", "height": 310, "caption": "The mode choice and native Publish controls now appear below the Post editor, before Post Metadata."},
         {"type": "note", "text": "The mode choice is saved with this post and is locked after first publication. Changing the site default affects new posts, not previously published articles."}
       ]
     },
     {
-      "id": "publishing-modes", "section": "2. Adding a Post", "title": "2.2 Choose Manual or Automatic",
-      "intro": "Both modes start with the same article form. The difference is whether a person reviews the generated metadata before it is added to search.",
+      "id": "publishing-modes", "section": "2. Adding a Post", "title": "2.2 Publish with Manual metadata",
+      "intro": "With Manual selected, publishing keeps you on the post editor. Complete metadata generation and approval in its Post Metadata panel, below Publish.",
       "blocks": [
-        {"type": "h2", "text": "Manual: review before approval"},
         {"type": "steps", "items": [
-          "Before publishing, select <b>Manual</b> under Metadata Generation. Publish the article when it is ready.",
-          "After publication, select <b>Create Metadata</b> in the editor's Post Metadata panel, or open the article from <b>Blog Search > Post Metadata</b>.",
-          "Wait for generation, review the proposed metadata, and approve it. The vector is created after approval. See <a href=\"#manual\">Section 3.1: Manually create, review, and approve metadata</a> for the detailed review steps."
+          "After publishing, stay on the <b>Add/Edit Post screen</b>. Select <b>Create Metadata</b> and wait for the progress indicator. The generated fields appear in the same panel.",
+          "Read the <b>Description</b> and <b>Summary</b>; correct any inaccurate wording. Check <b>Topics</b> and <b>Keywords</b>. Use the <b>x</b> to remove an unsuitable item; keep at least one topic.",
+          "Use <b>Add topic</b> or <b>Add keyword</b> to select an existing term. Browse or type to filter, then select it. The picker closes; press Add again for another.",
+          "Select <b>Approve and Add to Search</b> on this same screen. The approved metadata is saved, then the vector is created. Check for <b>Complete</b> beside Vector."
         ]},
-        {"type": "h2", "text": "Automatic: generate after publication"},
-        {"type": "steps", "items": [
-          "Before publishing, select <b>Automatic</b>. Publish the article, or schedule it for later publication.",
-          "After first publication, the plugin generates and approves metadata and creates the vector in the background. You return to the Posts list; you do not need to stay on the Add Post screen.",
-          "Use the publication notice's <b>View Metadata</b> link, or return later to <b>Blog Search > Post Metadata</b>. Check completion or respond to any issue using <a href=\"#metadata-status\">the status and follow-up guidance</a>."
-        ]},
-        {"type": "h2", "text": "What stays the same"},
-        {"type": "bullets", "items": [
-          "Publish first. Saving a draft does not generate metadata, and a scheduled post waits until publication.",
-          "Publishing the article and completing its search metadata are separate stages. In Manual mode, the publisher must initiate generation and approve the result.",
-          "Automatic mode normally needs no manual approval, but failures or safeguards may still require attention. Later article edits do not automatically regenerate metadata."
-        ]},
-        {"type": "note", "text": "The site's current mode is marked (site default) in the form. You can override it before first publication; the post's choice is then locked. Administrators set the default in <a href=\"#settings\">Settings (Section 6.1)</a>."}
+        {"type": "image", "file": "metadata-review.png", "height": 380, "caption": "The Post Metadata fields and approval controls in the editor, with illustrative generated content."},
+        {"type": "note", "text": "Drafts cannot generate metadata. For a scheduled Manual post, return after publication to create and approve it. Add topic and Add keyword select existing terms only."}
       ]
     },
     {
-      "id": "manual", "section": "3. Post Metadata", "title": "3.1 Manually create, review, and approve metadata",
-      "intro": "After publishing, use the Post Metadata panel in the editor, or open the post from Blog Search > Post Metadata.",
+      "id": "automatic-publishing", "section": "2. Adding a Post", "title": "2.3 Publish with Automatic metadata",
+      "intro": "With Automatic selected, no separate Create Metadata or approval step is normally needed. You can continue working while the plugin processes the post.",
       "blocks": [
-        {"type": "split", "file": "metadata-review.png", "caption": "Illustrative review in the post editor.", "items": [
-          "Select <b>Create Metadata</b>. Wait for the progress indicator to finish and the generated fields to appear.",
+        {"type": "steps", "items": [
+          "Choose <b>Automatic</b> under Metadata Generation, then select <b>Publish</b> when the article is ready.",
+          "You return to the <b>Posts list</b>. A confirmation notice reports that the article is published and metadata is being generated. The plugin generates and approves the metadata, then creates its vector in the background.",
+          "Continue with other work. To check progress, select <b>View Metadata</b> in the notice, or return later to <b>Blog Search > Post Metadata</b>. You do not need to keep the editor open."
+        ]},
+        {"type": "image", "file": "automatic-confirmation.png", "height": 135, "caption": "After publishing, the Posts list confirms background processing and offers a View Metadata link."},
+        {"type": "h2", "text": "Scheduled posts and follow-up"},
+        {"type": "bullets", "items": [
+          "<b>Schedule</b> saves a future publication time and leaves you in the editor. You may leave the screen; automatic metadata generation starts when the post is actually published.",
+          "Publishing an article does not mean its metadata and vector are already complete. A failure or safeguard may require attention; open the details and follow the message. See <a href=\"#metadata-status\">Section 3.2</a> for status and retry guidance.",
+          "Later article edits do not automatically regenerate metadata in either mode. Save the article first, then revise or regenerate its metadata when the changes warrant it."
+        ]},
+        {"type": "note", "text": "Administrators choose the default generation mode in <a href=\"#settings\">Settings (Section 6.1)</a>. Each new post can override that choice before first publication."}
+      ]
+    },
+    {
+      "id": "manual", "section": "3. Post Metadata", "title": "3.1 Create and review from Post Metadata",
+      "intro": "Blog Search > Post Metadata is a separate screen for working with published posts. Use it to create missing metadata or return to a proposal awaiting approval. This is an alternative to reviewing in the post editor, not an extra publishing step.",
+      "blocks": [
+        {"type": "steps", "items": [
+          "Open <b>Blog Search > Post Metadata</b>. Find the article using <b>Post title</b> or the status and publication-date filters.",
+          "For a post with <b>Not generated</b> status, select <b>Create Metadata</b>. A progress page opens, then displays the generated metadata for review.",
+          "For a post with <b>Needs approval</b> status, select <b>Review and approve</b> to open its existing proposal. You do not need to generate it again.",
           "Read the <b>Description</b> and <b>Summary</b>. Correct inaccurate wording without changing the article itself.",
           "Check <b>Topics</b> and <b>Keywords</b>. Select the <b>x</b> to remove an unsuitable item; restore it if needed.",
           "To add an existing term, select <b>Add topic</b> or <b>Add keyword</b>. Click in the box to browse alphabetically, or type to filter. Select one result; the picker closes. Repeat to add another.",
-          "Select <b>Approve and Add to Search</b>. The plugin saves the approved metadata and then creates the vector."
+          "Select <b>Approve and Add to Search</b> on the review page. The plugin saves the approved metadata and then creates the vector."
         ]},
         {"type": "h2", "text": "Before approving"},
         {"type": "p", "text": "Keep the topics focused on sustained subjects and keywords on meaningful details. Keep at least one topic. The Add controls select existing vocabulary; they do not create new terms."},
-        {"type": "p", "text": "On the separate review page, <b>Save revisions</b> saves your draft without approving it. <b>Regenerate Metadata</b> requests a new proposal and can incur another AI charge. <b>Discard draft</b> discards the metadata proposal, not the WordPress article."}
+        {"type": "h2", "text": "Other review actions"},
+        {"type": "bullets", "items": [
+          "<b>Save revisions</b> saves your draft without approving it.",
+          "<b>Regenerate Metadata</b> requests a new proposal and can incur another AI charge.",
+          "<b>Discard draft</b> discards the metadata proposal, not the WordPress article."
+        ]},
+        {"type": "note", "text": "For posts already approved, or for generation and vector errors, see <a href=\"#metadata-status\">Section 3.2</a>."}
       ]
     },
     {
@@ -235,7 +251,7 @@
           "A failed attempt may still have a recorded charge. Follow any warning about missing usage or incomplete estimates.",
           "Cost history can remain after an article is deleted. Deleting an article does not undo earlier API spending."
         ]},
-        {"type": "note", "text": "To act on a post, use <a href=\"#manual\">Section 3.1: Manually create, review, and approve metadata</a>. For unexpected costs, missing usage, or persistent errors, follow <a href=\"#system-status\">the support guidance in Section 6.2</a>."}
+        {"type": "note", "text": "To create or review metadata from Blog Search > Post Metadata, see <a href=\"#manual\">Section 3.1</a>. For unexpected costs, missing usage, or persistent errors, follow <a href=\"#system-status\">the support guidance in Section 6.2</a>."}
       ]
     },
     {
@@ -248,7 +264,7 @@
           "<b>Manual:</b> the publisher creates and reviews metadata, then approves it. The vector is generated after approval.",
           "<b>Automatic:</b> the plugin generates and approves metadata and creates the vector after a new post is first published."
         ]},
-        {"type": "p", "text": "This sets the default for new posts. Each post can override it before first publication. Changing the site default does not process existing articles or change an already saved per-post choice. See <a href=\"#publishing-modes\">Section 2.2</a> for the publishing workflows."},
+        {"type": "p", "text": "This sets the default for new posts. Each post can override it before first publication. Changing the site default does not process existing articles or change an already saved per-post choice. See <a href=\"#publishing-modes\">Manual (Section 2.2)</a> and <a href=\"#automatic-publishing\">Automatic (Section 2.3)</a> for the publishing workflows."},
         {"type": "h2", "text": "Allow Deletion"},
         {"type": "p", "text": "<b>Disabled</b>, the initial default, prevents deletion of Subject Areas, Categories, and Topics. <b>Enabled</b> makes deletion available to administrators, subject to confirmation and the <a href=\"#delete-export\">safeguards in Section 4.4</a>. It does not delete anything by itself."},
         {"type": "h2", "text": "Confirm that a change was saved"},

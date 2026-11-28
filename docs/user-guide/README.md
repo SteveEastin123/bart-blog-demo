@@ -14,8 +14,14 @@ The Quick Guide links WordPress screens to their instructions; the contents and
 PDF bookmarks navigate the document's full structure. Contents entries are
 generated from the same headings in both formats, with page numbers in the PDF.
 Main section headings are larger than task titles and subheadings, and HTML
-groups related tasks under each section heading. Adding a Post explains both
-modes; Post Metadata owns detailed review and follow-up steps.
+groups related tasks under each section heading. Section 2 follows the form's
+vertical order: article fields, Metadata Generation choice, Publish controls,
+then Post Metadata. Section 2.1 covers completing the form; 2.2 covers the complete
+Manual workflow in the Add/Edit Post screen; 2.3 covers Automatic publication,
+the return to the Posts list, and optional status checks.
+Section 3.1 covers the separate Blog Search > Post Metadata entry point; it is an
+alternative, not a required next step after publishing. Section 3.2 covers status
+and follow-up actions.
 
 Headings have more space above than below so they stay visually attached to the
 content they introduce. PDF in-task headings use an 18-point gap above and a
@@ -28,7 +34,7 @@ and major sections. Keep the existing type sizes when adjusting page layouts.
 - `../../output/pdf/ehrman_blog_publisher_guide.pdf`: sharing/printing copy.
 - `ehrman_blog_publisher_guide.html`: self-contained, editable HTML, including images.
 - `guide.json`: canonical wording and page structure for rebuilding both formats.
-- `images/`: screenshots captured from local sites on November 27, 2026.
+- `images/`: screenshots captured from local sites on November 27-28, 2026.
 
 Include the PDF and HTML in the developer handoff's user-documentation materials.
 The source content, images, and builder remain in the repository for maintenance.
@@ -79,8 +85,17 @@ the redundant Search button when live suggestions are available.
 The Settings controls image was captured read-only from the normal local demo
 at commit `e8e9b65`; its selected modes are illustrative, not recommended defaults.
 All other images originated from the isolated test site.
-The review example uses a simulated metadata response, explicitly labeled as
-illustrative in the guide; it is not a quality assessment of AI-generated content.
+The November 28 publishing screenshots show the current single-column form,
+with Metadata Generation before Publish and Post Metadata after it.
+`publishing-controls.png` shows the actual mode and Publish panels;
+`metadata-review.png` shows illustrative AI output in the real editor component,
+with its text areas resized using their native handles for a readable capture;
+`automatic-confirmation.png` shows the actual Posts-list notice after publishing
+an Automatic-mode fixture. No automatic worker ran: external requests and cron
+were disabled. Section 2.2 identifies the review screenshot as the post editor,
+not the separate Post Metadata screen described in Section 3.1.
+The earlier `add-post.png` and `publishing-mode.png` are retained as source
+references but are no longer displayed in the guide.
 Analytics show an empty reporting history. No paid AI calls were made, no Render
 changes were made, and temporary demonstration posts were removed from the
 isolated test database. The normal local demo's posts were not modified.

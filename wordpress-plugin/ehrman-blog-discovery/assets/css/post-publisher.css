@@ -2,11 +2,15 @@
 	padding-top: 16px;
 }
 .ehrman-post-publisher #titlediv,
-.ehrman-post-publisher #ehrman-post-author {
+.ehrman-post-publisher #ehrman-post-author,
+.ehrman-post-publisher #ehrman-post-metadata-mode {
 	background: #fff;
 	border: 1px solid #c3c4c7;
 	padding: 16px;
 	margin-bottom: 20px;
+}
+.ehrman-post-publisher #ehrman-post-metadata-mode {
+	margin-top: 20px;
 }
 .ehrman-post-publisher #titlediv #title {
 	font-size: 22px;
@@ -96,13 +100,15 @@
 	border: 0;
 }
 .ehrman-publisher-mode legend {
-	font-size: 13px;
+	font-size: 14px;
 	font-weight: 600;
+	line-height: 1.4;
 	padding: 0;
 	margin-bottom: 10px;
 }
 .ehrman-publisher-mode label {
 	display: flex;
+	font-size: 14px;
 	align-items: center;
 	gap: 6px;
 	margin: 0 0 8px;
