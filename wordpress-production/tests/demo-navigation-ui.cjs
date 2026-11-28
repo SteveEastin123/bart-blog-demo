@@ -6,25 +6,57 @@ const { chromium } = require('../../node_modules/playwright-core');
 const { base, outputFor } = require('./browser-config.cjs');
 const output = outputFor('demo-navigation-ui');
 const choices = [['Browse Topics', 'browse-topics'], ['Keyword Search', 'keyword-search'], ['Ask AI', 'ask-ai']];
+const viewports = [1920, 1440, 1280, 1024, 768, 390, 320];
+
+async function checkNavigation(page, width, current = null) {
+  const nav = page.getByRole('navigation', { name: 'Primary navigation', exact: true });
+  assert.deepEqual(await nav.locator(':scope > *').allTextContents(),
+    ['Join!', 'Recent Posts', 'Browse Topics', 'Keyword Search', 'Ask AI', 'Forum', 'About Blog', 'About Bart', 'Help']);
+  assert.deepEqual(await nav.locator('a').allTextContents(), choices.map(([label]) => label));
+  assert.deepEqual(await nav.locator('[aria-current="page"]').allTextContents(), current ? [current] : []);
+  assert.equal(await page.locator('.ehrman-home-search, header details, header summary, [data-ehrman-search-menu]').count(), 0);
+  assert.equal(await page.locator('header input[type="search"], .ehrman-site-search').count(), 0);
+  assert.equal(await page.locator('script[src*="/ehrman-discovery-demo/assets/js/navigation.js"]').count(), 0);
+  assert.equal(await nav.locator('a[href*="structure-review"]').count(), 0);
+  for (const item of await nav.locator('.is-disabled').all()) {
+    assert.equal(await item.getAttribute('aria-disabled'), 'true');
+    assert.equal(await item.getAttribute('href'), null);
+    assert.equal(await item.getAttribute('tabindex'), null);
+  }
+  for (const [label, slug] of choices) {
+    const link = nav.getByRole('link', { name: label, exact: true });
+    assert.equal(new URL(await link.getAttribute('href')).pathname, `/${slug}/`);
+    assert(await link.evaluate(el => el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight), 'Search label overflows.');
+  }
+  const boxes = [];
+  for (const item of await nav.locator(':scope > *').all()) {
+    const box = await item.boundingBox();
+    assert(box && box.x >= 0 && box.x + box.width <= width && box.height >= 44 && box.y + box.height < 950);
+    for (const other of boxes) {
+      assert(box.x >= other.x + other.width - 1 || other.x >= box.x + box.width - 1
+        || box.y >= other.y + other.height - 1 || other.y >= box.y + box.height - 1, 'Navigation items overlap.');
+    }
+    boxes.push(box);
+  }
+  if (current) {
+    assert(await nav.locator('[aria-current="page"]').evaluate(el => getComputedStyle(el).textDecorationLine.includes('underline')));
+  }
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2), 'Page overflows horizontally.');
+  return nav;
+}
 
 (async () => {
   fs.mkdirSync(output, { recursive: true });
   const browser = await chromium.launch({ channel: 'msedge', headless: true });
   const errors = [];
   try {
-    for (const width of [1920, 1440, 1024, 390, 320]) {
+    for (const width of viewports) {
       const context = await browser.newContext({ viewport: { width, height: 950 } });
       const page = await context.newPage();
       page.on('pageerror', error => errors.push(error.message));
       await context.route('**/wp-json/**', route => route.abort());
       await page.goto(base);
-      const search = page.getByRole('navigation', { name: 'Search options', exact: true });
-      assert.deepEqual(await page.locator('nav .is-disabled').allTextContents(),
-        ['Join!', 'Recent Posts', 'Forum', 'About Blog', 'About Bart', 'Help']);
-      assert.equal(await page.locator('header input[type="search"], .ehrman-site-search').count(), 0);
-      assert.equal(await page.locator('header details, header summary, [data-ehrman-search-menu]').count(), 0);
-      assert.equal(await page.locator('script[src*="/ehrman-discovery-demo/assets/js/navigation.js"]').count(), 0);
-      assert.equal(await page.locator('nav a[href*="structure-review"]').count(), 0);
+      const search = await checkNavigation(page, width);
       assert.equal(await page.locator('.ehrman-reviewer-note a').innerText(), 'Reviewer Tools');
       for (const item of await page.locator('nav .is-disabled').all()) {
         assert.equal(await item.getAttribute('aria-disabled'), 'true');
@@ -33,61 +65,53 @@ const choices = [['Browse Topics', 'browse-topics'], ['Keyword Search', 'keyword
         await item.click({ force: true });
         assert.equal(page.url(), `${base}/`);
       }
-      assert.deepEqual(await search.getByRole('link').allTextContents(), choices.map(([label]) => label));
       const searchBox = await search.boundingBox();
       const heroBox = await page.locator('.ehrman-hero').boundingBox();
-      assert(searchBox.y + searchBox.height <= heroBox.y, 'Search links are not above the photo.');
-      const boxes = [];
-      for (const [label, slug] of choices) {
-        const link = search.getByRole('link', { name: label, exact: true });
-        assert.equal(new URL(await link.getAttribute('href')).pathname, `/${slug}/`);
-        const box = await link.boundingBox();
-        assert(box && box.x >= 0 && box.x + box.width <= width && box.height >= 44 && box.y + box.height < 950);
-        assert(await link.evaluate(element => element.scrollWidth <= element.clientWidth && element.scrollHeight <= element.clientHeight), 'Search label overflows.');
-        boxes.push(box);
-      }
-      for (let i = 1; i < boxes.length; i++) {
-        assert(Math.abs(boxes[i].width - boxes[0].width) <= 1, 'Search links have inconsistent widths.');
-        if (width > 640) assert.equal(boxes[i].y, boxes[0].y, 'Desktop search links are not in one row.');
-        else assert(boxes[i].y >= boxes[i - 1].y + boxes[i - 1].height, 'Mobile search links overlap.');
-      }
-      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2));
+      assert(searchBox.y + searchBox.height <= heroBox.y, 'Navigation overlaps the photo.');
       await page.waitForFunction(() => [...document.querySelectorAll('main img')].every(image => image.complete && image.naturalWidth > 0));
       await page.screenshot({ path: path.join(output, `home-${width}.png`) });
-      await search.getByRole('link').first().focus();
+      await search.locator('a').first().focus();
       for (const [label] of choices.slice(1)) {
         await page.keyboard.press('Tab');
         assert(await search.getByRole('link', { name: label, exact: true }).evaluate(el => el === document.activeElement));
       }
-      assert(await search.getByRole('link').last().evaluate(el => parseFloat(getComputedStyle(el).outlineWidth) >= 2));
+      assert(await search.locator('a').last().evaluate(el => parseFloat(getComputedStyle(el).outlineWidth) >= 2));
       await page.keyboard.press('Enter');
       await page.waitForURL('**/ask-ai/');
-      await page.locator('.ehrman-brand').click();
+      await checkNavigation(page, width, 'Ask AI');
+      // Move directly between search pages without returning to the home page.
       for (const [label, slug] of choices) {
         await search.getByRole('link', { name: label, exact: true }).click();
         await page.waitForURL(`**/${slug}/`, { waitUntil: 'load' });
         assert.equal(new URL(page.url()).pathname, `/${slug}/`);
         assert.equal(await page.locator('h1').innerText(), label);
-        assert.equal(await page.locator('header details, header summary, .ehrman-home-search').count(), 0);
-        await page.locator('.ehrman-brand').click();
-        await page.waitForURL(`${base}/`);
+        await checkNavigation(page, width, label);
+        await page.screenshot({ path: path.join(output, `${slug}-${width}.png`) });
       }
+      await search.getByRole('link', { name: 'Browse Topics', exact: true }).click();
+      await page.locator('main a[href*="ebd_subject="]').first().click();
+      await checkNavigation(page, width, 'Browse Topics');
+      await page.locator('.ehrman-brand').click();
+      await page.waitForURL(`${base}/`);
+      await checkNavigation(page, width);
       await page.locator('.ehrman-reviewer-note a').click();
       assert.equal(new URL(page.url()).pathname, '/structure-review/');
+      await checkNavigation(page, width);
       await context.close();
     }
     const plain = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 950 } });
     const page = await plain.newPage();
     await page.goto(base);
     for (const [label, slug] of choices) {
-      await page.getByRole('navigation', { name: 'Search options', exact: true }).getByRole('link', { name: label, exact: true }).click();
+      await page.getByRole('navigation', { name: 'Primary navigation', exact: true }).getByRole('link', { name: label, exact: true }).click();
       assert.equal(new URL(page.url()).pathname, `/${slug}/`);
       assert.equal(await page.locator('h1').innerText(), label);
-      await page.locator('.ehrman-brand').click();
+      await checkNavigation(page, 390, label);
     }
     await plain.close();
     assert.deepEqual(errors, []);
-    console.log('Demo navigation passed: home-page search links, removed dropdown/script, keyboard navigation, canonical page links, brand return path, reviewer body link, desktop/mobile, no-JS, no paid calls.');
+    console.log(JSON.stringify({ status: 'passed', viewports, sharedHeader: true, activePage: true,
+      keyboard: true, noJavaScript: true, disabledPlaceholders: true, paidCalls: 0 }));
   } finally {
     await browser.close();
   }

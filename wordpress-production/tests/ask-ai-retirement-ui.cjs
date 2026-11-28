@@ -59,8 +59,9 @@ const productionOnly = process.argv.includes('--production-only');
     for (const width of [1440, 1024, 390]) {
       await page.setViewportSize({ width, height: 950 });
       await page.goto(base);
-      assert.deepEqual(await page.locator('main .ehrman-home-search a').allTextContents(),
+      assert.deepEqual(await page.locator('header .ehrman-navigation a').allTextContents(),
         ['Browse Topics', 'Keyword Search', 'Ask AI']);
+      assert.equal(await page.locator('.ehrman-home-search').count(), 0);
       assert.equal(await page.locator('.ehrman-reviewer-note a').count(), productionOnly ? 0 : 1);
       assert.equal(await page.locator('header details, header summary').count(), 0);
       assert(!/Ask AI [123]|two alternative AI search methods/i.test(await page.locator('main').innerText()));
