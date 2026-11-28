@@ -9,6 +9,7 @@ const choices = [['Browse Topics', 'browse-topics'], ['Keyword Search', 'keyword
 const viewports = [1920, 1440, 1280, 1024, 768, 390, 320];
 
 async function checkNavigation(page, width, current = null) {
+  await page.mouse.move(0, 0);
   const nav = page.getByRole('navigation', { name: 'Primary navigation', exact: true });
   assert.deepEqual(await nav.locator(':scope > *').allTextContents(),
     ['Join!', 'Recent Posts', 'Browse Topics', 'Keyword Search', 'Ask AI', 'Forum', 'About Blog', 'About Bart', 'Help']);
@@ -22,11 +23,30 @@ async function checkNavigation(page, width, current = null) {
     assert.equal(await item.getAttribute('aria-disabled'), 'true');
     assert.equal(await item.getAttribute('href'), null);
     assert.equal(await item.getAttribute('tabindex'), null);
+    const style = await item.evaluate(el => {
+      const css = getComputedStyle(el);
+      return { color: css.color, cursor: css.cursor, decoration: css.textDecorationLine };
+    });
+    const channels = style.color.match(/\d+/g).map(Number);
+    assert.equal(channels[0], channels[1], 'Disabled items should be neutral gray.');
+    assert.equal(channels[1], channels[2], 'Disabled items should be neutral gray.');
+    assert.equal(style.cursor, 'default');
+    assert.equal(style.decoration, 'none');
   }
+  const disabledColor = await nav.locator('.is-disabled').first().evaluate(el => getComputedStyle(el).color);
   for (const [label, slug] of choices) {
     const link = nav.getByRole('link', { name: label, exact: true });
     assert.equal(new URL(await link.getAttribute('href')).pathname, `/${slug}/`);
     assert(await link.evaluate(el => el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight), 'Search label overflows.');
+    const style = await link.evaluate(el => {
+      const css = getComputedStyle(el);
+      return { color: css.color, cursor: css.cursor, decoration: css.textDecorationLine, background: css.backgroundColor };
+    });
+    assert.notEqual(style.color, disabledColor, 'Clickable and disabled items look alike.');
+    assert.equal(style.cursor, 'pointer');
+    assert(style.decoration.includes('underline'), 'Clickable links must be underlined without hovering.');
+    if (label === current) assert.notEqual(style.background, 'rgba(0, 0, 0, 0)', 'Current page highlight is missing.');
+    else assert.equal(style.background, 'rgba(0, 0, 0, 0)', 'Only the current page should be highlighted.');
   }
   const boxes = [];
   for (const item of await nav.locator(':scope > *').all()) {
@@ -70,6 +90,12 @@ async function checkNavigation(page, width, current = null) {
       assert(searchBox.y + searchBox.height <= heroBox.y, 'Navigation overlaps the photo.');
       await page.waitForFunction(() => [...document.querySelectorAll('main img')].every(image => image.complete && image.naturalWidth > 0));
       await page.screenshot({ path: path.join(output, `home-${width}.png`) });
+      const beforeHover = await search.locator('a').evaluateAll(links => links.map(link => link.getBoundingClientRect().toJSON()));
+      for (const link of await search.locator('a').all()) {
+        await link.hover();
+        assert.deepEqual(await search.locator('a').evaluateAll(links => links.map(item => item.getBoundingClientRect().toJSON())), beforeHover,
+          'Hovering shifts the navigation.');
+      }
       await search.locator('a').first().focus();
       for (const [label] of choices.slice(1)) {
         await page.keyboard.press('Tab');
@@ -111,7 +137,7 @@ async function checkNavigation(page, width, current = null) {
     await plain.close();
     assert.deepEqual(errors, []);
     console.log(JSON.stringify({ status: 'passed', viewports, sharedHeader: true, activePage: true,
-      keyboard: true, noJavaScript: true, disabledPlaceholders: true, paidCalls: 0 }));
+      keyboard: true, noJavaScript: true, disabledPlaceholders: true, linkAffordances: true, stableHover: true, paidCalls: 0 }));
   } finally {
     await browser.close();
   }
