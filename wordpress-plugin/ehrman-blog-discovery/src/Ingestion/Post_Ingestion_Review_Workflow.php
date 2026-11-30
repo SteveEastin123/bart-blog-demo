@@ -85,7 +85,8 @@ final class Post_Ingestion_Review_Workflow {
 			$this->repository->vocabulary(),
 			true,
 			false,
-			Database::text( $draft['title'] ?? null )
+			Database::text( $draft['title'] ?? null ),
+			$this->preserved_text( $draft )
 		);
 		if ( is_wp_error( $checked ) ) {
 			return $checked;
@@ -134,7 +135,8 @@ final class Post_Ingestion_Review_Workflow {
 			$this->repository->vocabulary(),
 			false,
 			false,
-			Database::text( $draft['title'] ?? null )
+			Database::text( $draft['title'] ?? null ),
+			$automatic ? array() : $this->preserved_text( $draft )
 		);
 		if ( is_wp_error( $checked ) ) {
 			return $checked;
@@ -186,6 +188,31 @@ final class Post_Ingestion_Review_Workflow {
 		return null === $stored
 			? new WP_Error( 'ehrman_ingestion_storage_error', __( 'The approved audit record could not be reloaded.', 'ehrman-blog-discovery' ) )
 			: $stored;
+	}
+
+	/**
+	 * Reads unchanged-prose eligibility from approved history, never submitted fields.
+	 *
+	 * @param array<string,mixed> $draft Pending manual revision.
+	 * @return array<string,string> Approved prose, or none for new/generated proposals.
+	 */
+	private function preserved_text( array $draft ): array {
+		$parent_id = Database::integer( $draft['revision_parent_id'] ?? null );
+		if ( $parent_id < 1 || '' !== Database::text( $draft['model'] ?? null ) || '' !== Database::text( $draft['prompt_version'] ?? null ) ) {
+			return array();
+		}
+		$parent = $this->repository->draft( $parent_id );
+		if ( null === $parent || self::STATUS_APPROVED !== $parent['status']
+			|| Database::integer( $draft['wordpress_post_id'] ?? null ) < 1
+			|| Database::integer( $parent['wordpress_post_id'] ?? null ) !== Database::integer( $draft['wordpress_post_id'] ?? null )
+			|| Database::integer( $parent['source_wp_id'] ?? null ) !== Database::integer( $draft['source_wp_id'] ?? null ) ) {
+			return array();
+		}
+		$proposal = $this->validator->decode_proposal( Database::text( $parent['proposal_json'] ?? null ) );
+		return array(
+			'description'   => Database::text( $proposal['description'] ?? null ),
+			'searchSummary' => Database::text( $proposal['searchSummary'] ?? null ),
+		);
 	}
 
 	/**

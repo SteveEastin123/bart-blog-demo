@@ -120,25 +120,29 @@ final class Post_Ingestion_Proposal_Validator {
 	/**
 	 * Validates and canonicalizes a proposal.
 	 *
-	 * @param array<string,mixed> $proposal           Candidate proposal.
-	 * @param array<string,mixed> $vocabulary         Approved topic and keyword vocabulary.
-	 * @param bool                $allow_held         Whether held proposals are valid.
-	 * @param bool                $require_rationales Whether every selected topic requires AI review evidence.
-	 * @param string              $post_title         Post title used to prioritize possible missing-topic warnings.
+	 * @param array<string,mixed>  $proposal           Candidate proposal.
+	 * @param array<string,mixed>  $vocabulary         Approved topic and keyword vocabulary.
+	 * @param bool                 $allow_held         Whether held proposals are valid.
+	 * @param bool                 $require_rationales Whether every selected topic requires AI review evidence.
+	 * @param string               $post_title         Post title used to prioritize possible missing-topic warnings.
+	 * @param array<string,string> $preserved_text     Trusted approved prose eligible for unchanged manual reuse.
 	 * @phpstan-param Vocabulary $vocabulary
 	 * @phpstan-return Proposal|WP_Error
 	 */
-	public function validate( array $proposal, array $vocabulary, bool $allow_held, bool $require_rationales = false, string $post_title = '' ) {
+	public function validate( array $proposal, array $vocabulary, bool $allow_held, bool $require_rationales = false, string $post_title = '', array $preserved_text = array() ) {
 		$description = $this->one_line( Database::text( $proposal['description'] ?? null ) );
 		$summary     = $this->one_line( Database::text( $proposal['searchSummary'] ?? null ) );
 		$status      = sanitize_key( Database::text( $proposal['status'] ?? null ) );
 		$errors      = array();
 		$style_notes = array();
+		// Only unchanged manual prose may retain older house style; required fields and size limits still apply.
+		$preserve_description = ! $require_rationales && isset( $preserved_text['description'] ) && $description === $this->one_line( $preserved_text['description'] );
+		$preserve_summary     = ! $require_rationales && isset( $preserved_text['searchSummary'] ) && $summary === $this->one_line( $preserved_text['searchSummary'] );
 		if ( '' === $description ) {
 			$errors[] = __( 'Description is required.', 'ehrman-blog-discovery' );
 		} elseif ( $this->word_count( $description ) >= 30 ) {
 			$errors[] = __( 'Description must contain fewer than 30 words.', 'ehrman-blog-discovery' );
-		} elseif ( ! $this->has_house_style_opening( $description ) ) {
+		} elseif ( ! $preserve_description && ! $this->has_house_style_opening( $description ) ) {
 			$errors[] = __( 'Description must begin with an approved active, present-tense verb.', 'ehrman-blog-discovery' );
 		}
 		$description_words = $this->word_count( $description );
@@ -153,10 +157,10 @@ final class Post_Ingestion_Proposal_Validator {
 			$errors[] = __( 'Summary is required.', 'ehrman-blog-discovery' );
 		} elseif ( $this->length( $summary ) > 1200 ) {
 			$errors[] = __( 'Summary must not exceed 1,200 characters.', 'ehrman-blog-discovery' );
-		} elseif ( ! $this->has_house_style_opening( $summary ) ) {
+		} elseif ( ! $preserve_summary && ! $this->has_house_style_opening( $summary ) ) {
 			$errors[] = __( 'Summary must begin with an approved active, present-tense verb.', 'ehrman-blog-discovery' );
 		}
-		if ( '' !== $summary && $this->first_sentence_is_question( $summary ) ) {
+		if ( ! $preserve_summary && '' !== $summary && $this->first_sentence_is_question( $summary ) ) {
 			$errors[] = __( 'Summary must open with a declarative statement, not a question.', 'ehrman-blog-discovery' );
 		}
 		$summary_words = $this->word_count( $summary );

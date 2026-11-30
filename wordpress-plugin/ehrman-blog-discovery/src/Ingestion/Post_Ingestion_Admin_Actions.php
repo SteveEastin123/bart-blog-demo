@@ -79,6 +79,9 @@ final class Post_Ingestion_Admin_Actions {
 		if ( is_wp_error( $post ) || null === $post ) {
 			self::redirect_with_notice( 0, false, __( 'Publish the post before creating search metadata.', 'ehrman-blog-discovery' ) );
 		}
+		if ( Post_Metadata_Text::needs_text( $post ) ) {
+			self::redirect_with_notice( 0, false, __( 'Needs text. Add article text or a transcript before creating metadata.', 'ehrman-blog-discovery' ) );
+		}
 		$service  = new Post_Ingestion_Service();
 		$existing = $service->latest_for_post( $post_id );
 		if ( null !== $existing ) {

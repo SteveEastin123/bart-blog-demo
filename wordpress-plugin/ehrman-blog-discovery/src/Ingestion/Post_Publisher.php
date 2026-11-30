@@ -19,6 +19,8 @@ final class Post_Publisher {
 
 	/** Registers the form and saves its preference before first-publication automation. */
 	public static function register(): void {
+		Post_Video::register();
+		Post_Metadata_Text::register();
 		add_filter( 'use_block_editor_for_post', array( self::class, 'block_editor' ), 20, 2 );
 		add_filter( 'enter_title_here', array( self::class, 'title_label' ), 10, 2 );
 		add_filter( 'mce_css', array( self::class, 'editor_styles' ) );
@@ -211,12 +213,26 @@ final class Post_Publisher {
 		if ( null === $post ) {
 			return;
 		}
+		// Remember the selected editor before native autosave promotes this auto-draft.
+		if ( 'auto-draft' === $post->post_status && '1' !== get_post_meta( $post->ID, self::FORM_META, true ) ) {
+			update_post_meta( $post->ID, self::FORM_META, '1' );
+		}
 		wp_enqueue_script( 'ehrman-post-publisher', EHRMAN_DISCOVERY_PLUGIN_URL . 'assets/js/post-publisher.js', array( 'jquery', 'post' ), (string) filemtime( EHRMAN_DISCOVERY_PLUGIN_DIR . 'assets/js/post-publisher.js' ), true );
 		wp_enqueue_style( 'ehrman-post-publisher', EHRMAN_DISCOVERY_PLUGIN_URL . 'assets/css/post-publisher.css', array(), (string) filemtime( EHRMAN_DISCOVERY_PLUGIN_DIR . 'assets/css/post-publisher.css' ) );
 		Post_Ingestion_Editor::enqueue_metadata(
 			array(
 				'postId'     => $post->ID,
 				'postStatus' => $post->post_status,
+			)
+		);
+		wp_enqueue_media( array( 'post' => $post->ID ) );
+		wp_enqueue_script( 'ehrman-post-video', EHRMAN_DISCOVERY_PLUGIN_URL . 'assets/js/post-video.js', array( 'mce-view', 'wp-util', 'wp-i18n', 'ehrman-post-publisher' ), (string) filemtime( EHRMAN_DISCOVERY_PLUGIN_DIR . 'assets/js/post-video.js' ), true );
+		wp_localize_script(
+			'ehrman-post-video',
+			'EhrmanPostVideo',
+			array(
+				'postId' => $post->ID,
+				'nonce'  => wp_create_nonce( 'ehrman-post-video' ),
 			)
 		);
 	}
@@ -245,6 +261,7 @@ final class Post_Publisher {
 		if ( ! wp_verify_nonce( $nonce, 'ehrman-publisher-' . $post_id ) ) {
 			return;
 		}
+		Post_Metadata_Text::save( $post_id );
 		if ( ! has_blocks( $post->post_content ) ) {
 			update_post_meta( $post_id, self::FORM_META, '1' );
 		}

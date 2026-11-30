@@ -54,6 +54,29 @@ key. Check for queued ingestion jobs before enabling the shared key.
 
 ## Publishing Mode
 
+### Video Posts And Private Transcripts
+
+The custom Add Post form accepts an optional **Transcript** below the article.
+It is stored as protected WordPress post metadata (`_ehrman_metadata_transcript`),
+not inserted into public content or exposed through the public posts REST response.
+Native revisions include this field. Generation uses saved article text plus the
+transcript; changing either invalidates an unapproved generation snapshot.
+The plugin does not retrieve captions, download media, or transcribe recordings.
+
+Automatic first publication or scheduling from this form requires written text.
+The browser explains a missing-text problem before submission. The server fallback
+saves a draft without publishing or silently selecting Manual. An explicit Manual
+choice permits a video-only post to be published with **Needs text** status, no AI
+request, and no new discovery-index record. The worklist's **Add text** action opens
+the post. After saving text or a transcript, the normal Create Metadata, approval,
+and vector workflow is available. Existing approved search records are not removed.
+
+Blank, punctuation-only, and URL-only inputs are not generation sources. No new
+word-count minimum is imposed: publishers must supply enough actual content for
+accurate metadata. Titles and video links are not substitutes for the video text.
+Other editorial integrations retain their publication behavior, while shared
+ingestion validation still rejects missing text before an AI request is made.
+
 **Blog Search > Settings > Metadata Generation** sets the site default:
 **Manual** (the installation default) or **Automatic**. These radio buttons save
 immediately and show Saving/Saved feedback; there is no separate Save button.
@@ -119,7 +142,11 @@ persists the selected mode for that post without changing the site default.
 The form saves this preference before first-publication automation runs. It
 locks after first publication; scheduling alone does not lock it.
 
-Posts saved through the form keep this editor on subsequent visits. Existing
+New posts remember this editor when the form opens, before native autosave can
+promote an auto-draft to a draft. Explicit form saves also retain that preference.
+Video previews check administrator and post-editing permissions independently
+of this screen preference, including for older already-open autosaved drafts.
+Existing
 unmarked posts, Pages, custom post types, non-administrators, and posts containing
 block markup retain their existing editor. This avoids silently converting
 existing block content. The form hides standard category/tag and miscellaneous
@@ -159,8 +186,8 @@ inline review and responsive layouts in `post-publisher-tests.php` and
    generation finishes. **Blog Search > Post Metadata** provides a worklist and
    administrative fallback, not a required step in routine publishing.
 5. When analysis finishes, WordPress displays a persistent administrative
-   notice, a count beside **Post Metadata**, and an **Awaiting approval** or
-   **Review required** status on the Posts screen. These reminders remain
+   notice, a count beside **Post Metadata**, and a **Needs approval** status
+   on the Posts screen. These reminders remain
    until the proposal is approved or discarded.
 6. Review **Description**, **Summary**, the AI-selected **Topics**, and one
    combined **Keywords** list. Description and Summary remain editable. Topics
@@ -211,6 +238,11 @@ WordPress post. Imported records without a native link remain read-only.
 - **Edit Metadata** copies the approved proposal into a separate pending revision,
   without an AI call. Edit Description or Summary and remove/restore selected
   topics and keywords, or add existing ones using the same autocomplete controls.
+  Unchanged approved descriptions and summaries may retain older opening styles,
+  including imported wording. Each edited field must meet the current style rules;
+  required fields, length limits, vocabulary checks, and approval safeguards still
+  apply. This exception uses approved history, not browser-supplied values, and
+  does not apply to newly generated proposals.
 - **Regenerate Metadata** asks for confirmation of the API charge, reads the current
   saved post, and generates a new proposal. Post Metadata opens the progress screen first;
   the editor shows progress inline. Neither schedules background generation.
@@ -233,6 +265,14 @@ to the latest record instead of offering actions on obsolete versions. Approval
 also rechecks the saved post and pending proposal after any vector request.
 No full post text is retained on an approved history record. Schema 1.15.0 adds
 the revision fields in place; it does not reimport or replace discovery data.
+
+The Posts-list metadata column shows **Not generated**, **Generating**,
+**Needs approval**, **Complete**, or **Needs attention**. **Complete** requires
+approved metadata with a completed vector, or an Ignore assignment for which no
+vector is applicable. Pending or failed vectors show **Needs attention**. The
+existing **Needs reanalysis** warning still applies to changed, unapproved source
+posts. These labels are display-only; opening the list does not start generation
+or change approval state.
 
 Publishing first remains the chosen workflow. Unpublished posts show only the
 publish-first prerequisite; the save-changes reminder appears only for published

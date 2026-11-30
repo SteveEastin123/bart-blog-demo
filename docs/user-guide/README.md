@@ -22,7 +22,11 @@ groups related tasks under each section heading. Section 2 follows the form's
 vertical order: article fields, Metadata Generation choice, Publish controls,
 then Post Metadata. Section 2.1 covers completing the form; 2.2 covers the complete
 Manual workflow in the Add/Edit Post screen; 2.3 covers Automatic publication,
-the return to the Posts list, and optional status checks. Section 2.1 places
+the return to the Posts list, and optional status checks. Section 2.4 covers video
+insertion, supporting text in Post versus the private Transcript field, and the
+different Manual/Automatic requirements. It explains that AI does not watch the
+video or fetch its transcript, and that minimal text may be excluded from search.
+The Section 3.2 status table includes Needs text and its recovery steps. Section 2.1 places
 focused screenshots after steps 1 (article fields), 2 (Metadata Generation),
 and 4 (Publish). It spans two PDF pages while remaining one HTML subsection.
 Section 3.1 covers the separate Blog Search > Post Metadata entry point; it is an
@@ -40,7 +44,7 @@ and major sections. Keep the existing type sizes when adjusting page layouts.
 - `../../output/pdf/ehrman_blog_publisher_guide.pdf`: sharing/printing copy.
 - `ehrman_blog_publisher_guide.html`: self-contained, editable HTML, including images.
 - `guide.json`: canonical wording and page structure for rebuilding both formats.
-- `images/`: screenshots captured from local sites on November 27-28, 2026.
+- `images/`: screenshots captured from local sites on November 27-29, 2026.
 
 Include the PDF and HTML in the developer handoff's user-documentation materials.
 The source content, images, and builder remain in the repository for maintenance.
@@ -117,6 +121,13 @@ were disabled. Section 2.2 identifies the review screenshot as the post editor,
 not the separate Post Metadata screen described in Section 3.1.
 The earlier `add-post.png` and `publishing-mode.png` are retained as source
 references but are no longer displayed in the guide.
+On November 29, `post-fields.png` was refreshed from the current source in the
+isolated regression site to include Add Video and the optional Transcript field.
+The blank writing area was shortened using TinyMCE's native sizing API so the
+actual controls remain readable together; labels and typography were unchanged.
+`add-video.png` shows the real dialog with an illustrative YouTube URL before
+preview. No video was inserted, remote player loaded, article published, or AI
+request made. Only the temporary screenshot fixture was removed.
 Analytics show an empty reporting history. No paid AI calls were made, no Render
 changes were made, and temporary demonstration posts were removed from the
 isolated test database. The normal local demo's posts were not modified.

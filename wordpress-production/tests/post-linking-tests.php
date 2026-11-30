@@ -5,9 +5,13 @@ use EhrmanBlogDiscovery\AI_Metadata_Usage;
 use EhrmanBlogDiscovery\Data_Installer;
 use EhrmanBlogDiscovery\Database;
 use EhrmanBlogDiscovery\Embedding_Service;
+use EhrmanBlogDiscovery\Post_Ingestion_Admin_Status;
 use EhrmanBlogDiscovery\Post_Ingestion_Page;
+use EhrmanBlogDiscovery\Post_Ingestion_Post_Source;
+use EhrmanBlogDiscovery\Post_Ingestion_Repository;
 use EhrmanBlogDiscovery\Post_Ingestion_Review_Workflow;
 use EhrmanBlogDiscovery\Post_Ingestion_Service;
+use EhrmanBlogDiscovery\Post_Ingestion_Validator;
 use EhrmanBlogDiscovery\Post_Link_Plan;
 use EhrmanBlogDiscovery\Post_Linker;
 use EhrmanBlogDiscovery\Semantic_Index_Service;
@@ -55,6 +59,10 @@ if ( ! defined( 'ABSPATH' ) ) { exit( 1 ); }
 		$url = $site . substr( get_permalink( $id ), strlen( rtrim( home_url(), '/' ) ) );
 		if ( 'path' === $mode ) $url .= 'different/';
 		$data = array( 'source_wp_id' => $id, 'title' => 'Imported linking fixture ' . $name, 'url' => $url, 'url_hash' => hash( 'sha256', $url, true ), 'author' => 'Fixture author', 'date_text' => 'November 17, 2026', 'published_at' => '2026-11-17 00:00:00', 'description' => 'Explores historical interpretation and the use of evidence in scholarly conclusions.', 'search_summary' => 'Explains historical interpretation, evaluates evidence, and considers competing scholarly conclusions. Distinguishes historical reasoning from assumptions.' );
+		if ( 'valid' === $name ) {
+			$data['description'] = 'Exposes historical assumptions through an examination of evidence and competing scholarly interpretations of ancient texts.';
+			$data['search_summary'] = 'Suggests an interpretation of ancient texts grounded in historical evidence. Compares competing scholarly conclusions and explains their implications.';
+		}
 		if ( false === $wpdb->insert( $tables['external_posts'], $data ) ) throw new RuntimeException( 'Could not create linking fixture.' );
 		$index = (int) $wpdb->insert_id; $indexed_ids[] = $index;
 		if ( 'title' === $mode ) wp_update_post( array( 'ID' => $id, 'post_title' => 'Different article with the same ID' ) );
@@ -143,6 +151,55 @@ if ( ! defined( 'ABSPATH' ) ) { exit( 1 ); }
 		$assert_same( null, $parent['approved_at'], 'Linking invented a publisher approval.' );
 		$assert_same( null, $parent['post_text'], 'Linking copied article content into the baseline.' );
 		$assert_same( 'complete', $parent['embedding_status'], 'Supplied current vector was not recognized.' );
+		// Posts-list labels describe readiness without changing workflow state or starting work.
+		$status_label = new ReflectionMethod( Post_Ingestion_Admin_Status::class, 'status_label' );
+		$source_input = ( new Post_Ingestion_Validator() )->validate_submission( Post_Ingestion_Post_Source::input( get_post( $id ) ) );
+		$status_record = array_merge( $parent, $source_input );
+		foreach ( array(
+			array( 'approved', 'complete', 'Complete' ),
+			array( 'approved', 'not_applicable', 'Complete' ),
+			array( 'approved', 'pending', 'Needs attention' ),
+			array( 'approved', 'error', 'Needs attention' ),
+			array( 'approved', 'not_requested', 'Needs attention' ),
+			array( 'approved', '', 'Needs attention' ),
+			array( 'ready', 'not_requested', 'Needs approval' ),
+			array( 'held', 'not_requested', 'Needs approval' ),
+			array( 'queued', 'not_requested', 'Generating' ),
+			array( 'analyzing', 'not_requested', 'Generating' ),
+			array( 'error', 'not_requested', 'Needs attention' ),
+			array( 'unknown', 'not_requested', 'Not generated' ),
+		) as [ $workflow, $embedding, $label ] ) {
+			$record = array_merge( $status_record, array( 'status' => $workflow, 'embedding_status' => $embedding ) );
+			$assert_same( $label, $status_label->invoke( null, $id, $record ), "Posts-list status is wrong for $workflow/$embedding." );
+		}
+		foreach ( array( 'queued', 'running' ) as $automatic ) {
+			$record = array_merge( $status_record, array( 'automatic_status' => $automatic, 'updated_at' => current_time( 'mysql', true ) ) );
+			$assert_same( 'Generating', $status_label->invoke( null, $id, $record ), 'Active automatic work is not labeled Generating.' );
+			$record['updated_at'] = '2000-01-01 00:00:00';
+			$assert_same( 'Needs attention', $status_label->invoke( null, $id, $record ), 'Stalled automatic work was labeled complete.' );
+		}
+		$records_cache = new ReflectionProperty( Post_Ingestion_Admin_Status::class, 'records' );
+		$saved_records = $records_cache->getValue();
+		global $wp_query;
+		$saved_query = $wp_query;
+		$wp_query = new WP_Query(); $wp_query->posts = array( get_post( $id ), get_post( $wrong_id ) );
+		try {
+			foreach ( array( 'complete' => 'Complete', 'pending' => 'Needs attention', 'not_applicable' => 'Complete' ) as $embedding => $label ) {
+				$wpdb->update( $tables['ingestion_drafts'], array( 'embedding_status' => $embedding ), array( 'id' => $parent['id'] ) );
+				$records_cache->setValue( null, null );
+				ob_start(); Post_Ingestion_Admin_Status::render_post_column( 'ehrman_search_metadata', $id ); $column = ob_get_clean();
+				$assert( str_contains( $column, '<strong>' . $label . '</strong>' ) && str_contains( $column, 'draft=' . $parent['id'] ), 'Posts-list column lost readiness or its review link.' );
+			}
+			$records_cache->setValue( null, null );
+			ob_start(); Post_Ingestion_Admin_Status::render_post_column( 'ehrman_search_metadata', $wrong_id ); $column = ob_get_clean();
+			$assert_same( 'Not generated', $column, 'An unlinked post has the wrong empty-state label.' );
+		} finally {
+			$wpdb->update( $tables['ingestion_drafts'], array( 'embedding_status' => $parent['embedding_status'] ), array( 'id' => $parent['id'] ) );
+			$records_cache->setValue( null, $saved_records );
+			$wp_query = $saved_query;
+		}
+		$assert_same( $parent, $service->latest_for_post( $id ), 'Status display changed the stored record.' );
+		$assert_same( $original_vector, $vector(), 'Status display changed the vector.' );
 		$usage_count = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$tables['ai_usage']}" );
 		AI_Metadata_Usage::import_history();
 		$assert_same( $usage_count, (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$tables['ai_usage']}" ), 'Linking invented AI usage.' );
@@ -162,8 +219,53 @@ if ( ! defined( 'ABSPATH' ) ) { exit( 1 ); }
 		$assert_same( (int) $parent['id'], (int) $service->latest_for_post( $id )['id'], 'Cancellation lost the imported baseline.' );
 		$revision = $service->edit_metadata( (int) $parent['id'] );
 		$proposal = json_decode( $revision['proposal_json'], true );
+		$review_input = Post_Ingestion_Review_Workflow::review_input( $revision, array( 'removed_keywords' => $proposal['secondaryKeywords'] ) );
+		$store = new Post_Ingestion_Repository();
+		$validator = new Post_Ingestion_Validator();
+		$assert( is_wp_error( $validator->validate_proposal( $proposal, $store->vocabulary(), false ) ), 'New proposals unexpectedly accept legacy wording.' );
+		$preserved_text = array( 'description' => $proposal['description'], 'searchSummary' => $proposal['searchSummary'] );
+		$ai_check = $validator->validate_proposal( $proposal, $store->vocabulary(), false, true, '', $preserved_text );
+		$assert( is_wp_error( $ai_check ) && str_contains( $ai_check->get_error_message(), 'approved active, present-tense verb' ), 'AI validation accepted preserved legacy prose.' );
+		foreach ( array( array( 'description', '' ), array( 'searchSummary', '' ), array( 'description', str_repeat( 'word ', 30 ) ), array( 'searchSummary', str_repeat( 'word ', 241 ) ) ) as [ $field, $value ] ) {
+			$invalid = $proposal; $invalid[ $field ] = $value;
+			$baseline = $preserved_text; $baseline[ $field ] = $value;
+			$assert( is_wp_error( $validator->validate_proposal( $invalid, $store->vocabulary(), false, false, '', $baseline ) ), 'Preserved prose bypassed required-field or length limits.' );
+		}
+		$question = $proposal; $question['searchSummary'] = 'What does the evidence show? Compares competing scholarly conclusions.';
+		$question_baseline = $preserved_text; $question_baseline['searchSummary'] = $question['searchSummary'];
+		$assert( ! is_wp_error( $validator->validate_proposal( $question, $store->vocabulary(), false, false, '', $question_baseline ) ), 'An unchanged legacy question could not be retained.' );
+		$assert( is_wp_error( $validator->validate_proposal( $question, $store->vocabulary(), false, false, '', $preserved_text ) ), 'A newly edited question bypassed summary style validation.' );
+		foreach ( array( 'description' => $proposal['description'] . ' Extra.', 'search_summary' => $proposal['searchSummary'] . ' Extra.' ) as $field => $value ) {
+			$changed = $review_input; $changed[ $field ] = $value;
+			$changed['preserved_text'] = array( 'description' => $changed['description'], 'searchSummary' => $changed['search_summary'] );
+			$assert( is_wp_error( $service->save_proposal( (int) $revision['id'], $changed ) ), 'Changed legacy prose bypassed validation: ' . $field );
+		}
+		$unknown_topic = $review_input; $unknown_topic['topics'] = array( 'Missing imported fixture topic' );
+		$assert( is_wp_error( $service->save_proposal( (int) $revision['id'], $unknown_topic ) ), 'Legacy prose exemption accepted an unknown topic.' );
+		$assert( is_wp_error( $service->save_proposal( (int) $revision['id'], $review_input, 'stale' ) ), 'Legacy prose exemption accepted a stale revision token.' );
+		// Starting generation removes the manual exception even when output repeats old wording.
+		$wpdb->update( $tables['ingestion_drafts'], array( 'model' => 'mock-generated', 'prompt_version' => 'test-generated' ), array( 'id' => $revision['id'] ) );
+		$assert( is_wp_error( $service->save_proposal( (int) $revision['id'], $review_input ) ), 'Generated revisions inherited the legacy prose exception.' );
+		$wpdb->update( $tables['ingestion_drafts'], array( 'model' => '', 'prompt_version' => '' ), array( 'id' => $revision['id'] ) );
+		$changed = $review_input; $changed['description'] = 'Explains historical assumptions through an examination of evidence and competing scholarly interpretations of ancient texts.';
+		$saved = $service->save_proposal( (int) $revision['id'], $changed );
+		$assert( ! is_wp_error( $saved ), 'A valid description edit could not preserve an unchanged legacy summary.' );
+		$changed = $review_input; $changed['search_summary'] = 'Explains an interpretation of ancient texts grounded in historical evidence. Compares competing scholarly conclusions and explains their implications.';
+		$saved = $service->save_proposal( (int) $revision['id'], $changed );
+		$assert( ! is_wp_error( $saved ), 'A valid summary edit could not preserve an unchanged legacy description.' );
+		$saved = $service->save_proposal( (int) $revision['id'], $review_input );
+		$assert( ! is_wp_error( $saved ), 'Saving term-only edits rejected unchanged imported wording.' );
+		$assert_same( $expected_live, $live(), 'Saving a legacy revision changed the live entry.' );
+		$revision = $service->draft( (int) $revision['id'] );
 		$approve = $send( $id, 'approve', array( 'revision' => Post_Ingestion_Review_Workflow::revision( $revision ), 'proposal' => array( 'description' => $proposal['description'], 'search_summary' => $proposal['searchSummary'], 'removed_topics' => array(), 'removed_keywords' => array() ) ) );
 		$assert_same( 200, $approve->get_status(), 'Imported revision approval failed: ' . wp_json_encode( $approve->get_data() ) );
+		$assert_same( $proposal['description'], $live()['description'], 'Approval rewrote an unchanged imported description.' );
+		$assert_same( $proposal['searchSummary'], $live()['search_summary'], 'Approval rewrote an unchanged imported summary.' );
+		$assert_same( 0, (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE post_id=%d', $tables['post_keywords'], $index ) ), 'Term-only legacy edits were not applied.' );
+		$next_revision = $service->edit_metadata( (int) $service->latest_for_post( $id )['id'] );
+		$next_input = Post_Ingestion_Review_Workflow::review_input( $next_revision, array() );
+		$assert( ! is_wp_error( $service->save_proposal( (int) $next_revision['id'], $next_input ) ), 'A later manual revision could not retain previously accepted legacy wording.' );
+		$assert_same( true, $service->discard( (int) $next_revision['id'], Post_Ingestion_Review_Workflow::revision( $service->draft( (int) $next_revision['id'] ) ) ), 'Could not cancel the later legacy revision.' );
 		$assert_same( $original_vector, $vector(), 'Unchanged title/summary did not reuse the imported vector.' );
 		$assert_same( 0, $calls, 'Preview, linking or unchanged manual revision made a network call.' );
 

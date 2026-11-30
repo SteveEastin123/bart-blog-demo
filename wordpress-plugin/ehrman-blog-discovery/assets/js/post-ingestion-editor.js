@@ -274,6 +274,7 @@
 
 		const savedPostRequired = editor.isDirty || editor.isSaving;
 		const publishRequired = 'publish' !== editor.postStatus;
+		const needsText = config.form?.postId ? editor.needsText : !! record?.needsText;
 		const actionDisabled = !! busyAction || automaticBusy || savedPostRequired || publishRequired;
 		const canAnalyze = record && ! draft;
 		const canReanalyze = record && record.configured && draft &&
@@ -299,7 +300,8 @@
 				null,
 				error ? el( Notice, { status: 'error', isDismissible: false }, error ) : null,
 				record && record.automaticError ? el( Notice, { status: 'error', isDismissible: false }, record.automaticError ) : null,
-				publishRequired ? el( Notice, { status: 'info', isDismissible: false }, effectiveMode === 'automatic' && ! ( record && record.hasPublished ) ? __( 'Metadata will be created and approved automatically after publication.', 'ehrman-blog-discovery' ) : __( 'Publish this post before creating metadata.', 'ehrman-blog-discovery' ) ) : savedPostRequired ? el( Notice, { status: 'warning', isDismissible: false }, __( 'Save your changes before continuing.', 'ehrman-blog-discovery' ) ) : null,
+				needsText ? el( Notice, { status: 'warning', isDismissible: false }, __( 'Needs text. Add article text or a transcript before creating metadata.', 'ehrman-blog-discovery' ) ) : null,
+				publishRequired ? el( Notice, { status: 'info', isDismissible: false }, effectiveMode === 'automatic' && ! needsText && ! ( record && record.hasPublished ) ? __( 'Metadata will be created and approved automatically after publication.', 'ehrman-blog-discovery' ) : __( 'Publish this post before creating metadata.', 'ehrman-blog-discovery' ) ) : savedPostRequired ? el( Notice, { status: 'warning', isDismissible: false }, __( 'Save your changes before continuing.', 'ehrman-blog-discovery' ) ) : null,
 				record && ! record.configured ? el( Notice, { status: 'warning', isDismissible: false }, __( 'The shared OpenAI API key is not configured. Ask an administrator to set OPENAI_API_KEY on the server.', 'ehrman-blog-discovery' ) ) : null,
 				record && record.sourceChanged ? el( Notice, { status: 'warning', isDismissible: false }, __( 'The saved post changed. Regenerate metadata before approval.', 'ehrman-blog-discovery' ) ) : null,
 				changedReview ? el( Notice, { status: 'warning', isDismissible: false }, __( 'The metadata changed elsewhere. Reload it before approval.', 'ehrman-blog-discovery' ) ) : null,
@@ -337,14 +339,14 @@
 					{ className: 'ehrman-ingestion-editor__actions' },
 					canAnalyze ? el( Button, {
 						variant: 'primary',
-						disabled: actionDisabled || ! record.configured,
+						disabled: actionDisabled || needsText || ! record.configured,
 						onClick: function () { perform( 'analyze' ); },
 					}, __( 'Create Metadata', 'ehrman-blog-discovery' ) ) : null,
 					draft && 'approved' === draft.status ? el( Button, { variant: 'secondary', disabled: actionDisabled, onClick: () => perform( 'edit-metadata' ) }, __( 'Edit Metadata', 'ehrman-blog-discovery' ) ) : null,
 					needsReview && ! generating ? el( Button, { variant: 'primary', disabled: actionDisabled || ! canApprove, onClick: approve }, pendingRevision ? __( 'Approve Changes', 'ehrman-blog-discovery' ) : __( 'Approve and Add to Search', 'ehrman-blog-discovery' ) ) : null,
 					canReanalyze ? el( Button, {
 						variant: 'secondary',
-						disabled: actionDisabled,
+						disabled: actionDisabled || needsText,
 						onClick: function () { perform( 'reanalyze', { revision: draft.revision } ); },
 					}, __( 'Regenerate Metadata', 'ehrman-blog-discovery' ) ) : null,
 					pendingRevision && ! draft.analysisActive ? el( Button, { variant: 'secondary', disabled: !! busyAction, onClick: () => perform( 'cancel-revision', { revision: draft.revision } ) }, __( 'Cancel Changes', 'ehrman-blog-discovery' ) ) : null,

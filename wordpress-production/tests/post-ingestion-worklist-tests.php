@@ -15,7 +15,7 @@ $worklist = new Post_Ingestion_Worklist();
 $worklist_posts = array();
 try {
 	for ( $i = 0; $i < 103; ++$i ) {
-		$id = wp_insert_post( array( 'post_type' => 'post', 'post_status' => 'publish', 'post_title' => sprintf( 'Worklist pagination fixture %03d', $i ), 'post_date' => '2026-11-01 12:00:00', 'post_date_gmt' => '2026-11-01 12:00:00' ), true );
+		$id = wp_insert_post( array( 'post_type' => 'post', 'post_status' => 'publish', 'post_title' => sprintf( 'Worklist pagination fixture %03d', $i ), 'post_content' => 'Written article awaiting metadata.', 'post_date' => '2026-11-01 12:00:00', 'post_date_gmt' => '2026-11-01 12:00:00' ), true );
 		$assert( ! is_wp_error( $id ), 'Could not create pagination fixture.' );
 		$worklist_posts[] = $id;
 	}

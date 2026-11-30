@@ -93,13 +93,11 @@ let authorId = 0;
     assert.equal(await target.locator('form#post input[name="ehrman_publisher_nonce"]').count(), 1);
     assert.equal(await group.locator('input[name="ehrman_publisher_nonce"]').count(), 1);
     assert.equal(await mode.getByRole('radio').count(), 2);
-    const groupBox = await group.boundingBox();
-    const modeBox = await mode.boundingBox();
-    const titleBox = await target.locator('#titlediv').boundingBox();
-    const editorBox = await target.locator('#postdivrich').boundingBox();
-    const reviewBox = await target.locator('#ehrman-post-metadata').boundingBox();
-    const publishBox = await target.locator('#submitdiv').boundingBox();
-    assert(groupBox.y >= editorBox.y + editorBox.height + 16, 'Mode choice is not below the article editor.');
+    // Read one layout frame: WordPress resizes TinyMCE asynchronously on viewport changes.
+    const [groupBox, modeBox, titleBox, editorBox, reviewBox, publishBox] = await target.evaluate(() =>
+      ['#ehrman-post-metadata-mode', '.ehrman-publisher-mode', '#titlediv', '#postdivrich', '#ehrman-post-metadata', '#submitdiv'].map(selector => document.querySelector(selector).getBoundingClientRect().toJSON()));
+    if (groupBox.y < editorBox.y + editorBox.height + 16) await target.screenshot({ path: path.join(output, 'publisher-mode-spacing-failure.png'), fullPage: true });
+    assert(groupBox.y >= editorBox.y + editorBox.height + 16, 'Mode choice is not below the article editor: ' + JSON.stringify({ groupBox, editorBox }));
     assert(reviewBox.y >= groupBox.y + groupBox.height, 'Mode choice is not before metadata review.');
     assert(publishBox.y >= groupBox.y + groupBox.height, 'Publish panel is not below the metadata mode choice.');
     assert(reviewBox.y >= publishBox.y + publishBox.height, 'Publish panel is not before metadata review.');
@@ -183,6 +181,7 @@ let authorId = 0;
     const content = cli(['post', 'get', String(postId), '--field=post_content']);
     assert(content.includes('<strong>content</strong>') && content.includes('href="https://example.test/"'), 'Saving changed rich-text markup.');
     assert(content.includes('<img ') && content.includes('alt="Publisher image fixture"'), 'Hiding Add Media removed existing image markup.');
+    await require('./post-video-ui.cjs')({ page, cli, postId, output });
     assert.equal(cli(['option', 'get', 'ehrman_ingestion_default_mode']), 'automatic');
     const popupPromise = page.waitForEvent('popup');
     await page.locator('#post-preview').click();
@@ -242,9 +241,14 @@ let authorId = 0;
       assert.equal(style.family, headingStyle.family);
       assert.equal(style.size, '14px');
     }
-    const descriptionBox = await panel.getByLabel('Description', { exact: true }).boundingBox();
-    const summaryLabel = await panel.locator('label').filter({ hasText: /^Summary$/ }).boundingBox();
-    assert(summaryLabel.y - (descriptionBox.y + descriptionBox.height) >= 16, 'Review fields are crowded.');
+    // Measure in one frame because WordPress can resize the editor above this panel asynchronously.
+    const reviewGap = await panel.evaluate(root => {
+      const labels = [...root.querySelectorAll('label')];
+      const description = labels.find(label => label.textContent.trim() === 'Description').control.getBoundingClientRect();
+      const summary = labels.find(label => label.textContent.trim() === 'Summary').getBoundingClientRect();
+      return summary.y - description.bottom;
+    });
+    assert(reviewGap >= 16, 'Review fields are crowded: ' + reviewGap + 'px');
     for (const width of [1440, 390]) {
       await page.setViewportSize({ width, height: 1100 });
       // WordPress updates the sticky editor width on a debounced resize handler.
@@ -324,7 +328,9 @@ let authorId = 0;
         const automaticId = Number(await automaticPage.locator('#post_ID').inputValue()); ids.add(automaticId);
         await automaticPage.locator('#title').fill('Automatic publisher redirect fixture ' + scenario);
         if (scenario !== 'no-js') await automaticPage.locator('#content-html').click();
-        if (scenario !== 'queue-error') await automaticPage.locator('#content').fill('<p>Automatic publication can leave the editor.</p>\r\n<p>Metadata processing does not depend on the browser.</p>');
+        await automaticPage.locator('#content').fill(scenario === 'queue-error'
+          ? '<p>' + 'Written fixture. '.repeat(8000) + '</p>'
+          : '<p>Automatic publication can leave the editor.</p>\r\n<p>Metadata processing does not depend on the browser.</p>');
         await automaticPage.locator('[name="ehrman_metadata_mode"][value="automatic"]').check();
         await Promise.all([
           automaticPage.waitForURL(url => url.pathname.endsWith('/wp-admin/edit.php')),
@@ -362,6 +368,8 @@ let authorId = 0;
         assert.equal(await automaticPage.locator('#ehrman-publication-notice').count(), 0, 'Publication notice remained on later navigation.');
       } finally { await automaticContext.close(); }
     }
+    await require('./post-video-autosave-ui.cjs')({ browser, context, cli, base, output });
+    await require('./post-transcript-ui.cjs')({ browser, context, cli, base, output });
     assert.deepEqual(errors, []);
     assert.equal(cli(['eval', `echo get_user_option("screen_layout_post",${layoutUser.id});`]), '2', 'Publisher changed the stored layout preference.');
     console.log('Native publisher UI: automatic publication returns to Posts with scoped status/link, no-JS and queue failure, unchanged manual review, typography, author, modes, draft/preview/publish and desktop/tablet/mobile: OK');

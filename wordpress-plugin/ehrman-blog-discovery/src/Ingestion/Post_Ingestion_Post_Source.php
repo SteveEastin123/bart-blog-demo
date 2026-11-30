@@ -40,25 +40,39 @@ final class Post_Ingestion_Post_Source {
 	 * @return array<string,mixed> Ingestion input.
 	 */
 	public static function input( WP_Post $post ): array {
-		$rendered = do_blocks( $post->post_content );
-		$rendered = strip_shortcodes( $rendered );
-		$rendered = preg_replace( '/<(?:br\s*\/?|\/(?:p|div|li|h[1-6]|blockquote))>/i', "\n", $rendered );
-		$text     = wp_strip_all_tags( is_string( $rendered ) ? $rendered : $post->post_content );
-		$charset  = get_bloginfo( 'charset' );
-		$charset  = '' !== $charset ? $charset : 'UTF-8';
-		$text     = html_entity_decode( $text, ENT_QUOTES | ENT_HTML5, $charset );
-		$text     = preg_replace( "/[ \t]+\n|\n[ \t]+/", "\n", $text );
-		$text     = preg_replace( "/\n{3,}/", "\n\n", is_string( $text ) ? $text : '' );
-		$author   = get_the_author_meta( 'display_name', (int) $post->post_author );
-		$date     = get_post_time( 'Y-m-d', false, $post, false );
+		$text       = self::article_text( $post->post_content );
+		$transcript = Post_Metadata_Text::transcript( $post->ID );
+		if ( Post_Metadata_Text::has_text( $transcript ) ) {
+			$text = Post_Metadata_Text::has_text( $text ) ? $text . "\n\nTranscript:\n" . $transcript : $transcript;
+		}
+		$author = get_the_author_meta( 'display_name', (int) $post->post_author );
+		$date   = get_post_time( 'Y-m-d', false, $post, false );
 		return array(
 			'source_wp_id' => $post->ID,
 			'title'        => get_the_title( $post ),
 			'url'          => get_permalink( $post ),
 			'author'       => $author,
 			'date'         => $date,
-			'post_text'    => trim( is_string( $text ) ? $text : '' ),
+			'post_text'    => $text,
 		);
+	}
+
+	/**
+	 * Extracts only written article text, excluding players, scripts and shortcodes.
+	 *
+	 * @param string $content Saved or submitted article markup.
+	 */
+	public static function article_text( string $content ): string {
+		$rendered = do_blocks( $content );
+		$rendered = strip_shortcodes( $rendered );
+		$rendered = preg_replace( '/<(?:br\s*\/?|\/(?:p|div|li|h[1-6]|blockquote))>/i', "\n", $rendered );
+		$text     = wp_strip_all_tags( is_string( $rendered ) ? $rendered : $content );
+		$charset  = get_bloginfo( 'charset' );
+		$charset  = '' !== $charset ? $charset : 'UTF-8';
+		$text     = html_entity_decode( $text, ENT_QUOTES | ENT_HTML5, $charset );
+		$text     = preg_replace( "/[ \t]+\n|\n[ \t]+/", "\n", $text );
+		$text     = preg_replace( "/\n{3,}/", "\n\n", is_string( $text ) ? $text : '' );
+		return trim( is_string( $text ) ? $text : '' );
 	}
 
 	/**

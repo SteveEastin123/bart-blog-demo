@@ -241,15 +241,19 @@ final class Post_Ingestion_Page {
 			$id     = Database::integer( $draft['id'] ?? null );
 			$kind   = Database::text( $draft['kind'] ?? null );
 			$url    = 'indexed' === $kind ? add_query_arg( 'indexed', $id, self::page_url() ) : self::page_url( $id );
+			if ( 'post' === $kind && 'needs_text' === $status ) {
+				$url = get_edit_post_link( $id, 'raw' ) ?? '';
+			}
 			$rows[] = array(
-				'published' => substr( Database::text( $draft['published_at'] ?? null ), 0, 10 ),
-				'title'     => Database::text( $draft['title'] ?? null ),
-				'post_id'   => (string) Database::integer( $draft['wordpress_post_id'] ?? null ),
-				'kind'      => $kind,
-				'status'    => Post_Ingestion_Worklist::statuses()[ $status ] ?? $status,
-				'vector'    => ucfirst( str_replace( '_', ' ', Database::text( $draft['embedding_status'] ?? null ) ) ),
-				'url'       => $url,
-				'action'    => 'needs_approval' === $status ? __( 'Review and approve', 'ehrman-blog-discovery' ) : __( 'View', 'ehrman-blog-discovery' ),
+				'published'  => substr( Database::text( $draft['published_at'] ?? null ), 0, 10 ),
+				'title'      => Database::text( $draft['title'] ?? null ),
+				'post_id'    => (string) Database::integer( $draft['wordpress_post_id'] ?? null ),
+				'kind'       => $kind,
+				'needs_text' => 'needs_text' === $status ? '1' : '',
+				'status'     => Post_Ingestion_Worklist::statuses()[ $status ] ?? $status,
+				'vector'     => ucfirst( str_replace( '_', ' ', Database::text( $draft['embedding_status'] ?? null ) ) ),
+				'url'        => $url,
+				'action'     => 'needs_text' === $status ? __( 'Add text', 'ehrman-blog-discovery' ) : ( 'needs_approval' === $status ? __( 'Review and approve', 'ehrman-blog-discovery' ) : __( 'View', 'ehrman-blog-discovery' ) ),
 			);
 		}
 		return $rows;

@@ -12,6 +12,30 @@
 .ehrman-post-publisher #ehrman-post-metadata-mode {
 	margin-top: 20px;
 }
+.ehrman-post-publisher #ehrman-post-transcript {
+	margin-top: 20px;
+	padding: 16px;
+	border: 1px solid #c3c4c7;
+	background: #fff;
+}
+.ehrman-post-publisher #ehrman-post-transcript label {
+	display: block;
+	font-size: 14px;
+	font-weight: 600;
+	margin-bottom: 8px;
+}
+.ehrman-post-publisher #ehrman-transcript {
+	box-sizing: border-box;
+	width: 100%;
+	font: inherit;
+	font-size: 14px;
+	line-height: 1.5;
+	padding: 10px 12px;
+}
+.ehrman-post-publisher #ehrman-publisher-needs-text {
+	border-left: 4px solid #dba617;
+	padding: 8px 12px;
+}
 .ehrman-post-publisher #titlediv #title {
 	font-size: 22px;
 	padding: 10px 12px;
@@ -61,7 +85,24 @@
 	align-items: center;
 	gap: 12px;
 	padding-top: 0;
+	flex-wrap: wrap;
 }
+.ehrman-video-dialog {
+	box-sizing: border-box;
+	width: min(680px, calc(100% - 32px));
+	max-height: calc(100% - 48px);
+	overflow: auto;
+	border: 1px solid #c3c4c7;
+	padding: 24px;
+	color: #1d2327;
+	background: #fff;
+}
+.ehrman-video-dialog::backdrop { background: rgb(0 0 0 / 50%); }
+.ehrman-video-dialog h2 { margin: 0 0 20px; font-size: 18px; }
+.ehrman-video-dialog label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+.ehrman-video-dialog textarea { box-sizing: border-box; width: 100%; font: inherit; font-size: 14px; }
+.ehrman-video-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.ehrman-video-dialog [role="status"]:empty { display: none; }
 .ehrman-post-publisher #wp-content-editor-tools::after {
 	display: none;
 }

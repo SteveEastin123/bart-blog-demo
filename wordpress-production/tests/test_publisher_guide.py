@@ -69,9 +69,9 @@ class PublisherGuideTests(unittest.TestCase):
             previous = page["section"]
         self.assertEqual(expected_ids, parser.ids)
         self.assertTrue(parser.links)
-        self.assertEqual(25, len(expected_contents))
-        self.assertEqual(expected_contents, parser.links[:25])
-        self.assertEqual(["#publish", "#manual", "#manage", "#analytics", "#settings", "#system-status"], parser.links[25:31])
+        self.assertEqual(26, len(expected_contents))
+        self.assertEqual(expected_contents, parser.links[:26])
+        self.assertEqual(["#publish", "#manual", "#manage", "#analytics", "#settings", "#system-status"], parser.links[26:32])
         for link in parser.links:
             self.assertTrue(link.startswith("#") and link[1:] in parser.ids, link)
         self.assertTrue(parser.images)
@@ -91,7 +91,7 @@ class PublisherGuideTests(unittest.TestCase):
             if page["title"] != page["section"]:
                 titles.append(page["title"])
             titles.extend(block["text"] for block in page["blocks"] if "id" in block)
-        self.assertEqual([2, 3, 2, 5, 3, 1, 2], [len(titles) for titles in groups.values()])
+        self.assertEqual([2, 4, 2, 5, 3, 1, 2], [len(titles) for titles in groups.values()])
         for section_number, (section, titles) in enumerate(groups.items(), 1):
             self.assertTrue(section.startswith(f"{section_number}. "), section)
             for subsection_number, title in enumerate(titles, 1):
@@ -195,6 +195,27 @@ class PublisherGuideTests(unittest.TestCase):
         self.assertIn("Schedule", notes)
         self.assertIn("leaves you in the editor", notes)
         self.assertIn("Later article edits do not automatically regenerate", notes)
+
+    def test_video_text_and_private_transcript_guidance(self):
+        source = json.loads((ROOT / "docs/user-guide/guide.json").read_text(encoding="utf-8"))
+        pages = {page["id"]: page for page in source["pages"]}
+        video = pages["video-posts"]
+        self.assertEqual("2.4 Add a video and supporting text", video["title"])
+        self.assertEqual("2. Adding a Post", video["section"])
+        self.assertEqual(source["pages"].index(pages["automatic-publishing"]) + 1, source["pages"].index(video))
+        text = json.dumps(video)
+        for phrase in ("Add Video", "Preview Video", "Insert Video", "YouTube", "Vimeo", "Cloudflare Stream",
+                       "does not watch the video or retrieve its transcript", "one-line introduction",
+                       "Transcript (optional)", "not displayed in the published article", "both fields",
+                       "Automatic", "Manual", "Needs text", "add and save text", "Ignore", "no vector"):
+            self.assertIn(phrase, text)
+        self.assertTrue(any(block.get("file") == "add-video.png" for block in video["blocks"]))
+        self.assertIn('href="#video-posts"', pages["publish"]["blocks"][0]["items"][0])
+        self.assertIn("Transcript", json.dumps(pages["publish"]))
+        status_table = next(block for block in pages["metadata-status"]["blocks"] if block["type"] == "table")
+        row = next(row for row in status_table["rows"] if row[0] == "Needs text")
+        for phrase in ("Add text", "save the post", "create metadata"):
+            self.assertIn(phrase, row[1])
 
 
 if __name__ == "__main__":

@@ -118,7 +118,12 @@ final class Post_Ingestion_Admin_Status {
 		$records = self::records_for_current_list( $post_id );
 		$record  = $records[ $post_id ] ?? null;
 		if ( ! is_array( $record ) ) {
-			echo esc_html__( 'Not analyzed', 'ehrman-blog-discovery' );
+			$post = get_post( $post_id );
+			if ( $post instanceof WP_Post && Post_Metadata_Text::needs_text( $post ) && ! ( new Post_Ingestion_Worklist() )->is_indexed( $post_id ) ) {
+				printf( '<a href="%s">%s</a>', esc_url( get_edit_post_link( $post_id, 'raw' ) ?? '' ), esc_html__( 'Needs text', 'ehrman-blog-discovery' ) );
+				return;
+			}
+			echo esc_html__( 'Not generated', 'ehrman-blog-discovery' );
 			return;
 		}
 
@@ -169,21 +174,23 @@ final class Post_Ingestion_Admin_Status {
 	 */
 	private static function status_label( int $post_id, array $record ): string {
 		if ( Post_Ingestion_Automation::active( $record ) ) {
-			return Post_Ingestion_Automation::stalled( $record ) ? __( 'Needs attention', 'ehrman-blog-discovery' ) : __( 'Automatic metadata running', 'ehrman-blog-discovery' );
+			return Post_Ingestion_Automation::stalled( $record ) ? __( 'Needs attention', 'ehrman-blog-discovery' ) : __( 'Generating', 'ehrman-blog-discovery' );
 		}
 		$status = sanitize_key( Database::text( $record['status'] ?? null ) );
 		$post   = get_post( $post_id );
 		if ( 'approved' !== $status && $post instanceof WP_Post && Post_Ingestion_Post_Source::source_changed( $post, $record ) ) {
 			return __( 'Needs reanalysis', 'ehrman-blog-discovery' );
 		}
+		if ( 'approved' === $status ) {
+			return in_array( $record['embedding_status'] ?? '', array( 'complete', 'not_applicable' ), true )
+				? __( 'Complete', 'ehrman-blog-discovery' )
+				: __( 'Needs attention', 'ehrman-blog-discovery' );
+		}
 		return match ( $status ) {
-			'queued'    => __( 'Analysis queued', 'ehrman-blog-discovery' ),
-			'analyzing' => __( 'Analysis running', 'ehrman-blog-discovery' ),
-			'ready'     => __( 'Awaiting approval', 'ehrman-blog-discovery' ),
-			'held'      => __( 'Review required', 'ehrman-blog-discovery' ),
-			'approved'  => __( 'Indexed', 'ehrman-blog-discovery' ),
-			'error'     => __( 'Error', 'ehrman-blog-discovery' ),
-			default     => __( 'Not analyzed', 'ehrman-blog-discovery' ),
+			'queued', 'analyzing' => __( 'Generating', 'ehrman-blog-discovery' ),
+			'ready', 'held'       => __( 'Needs approval', 'ehrman-blog-discovery' ),
+			'error'               => __( 'Needs attention', 'ehrman-blog-discovery' ),
+			default               => __( 'Not generated', 'ehrman-blog-discovery' ),
 		};
 	}
 }

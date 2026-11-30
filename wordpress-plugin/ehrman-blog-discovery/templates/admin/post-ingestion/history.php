@@ -51,7 +51,7 @@ if ( empty( $view['rows'] ) ) :
 			<td><?php echo esc_html( $row['status'] ); ?></td>
 			<td><?php echo esc_html( $row['vector'] ); ?></td>
 			<td>
-				<?php if ( 'post' === $row['kind'] ) : ?>
+				<?php if ( 'post' === $row['kind'] && ! $row['needs_text'] ) : ?>
 					<form method="post" action="<?php echo esc_url( Post_Ingestion_Page::page_url() ); ?>">
 						<input type="hidden" name="action" value="ehrman_ingestion_prepare_metadata">
 						<input type="hidden" name="post_id" value="<?php echo esc_attr( $row['post_id'] ); ?>">

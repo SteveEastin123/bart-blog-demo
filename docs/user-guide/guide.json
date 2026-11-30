@@ -1,7 +1,7 @@
 {
   "title": "Ehrman Blog Publisher Guide",
   "subtitle": "Publishing Posts, Managing Search Content, and Reviewing AI Usage",
-  "date": "November 28, 2026",
+  "date": "November 29, 2026",
   "pages": [
     {
       "id": "start", "section": "1. Introduction", "title": "1. Introduction",
@@ -28,12 +28,12 @@
       "intro": "Open Posts > Add Post and work down the form.",
       "blocks": [
         {"type": "steps", "items": [
-          "Enter the <b>Title</b>, select the <b>Author</b>, and enter the article in <b>Post</b>."
+          "Enter the <b>Title</b>, select the <b>Author</b>, and enter the article in <b>Post</b>. To include a video, see <a href=\"#video-posts\">Section 2.4</a>."
         ]},
-        {"type": "image", "file": "post-fields.png", "height": 520, "caption": "Title, Author, and Post at the top of the Add Post form."},
+        {"type": "image", "file": "post-fields.png", "height": 520, "caption": "Title, Author, Post with Add Video, and the optional private Transcript field."},
         {"type": "page_break"},
         {"type": "steps", "start": 2, "items": [
-          "Below the article, find <b>Metadata Generation</b>. Choose <b>Manual</b> to review generated metadata before approving it, or <b>Automatic</b> to have it generated and approved after publication. The current site default is marked <b>(site default)</b>."
+          "Below Post and the optional Transcript field, find <b>Metadata Generation</b>. Choose <b>Manual</b> to review generated metadata before approving it, or <b>Automatic</b> to have it generated and approved after publication. The current site default is marked <b>(site default)</b>."
         ]},
         {"type": "image", "file": "metadata-mode.png", "height": 100, "caption": "Choose Manual or Automatic before publishing."},
         {"type": "steps", "start": 3, "items": [
@@ -63,7 +63,7 @@
       "intro": "With Automatic selected, no separate Create Metadata or approval step is normally needed. You can continue working while the plugin processes the post.",
       "blocks": [
         {"type": "steps", "items": [
-          "Choose <b>Automatic</b> under Metadata Generation, then select <b>Publish</b> when the article is ready.",
+          "Choose <b>Automatic</b> under Metadata Generation, then select <b>Publish</b> when the article is ready. Article text or a transcript is required before publishing or scheduling.",
           "You return to the <b>Posts list</b>. A confirmation notice reports that the article is published and metadata is being generated. The plugin generates and approves the metadata, then creates its vector in the background.",
           "Continue with other work. To check progress, select <b>View Metadata</b> in the notice, or return later to <b>Blog Search > Post Metadata</b>. You do not need to keep the editor open."
         ]},
@@ -75,6 +75,24 @@
           "Later article edits do not automatically regenerate metadata in either mode. Save the article first, then revise or regenerate its metadata when the changes warrant it."
         ]},
         {"type": "note", "text": "Administrators choose the default generation mode in <a href=\"#settings\">Settings (Section 6.1)</a>. Each new post can override that choice before first publication."}
+      ]
+    },
+    {
+      "id": "video-posts", "section": "2. Adding a Post", "title": "2.4 Add a video and supporting text",
+      "blocks": [
+        {"type": "steps", "items": [
+          "Place the cursor in <b>Post</b> where the video should appear. Select <b>Add Video</b> and paste a YouTube, Vimeo, or Cloudflare Stream link, or its embed code.",
+          "Select <b>Preview Video</b>, then <b>Insert Video</b>. Previewing alone does not insert the video. You can keep written text and a video in the same Post editor."
+        ]},
+        {"type": "image", "file": "add-video.png", "height": 190, "caption": "Paste the link or embed code, preview it, then insert the video."},
+        {"type": "h2", "text": "Provide text for metadata"},
+        {"type": "p", "text": "The AI does not watch the video or retrieve its transcript. Supply substantive text covering its subjects, arguments, and conclusions. A title, link, or one-line introduction may not be sufficient."},
+        {"type": "bullets", "items": [
+          "<b>Post:</b> write supporting text or paste a transcript alongside the video. Readers see this text in the published article.",
+          "<b>Transcript (optional):</b> paste a transcript in the separate field below Post. It supports metadata generation but is <b>not displayed in the published article</b>. The AI uses both fields when both contain text."
+        ]},
+        {"type": "h2", "text": "Manual or Automatic?"},
+        {"type": "p", "text": "<b>Automatic</b> requires text before Publish or Schedule. To publish a video without text, choose <b>Manual</b>; its metadata status will be <b>Needs text</b>. Later, add and save text, then create and approve metadata. Very limited content may be classified as <b>Ignore</b>, with no vector created."}
       ]
     },
     {
@@ -112,6 +130,7 @@
         ]},
         {"type": "table", "widths": [0.26, 0.74], "headers": ["What you see", "What to do"], "rows": [
           ["Not generated", "Open the post's action and select Create Metadata when ready."],
+          ["Needs text", "Select Add text to open the post. Add article text or a transcript, save the post, then create metadata. See Section 2.4."],
           ["Generating", "Allow the current request to finish. Reopen or refresh the status page later; do not repeatedly submit new requests."],
           ["Needs approval", "Open the review, check the fields, and approve them."],
           ["Failed / Error", "Open the details and read the message. Correct the stated issue before retrying. Contact your administrator if it persists."],

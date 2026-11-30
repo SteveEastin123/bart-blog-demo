@@ -152,7 +152,8 @@ const samples = process.argv[2] ? JSON.parse(fs.readFileSync(process.argv[2], 'u
     assert.equal(new URL(guide.url()).origin, new URL(base).origin);
     assert.equal(await guide.locator('table[aria-label="Quick Guide"] a').count(), 6);
     assert.equal(await guide.getByRole('heading', { name: '1. Introduction', exact: true }).count(), 1);
-    assert.equal(await guide.locator('nav[aria-label="Table of Contents"] a').count(), 25);
+    assert.equal(await guide.locator('nav[aria-label="Table of Contents"] a').count(), 26);
+    assert.equal(await guide.getByRole('heading', { name: '2.4 Add a video and supporting text', exact: true }).count(), 1);
     assert.equal(await guide.getByRole('heading', { name: '7. Guide & System Info', exact: true }).count(), 1);
     assert(await guide.locator('img').evaluateAll(images => images.length > 0 && images.every(image => image.complete && image.naturalWidth > 0)));
     await guide.close();

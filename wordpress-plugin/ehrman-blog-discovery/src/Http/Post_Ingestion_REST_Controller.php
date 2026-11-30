@@ -295,6 +295,7 @@ final class Post_Ingestion_REST_Controller {
 				'model'                 => Post_Ingestion_Service::model_id(),
 				'reviewUrl'             => Post_Ingestion_Page::page_url( $draft_id ),
 				'sourceChanged'         => $source_changed,
+				'needsText'             => Post_Metadata_Text::needs_text( $post ),
 				'hasPublished'          => (bool) get_post_meta( $post->ID, Post_Ingestion_Automation::PUBLISHED_META, true ) || 'publish' === $post->post_status,
 				'automaticError'        => null === $draft ? Database::text( get_post_meta( $post->ID, Post_Ingestion_Automation::ERROR_META, true ) ) : '',
 				'draft'                 => self::draft_payload( $draft ),

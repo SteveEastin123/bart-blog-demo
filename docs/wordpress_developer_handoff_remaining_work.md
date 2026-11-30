@@ -187,3 +187,37 @@ UI labels, release/schema versions, and integration limits. Keep dated historica
 test reports as evidence, but do not present them as current release acceptance.
 No new search algorithm, permissions change, or broad module refactor is required
 by this checklist update.
+
+## Deferred Follow-Up: Video Posts
+
+Recorded November 29, 2026. The owner subsequently authorized an optional video
+insertion control, but deferred automatic transcript retrieval/transcription.
+
+- Signed-in Platinum inspection confirmed that the nine archived posts with no
+  captured body text display hosted video players, with no accompanying article
+  text. Vimeo is used by post IDs 40331, 38864, 38811, 38532, 36760 and 34201;
+  Cloudflare Stream is used by 37896, 37604 and 37464. Public posts also use YouTube.
+- Several Vimeo players expose a Transcript control. Transcripts were not
+  downloaded or imported. The August 2023 Gold Q&A (36760) displayed a Vimeo
+  player error during inspection; its cause was not determined.
+- The Add Video control uses existing hosted players rather than uploading video
+  or building a player. It accepts supported URLs or iframe embed code, rebuilds
+  a validated player, and stores an `ehrman_video` shortcode in native post content.
+  WordPress's Visual editor provides preview, edit/replace and removal; Code mode
+  retains the shortcode. Supported privacy hashes and signed paths are preserved;
+  expiring provider tokens still require the production site's renewal mechanism.
+  Verify actual private-player playback on the production domain and the site's
+  membership protections during integration; the plugin does not replace them.
+  The public player does not reveal the publisher's original entry workflow.
+- Metadata generation uses written post content plus an optional private transcript,
+  not video/audio. The video shortcode is excluded from that input. No transcripts
+  are fetched, no media are downloaded, and embedding incurs no transcription charge.
+  Automatic publishing from the custom form requires text; an explicit Manual choice
+  allows video-only publication with Needs text status and no new search record.
+  Add text from the metadata worklist returns to the editor. Save a transcript or
+  article text before generating and approving metadata. Publisher Guide Section
+  2.4 now covers this workflow; the form and video-dialog screenshots were refreshed
+  on November 29. Recheck screenshots if the production editor integration changes.
+- The nine video bodies/embeds are not present in the text-only local migration
+  fixture. Treat them as an explicit media-fidelity limitation, not a failed
+  native-ID import or proof that their live WordPress content is empty.

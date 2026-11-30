@@ -25,6 +25,7 @@ final class Post_Ingestion_Worklist {
 			'all'            => __( 'All', 'ehrman-blog-discovery' ),
 			'attention'      => __( 'Needs attention', 'ehrman-blog-discovery' ),
 			'not_generated'  => __( 'Not generated', 'ehrman-blog-discovery' ),
+			'needs_text'     => __( 'Needs text', 'ehrman-blog-discovery' ),
 			'generating'     => __( 'Generating', 'ehrman-blog-discovery' ),
 			'needs_approval' => __( 'Needs approval', 'ehrman-blog-discovery' ),
 			'complete'       => __( 'Complete', 'ehrman-blog-discovery' ),
@@ -61,7 +62,7 @@ final class Post_Ingestion_Worklist {
 		$source  = $this->source_sql( 'all' !== $filters['status'] );
 		$where   = array( '1=1' );
 		if ( 'attention' === $filters['status'] ) {
-			$where[] = "workflow_status IN ('not_generated','needs_approval','failed')";
+			$where[] = "workflow_status IN ('not_generated','needs_text','needs_approval','failed')";
 		} elseif ( 'all' !== $filters['status'] ) {
 			$where[] = $wpdb->prepare( 'workflow_status=%s', $filters['status'] );
 		}
@@ -134,10 +135,13 @@ final class Post_Ingestion_Worklist {
 		$match  = $this->native_index_match();
 		// Imported source IDs are not automatically local IDs: only explicit ownership or the same source site qualifies.
 		$posts  = $wpdb->prepare(
-			"SELECT p.ID id,'post' kind,p.ID wordpress_post_id,p.post_title title,p.post_date published_at,p.post_modified_gmt updated_at,'not_generated' workflow_status,'not_requested' embedding_status FROM %i p
+			"SELECT p.ID id,'post' kind,p.ID wordpress_post_id,p.post_title title,p.post_date published_at,p.post_modified_gmt updated_at,
+			CASE WHEN EXISTS (SELECT 1 FROM %i m WHERE m.post_id=p.ID AND m.meta_key=%s AND m.meta_value='1') THEN 'needs_text' ELSE 'not_generated' END workflow_status,'not_requested' embedding_status FROM %i p
 			WHERE p.post_type='post' AND p.post_status='publish'
 			AND NOT EXISTS (SELECT 1 FROM %i d WHERE d.wordpress_post_id=p.ID)
 			AND NOT EXISTS (SELECT 1 FROM %i e WHERE ",
+			$wpdb->postmeta,
+			Post_Metadata_Text::NEEDS_TEXT_META,
 			$wpdb->posts,
 			$tables['ingestion_drafts'],
 			$tables['external_posts']

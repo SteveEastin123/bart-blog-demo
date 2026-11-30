@@ -78,8 +78,8 @@ final class Post_Ingestion_Validator {
 		if ( null === $date ) {
 			$errors[] = __( 'Enter a valid publication date.', 'ehrman-blog-discovery' );
 		}
-		if ( '' === $post_text ) {
-			$errors[] = __( 'Paste the complete post text.', 'ehrman-blog-discovery' );
+		if ( ! Post_Metadata_Text::has_text( $post_text ) ) {
+			$errors[] = __( 'Needs text. Add article text or a transcript before creating metadata.', 'ehrman-blog-discovery' );
 		} elseif ( $this->length( $post_text ) > self::MAX_POST_LENGTH ) {
 			$errors[] = __( 'The post text exceeds the 120,000-character limit.', 'ehrman-blog-discovery' );
 		}
@@ -100,16 +100,17 @@ final class Post_Ingestion_Validator {
 	/**
 	 * Validates and canonicalizes an AI or administrator proposal.
 	 *
-	 * @param array<string,mixed> $proposal           Candidate proposal.
-	 * @param array<string,mixed> $vocabulary         Approved topic and keyword vocabulary.
-	 * @param bool                $allow_held         Whether held proposals are valid.
-	 * @param bool                $require_rationales Whether every selected topic requires AI review evidence.
-	 * @param string              $post_title         Post title used to prioritize possible missing-topic warnings.
+	 * @param array<string,mixed>  $proposal           Candidate proposal.
+	 * @param array<string,mixed>  $vocabulary         Approved topic and keyword vocabulary.
+	 * @param bool                 $allow_held         Whether held proposals are valid.
+	 * @param bool                 $require_rationales Whether every selected topic requires AI review evidence.
+	 * @param string               $post_title         Post title used to prioritize possible missing-topic warnings.
+	 * @param array<string,string> $preserved_text     Trusted approved prose eligible for unchanged manual reuse.
 	 * @phpstan-param Vocabulary $vocabulary
 	 * @phpstan-return Proposal|WP_Error
 	 */
-	public function validate_proposal( array $proposal, array $vocabulary, bool $allow_held, bool $require_rationales = false, string $post_title = '' ) {
-		return $this->proposal_validator->validate( $proposal, $vocabulary, $allow_held, $require_rationales, $post_title );
+	public function validate_proposal( array $proposal, array $vocabulary, bool $allow_held, bool $require_rationales = false, string $post_title = '', array $preserved_text = array() ) {
+		return $this->proposal_validator->validate( $proposal, $vocabulary, $allow_held, $require_rationales, $post_title, $preserved_text );
 	}
 
 	/**
