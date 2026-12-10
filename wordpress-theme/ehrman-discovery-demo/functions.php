@@ -7,6 +7,7 @@ if (!defined('ABSPATH')) {
 function ehrman_demo_setup(): void
 {
     add_theme_support('title-tag');
+    add_theme_support('post-thumbnails', array('post'));
     add_theme_support('html5', array('search-form', 'style', 'script'));
 }
 add_action('after_setup_theme', 'ehrman_demo_setup');

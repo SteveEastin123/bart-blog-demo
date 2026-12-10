@@ -21,6 +21,18 @@ namespace EhrmanBlogDiscovery;
 		<div class="notice notice-error inline" role="alert" data-ebd-setting-error hidden><p></p></div>
 		<noscript><p><?php esc_html_e( 'Publishing settings require JavaScript.', 'ehrman-blog-discovery' ); ?></p></noscript>
 	</section>
+	<section class="ehrman-admin-setting" data-ebd-preview-settings>
+		<h2 id="ehrman-preview-label"><?php esc_html_e( 'Public Preview', 'ehrman-blog-discovery' ); ?></h2>
+		<?php $preview_defaults = Post_Public_Preview_Settings::defaults(); ?>
+		<fieldset aria-labelledby="ehrman-preview-label" data-ebd-setting-options disabled>
+			<p><label for="ehrman-default-preview-words"><?php esc_html_e( 'Word count', 'ehrman-blog-discovery' ); ?></label> <input id="ehrman-default-preview-words" type="number" min="1" max="5000" step="1" value="<?php echo esc_attr( (string) $preview_defaults['words'] ); ?>"></p>
+			<p><label><input id="ehrman-default-preview-paragraph" type="checkbox" <?php checked( $preview_defaults['paragraph'] ); ?>> <?php esc_html_e( 'Finish the paragraph', 'ehrman-blog-discovery' ); ?></label></p>
+		</fieldset>
+		<p class="description"><?php esc_html_e( 'Defaults for new posts. Existing post cutoffs are unchanged.', 'ehrman-blog-discovery' ); ?></p>
+		<p role="status" aria-live="polite" data-ebd-setting-status></p>
+		<div class="notice notice-error inline" role="alert" data-ebd-setting-error hidden><p></p></div>
+		<noscript><p><?php esc_html_e( 'Preview settings require JavaScript.', 'ehrman-blog-discovery' ); ?></p></noscript>
+	</section>
 	<section class="ehrman-admin-setting" data-ebd-deletion-settings>
 		<h2 id="ehrman-deletion-label"><?php esc_html_e( 'Allow Deletion', 'ehrman-blog-discovery' ); ?></h2>
 		<fieldset aria-labelledby="ehrman-deletion-label" data-ebd-setting-options disabled>

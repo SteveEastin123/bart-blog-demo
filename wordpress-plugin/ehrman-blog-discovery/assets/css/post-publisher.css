@@ -3,6 +3,8 @@
 }
 .ehrman-post-publisher #titlediv,
 .ehrman-post-publisher #ehrman-post-author,
+.ehrman-post-publisher #ehrman-post-audience,
+.ehrman-post-publisher #ehrman-post-public-preview,
 .ehrman-post-publisher #ehrman-post-metadata-mode {
 	background: #fff;
 	border: 1px solid #c3c4c7;
@@ -11,6 +13,47 @@
 }
 .ehrman-post-publisher #ehrman-post-metadata-mode {
 	margin-top: 20px;
+}
+.ehrman-post-publisher #post-body-content > #postimagediv {
+	margin: 20px 0;
+}
+.ehrman-post-publisher #postimagediv .inside {
+	padding: 12px 16px 16px;
+}
+.ehrman-post-publisher #postimagediv img {
+	max-width: 240px;
+	max-height: 180px;
+	width: auto;
+	height: auto;
+	object-fit: contain;
+}
+.ehrman-post-publisher #ehrman-additional-settings {
+	clear: both;
+	margin: 0 0 20px;
+}
+.ehrman-post-publisher #ehrman-additional-settings > summary {
+	padding: 12px 0;
+	margin-bottom: 12px;
+	border-bottom: 1px solid #c3c4c7;
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 1.4;
+	cursor: pointer;
+}
+.ehrman-post-publisher #ehrman-additional-settings > summary:focus-visible {
+	outline: 2px solid #2271b1;
+	outline-offset: 2px;
+}
+/* These panels retain native collapse controls, but are no longer sortable. */
+.ehrman-post-publisher #ehrman-additional-settings .handle-order-higher,
+.ehrman-post-publisher #ehrman-additional-settings .handle-order-lower,
+.ehrman-post-publisher #post-body-content > #postimagediv .handle-order-higher,
+.ehrman-post-publisher #post-body-content > #postimagediv .handle-order-lower {
+	display: none;
+}
+.ehrman-post-publisher #ehrman-additional-settings .hndle,
+.ehrman-post-publisher #post-body-content > #postimagediv .hndle {
+	cursor: default;
 }
 .ehrman-post-publisher #ehrman-post-transcript {
 	margin-top: 20px;
@@ -114,6 +157,14 @@
 	flex-shrink: 0;
 	margin-inline-start: auto;
 }
+.ehrman-post-publisher #wp-content-media-buttons .button {
+	margin: 0;
+}
+@media (max-width: 480px) {
+	.ehrman-post-publisher #wp-content-editor-tools {
+		gap: 8px;
+	}
+}
 .ehrman-post-publisher #ehrman-post-metadata .inside {
 	margin: 0;
 	padding: 12px 16px 16px;
@@ -135,19 +186,25 @@
 	display: table;
 	margin: 16px 0 0;
 }
-.ehrman-publisher-mode {
+.ehrman-publisher-mode,
+.ehrman-publisher-preview,
+.ehrman-publisher-audience {
 	margin: 0;
 	padding: 0;
 	border: 0;
 }
-.ehrman-publisher-mode legend {
+.ehrman-publisher-mode legend,
+.ehrman-publisher-preview legend,
+.ehrman-publisher-audience legend {
 	font-size: 14px;
 	font-weight: 600;
 	line-height: 1.4;
 	padding: 0;
 	margin-bottom: 10px;
 }
-.ehrman-publisher-mode label {
+.ehrman-publisher-mode label,
+.ehrman-publisher-preview label,
+.ehrman-publisher-audience label {
 	display: flex;
 	font-size: 14px;
 	align-items: center;
@@ -155,10 +212,13 @@
 	margin: 0 0 8px;
 	flex-wrap: wrap;
 }
-.ehrman-publisher-mode label:last-child {
+.ehrman-publisher-mode label:last-child,
+.ehrman-publisher-audience label:last-child {
 	margin-bottom: 0;
 }
-.ehrman-publisher-mode input[type="radio"] {
+.ehrman-publisher-mode input[type="radio"],
+.ehrman-publisher-preview input[type="radio"],
+.ehrman-publisher-audience input[type="radio"] {
 	margin: 0;
 	flex-shrink: 0;
 }
@@ -186,3 +246,7 @@
 	text-transform: none;
 	letter-spacing: 0;
 }
+.ehrman-post-publisher #ehrman-post-public-preview { margin-top: 20px; }
+.ehrman-publisher-preview [data-preview-custom] { margin: 12px 0 16px 22px; }
+.ehrman-publisher-preview input[type="number"] { width: 100px; max-width: 100%; margin-bottom: 12px; }
+.ehrman-publisher-preview [hidden] { display: none; }

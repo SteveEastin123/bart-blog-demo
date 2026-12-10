@@ -10,6 +10,7 @@ module.exports = async function checkVideoAutosave({ browser, context, cli, base
   let id;
   try {
     await page.goto(base + '/wp-admin/post-new.php');
+    await page.locator('[name="ehrman_preview_mode"][value="public"]').check();
     id = Number(await page.locator('#post_ID').inputValue());
     assert.equal(cli(['post', 'meta', 'get', String(id), '_ehrman_form_editor']), '1');
     await page.locator('#title').fill('Video autosave UI fixture');
@@ -22,15 +23,14 @@ module.exports = async function checkVideoAutosave({ browser, context, cli, base
     assert(response.wp_autosave?.success, JSON.stringify(response));
     assert.equal(cli(['post', 'get', String(id), '--field=post_status']), 'draft');
     const preview = async () => {
-      await page.getByRole('button', { name: 'Add Video', exact: true }).click();
-      const dialog = page.getByRole('dialog', { name: 'Add Video', exact: true });
-      await dialog.getByLabel('Video link or embed code').fill('https://www.youtube.com/watch?v=EKwtw8yMAG4');
-      await dialog.getByRole('button', { name: 'Preview Video', exact: true }).click();
-      await dialog.locator('iframe').waitFor();
-      assert.equal(await dialog.locator('iframe').getAttribute('src'), 'https://www.youtube-nocookie.com/embed/EKwtw8yMAG4?autoplay=0');
-      assert(await dialog.getByRole('button', { name: 'Insert Video', exact: true }).isEnabled());
-      await dialog.getByRole('button', { name: 'Cancel', exact: true }).click();
-      await dialog.waitFor({ state: 'detached' });
+      await page.locator('#insert-media-button').click();
+      const dialog = page.locator('.media-modal');
+      await dialog.waitFor();
+      await dialog.locator('.media-menu-item').filter({ hasText: /^Insert from URL$/ }).click();
+      await dialog.locator('#embed-url-field').fill('https://www.youtube.com/watch?v=EKwtw8yMAG4');
+      assert(await dialog.getByRole('button', { name: 'Insert into post', exact: true }).isEnabled());
+      await dialog.locator('.media-modal-close').click();
+      await dialog.waitFor({ state: 'hidden' });
     };
     await preview();
     await page.goto(base + `/wp-admin/post.php?post=${id}&action=edit`);
@@ -42,7 +42,7 @@ module.exports = async function checkVideoAutosave({ browser, context, cli, base
     await preview();
     assert.equal(cli(['post', 'get', String(id), '--field=post_content']), '');
     assert.deepEqual(errors, []);
-    console.log('Video autosave UI: native heartbeat promotion, preview, retained editor on reload and older open drafts: OK');
+    console.log('Media autosave UI: native heartbeat promotion, URL insertion dialog, retained editor on reload and older open drafts: OK');
   } catch (error) {
     await page.screenshot({ path: path.join(output, 'video-autosave-failure.png'), fullPage: true });
     throw error;

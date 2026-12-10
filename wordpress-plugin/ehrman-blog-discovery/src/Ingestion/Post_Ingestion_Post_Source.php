@@ -64,6 +64,15 @@ final class Post_Ingestion_Post_Source {
 	 */
 	public static function article_text( string $content ): string {
 		$rendered = do_blocks( $content );
+		// Access wrappers must not discard the protected article during administrator analysis.
+		$access_tags = array( 'mepr-show', 'mepr_show', 'mepr-hide', 'mepr_hide', 'mepr-active', 'mepr_active', 'standardcta' );
+		for ( $depth = 0; $depth < 10; ++$depth ) {
+			$unwrapped = preg_replace_callback( '/' . get_shortcode_regex( $access_tags ) . '/s', static fn( array $expression ): string => 'standardcta' === $expression[2] ? '' : $expression[5], $rendered );
+			if ( ! is_string( $unwrapped ) || $unwrapped === $rendered ) {
+				break;
+			}
+			$rendered = $unwrapped;
+		}
 		$rendered = strip_shortcodes( $rendered );
 		$rendered = preg_replace( '/<(?:br\s*\/?|\/(?:p|div|li|h[1-6]|blockquote))>/i', "\n", $rendered );
 		$text     = wp_strip_all_tags( is_string( $rendered ) ? $rendered : $content );

@@ -10,6 +10,7 @@ module.exports = async function checkTranscript({ browser, context, cli, base, o
   const video = '[ehrman_video src="https://www.youtube-nocookie.com/embed/ScMzIvxBSi4?autoplay=0"]';
   const create = async () => {
     await page.goto(base + '/wp-admin/post-new.php');
+    await page.locator('[name="ehrman_preview_mode"][value="public"]').check();
     await page.locator('#content-tmce').click();
     await page.waitForFunction(() => window.tinymce?.get('content')?.initialized);
     const id = Number(await page.locator('#post_ID').inputValue()); ids.push(id);
@@ -38,14 +39,14 @@ module.exports = async function checkTranscript({ browser, context, cli, base, o
     const row = page.locator('[data-ebd-metadata-worklist] tbody tr').filter({ hasText: 'Transcript publishing fixture' });
     await Promise.all([page.waitForNavigation({ waitUntil: 'load' }), row.getByRole('link', { name: 'Add text', exact: true }).click()]);
     const transcript = 'PRIVATE TRANSCRIPT: Explains how textual criticism compares surviving manuscripts and reconstructs the history of a passage.';
-    await page.getByLabel('Transcript (optional)', { exact: true }).fill(transcript);
+    await page.getByLabel('Audio/Video Transcript (optional)', { exact: true }).fill(transcript);
     assert(await page.evaluate(() => {
       const event = new Event('beforeunload', { cancelable: true }); window.dispatchEvent(event); return event.defaultPrevented;
     }), 'Unsaved transcript did not warn before leaving.');
     assert(await page.getByRole('button', { name: 'Create Metadata', exact: true }).isDisabled(), 'Unsaved transcript enabled metadata generation.');
     await save('#publish');
     await page.waitForFunction(() => ![...document.querySelectorAll('button')].find(button => button.textContent === 'Create Metadata')?.disabled);
-    assert.equal(await page.getByLabel('Transcript (optional)', { exact: true }).inputValue(), transcript);
+    assert.equal(await page.getByLabel('Audio/Video Transcript (optional)', { exact: true }).inputValue(), transcript);
     assert.equal(cli(['post', 'get', String(id), '--field=post_content']), video);
     for (const width of [1440, 390, 320]) {
       await page.setViewportSize({ width, height: 1100 });
@@ -65,7 +66,7 @@ module.exports = async function checkTranscript({ browser, context, cli, base, o
     assert.equal(cli(['post', 'get', String(blocked), '--field=post_status']), 'draft');
     await page.getByText('Post saved as a draft, not published. Automatic metadata requires article text or a transcript. Add text or choose Manual before publishing.', { exact: true }).waitFor();
     assert.equal(await page.locator('#title').inputValue(), 'Transcript publishing fixture');
-    await page.getByLabel('Transcript (optional)', { exact: true }).fill(transcript);
+    await page.getByLabel('Audio/Video Transcript (optional)', { exact: true }).fill(transcript);
     await save('#publish');
     assert.equal(new URL(page.url()).pathname, '/wp-admin/edit.php', 'Automatic transcript publication did not return to Posts.');
     const snapshot = JSON.parse(cli(['eval', `echo wp_json_encode((new EhrmanBlogDiscovery\\Post_Ingestion_Service())->latest_for_post(${blocked}));`]));

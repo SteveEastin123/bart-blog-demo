@@ -41,6 +41,9 @@ use EhrmanBlogDiscovery\Post_Ingestion_Post_Source as Source;
 	$assert_same( "Written introduction.\nWritten conclusion.", $input['post_text'], 'Video markup leaked into metadata source or changed prose.' );
 	$post->post_content = $shortcode;
 	$assert_same( '', Source::input( $post )['post_text'], 'Video-only content was treated as a transcript.' );
+	foreach ( array( '[video src="https://example.test/video.mp4"][/video]', '[audio src="https://example.test/audio.mp3"][/audio]', '[playlist ids="123"]', '[gallery ids="123"]', '[embed]https://www.youtube.com/watch?v=ScMzIvxBSi4[/embed]' ) as $media ) {
+		$assert_same( '', Source::article_text( $media ), 'Native media shortcode was treated as article text.' );
+	}
 } )();
 
 // Preview authorization is independent of the form marker that older autosaves lack.

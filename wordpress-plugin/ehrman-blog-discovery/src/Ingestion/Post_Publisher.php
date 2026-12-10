@@ -21,6 +21,7 @@ final class Post_Publisher {
 	public static function register(): void {
 		Post_Video::register();
 		Post_Metadata_Text::register();
+		Post_Public_Preview::register();
 		add_filter( 'use_block_editor_for_post', array( self::class, 'block_editor' ), 20, 2 );
 		add_filter( 'enter_title_here', array( self::class, 'title_label' ), 10, 2 );
 		add_filter( 'mce_css', array( self::class, 'editor_styles' ) );
@@ -28,9 +29,11 @@ final class Post_Publisher {
 		add_filter( 'screen_layout_columns', array( self::class, 'layout_columns' ) );
 		add_filter( 'get_user_option_screen_layout_post', array( self::class, 'layout_preference' ) );
 		add_action( 'add_meta_boxes_post', array( self::class, 'boxes' ) );
+		add_filter( 'hidden_meta_boxes', array( self::class, 'visible_boxes' ), 10, 2 );
 		add_action( 'admin_enqueue_scripts', array( self::class, 'assets' ) );
 		add_filter( 'admin_body_class', array( self::class, 'body_class' ) );
 		add_action( 'edit_form_after_title', array( self::class, 'author_field' ), 5 );
+		add_action( 'edit_form_after_title', array( Post_Publisher_Audience::class, 'field' ), 7 );
 		add_action( 'edit_form_after_title', array( self::class, 'content_heading' ) );
 		add_action( 'edit_form_after_editor', array( self::class, 'mode_controls' ) );
 		add_action( 'wp_after_insert_post', array( self::class, 'save_preferences' ), 5, 4 );
@@ -82,7 +85,7 @@ final class Post_Publisher {
 	}
 
 	/**
-	 * Hides media insertion only for this form's main post editor.
+	 * Restores native media insertion for this form's main post editor.
 	 *
 	 * @param array<string,mixed> $settings Native editor settings.
 	 * @param string              $editor_id Editor identifier.
@@ -90,7 +93,7 @@ final class Post_Publisher {
 	 */
 	public static function editor_settings( array $settings, string $editor_id ): array {
 		if ( 'content' === $editor_id && null !== self::screen_post() ) {
-			$settings['media_buttons'] = false;
+			$settings['media_buttons'] = true;
 		}
 		return $settings;
 	}
@@ -137,12 +140,26 @@ final class Post_Publisher {
 		if ( ! self::uses_form( $post ) ) {
 			return;
 		}
-		foreach ( array( 'categorydiv', 'tagsdiv-post_tag', 'formatdiv', 'postexcerpt', 'trackbacksdiv', 'postcustom', 'commentstatusdiv', 'commentsdiv', 'slugdiv', 'authordiv' ) as $id ) {
+		foreach ( array( 'categorydiv', 'tagsdiv-post_tag', 'authordiv' ) as $id ) {
 			foreach ( array( 'normal', 'side', 'advanced' ) as $context ) {
 				remove_meta_box( $id, 'post', $context );
 			}
 		}
 		add_meta_box( 'ehrman-post-metadata', __( 'Post Metadata', 'ehrman-blog-discovery' ), array( self::class, 'metadata_box' ), 'post', 'normal', 'high' );
+	}
+
+	/**
+	 * Keeps featured-image and comment controls available inside the scoped form.
+	 *
+	 * @param string[]   $hidden Hidden native panels.
+	 * @param \WP_Screen $screen Current editor screen.
+	 * @return string[]
+	 */
+	public static function visible_boxes( array $hidden, \WP_Screen $screen ): array {
+		if ( 'post' !== $screen->id || null === self::screen_post() ) {
+			return $hidden;
+		}
+		return array_values( array_diff( $hidden, array( 'postimagediv', 'commentstatusdiv', 'commentsdiv' ) ) );
 	}
 
 	/**
@@ -214,10 +231,11 @@ final class Post_Publisher {
 			return;
 		}
 		// Remember the selected editor before native autosave promotes this auto-draft.
+		Post_Public_Preview::initialize( $post );
 		if ( 'auto-draft' === $post->post_status && '1' !== get_post_meta( $post->ID, self::FORM_META, true ) ) {
 			update_post_meta( $post->ID, self::FORM_META, '1' );
 		}
-		wp_enqueue_script( 'ehrman-post-publisher', EHRMAN_DISCOVERY_PLUGIN_URL . 'assets/js/post-publisher.js', array( 'jquery', 'post' ), (string) filemtime( EHRMAN_DISCOVERY_PLUGIN_DIR . 'assets/js/post-publisher.js' ), true );
+		wp_enqueue_script( 'ehrman-post-publisher', EHRMAN_DISCOVERY_PLUGIN_URL . 'assets/js/post-publisher.js', array( 'jquery', 'post', 'shortcode', 'wp-i18n' ), (string) filemtime( EHRMAN_DISCOVERY_PLUGIN_DIR . 'assets/js/post-publisher.js' ), true );
 		wp_enqueue_style( 'ehrman-post-publisher', EHRMAN_DISCOVERY_PLUGIN_URL . 'assets/css/post-publisher.css', array(), (string) filemtime( EHRMAN_DISCOVERY_PLUGIN_DIR . 'assets/css/post-publisher.css' ) );
 		Post_Ingestion_Editor::enqueue_metadata(
 			array(
@@ -265,6 +283,7 @@ final class Post_Publisher {
 		if ( ! has_blocks( $post->post_content ) ) {
 			update_post_meta( $post_id, self::FORM_META, '1' );
 		}
+		Post_Publisher_Audience::save( $post );
 		if ( ( null !== $before && self::mode_locked( $before ) ) || get_post_meta( $post_id, Post_Ingestion_Automation::PUBLISHED_META, true ) ) {
 			return;
 		}

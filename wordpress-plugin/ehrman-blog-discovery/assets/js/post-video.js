@@ -16,7 +16,7 @@
 		return node;
 	}
 	function open( source, apply ) {
-		const previousFocus = source ? document.activeElement : document.getElementById( 'ehrman-add-video' );
+		const previousFocus = document.activeElement;
 		const dialog = element( 'dialog', '', document.body );
 		dialog.className = 'ehrman-video-dialog';
 		dialog.setAttribute( 'aria-labelledby', 'ehrman-video-title' );
@@ -80,28 +80,4 @@
 			open( wp.shortcode.next( 'ehrman_video', text )?.shortcode.attrs.named.src || '', update );
 		},
 	} );
-	function start() {
-		const tools = document.getElementById( 'wp-content-editor-tools' );
-		if ( ! tools ) return;
-		const add = button( __( 'Add Video' ), null, () => {
-			const editor = window.tinymce?.get( 'content' );
-			const visual = editor && ! editor.isHidden();
-			const bookmark = visual ? editor.selection.getBookmark( 2, true ) : null;
-			const textarea = document.getElementById( 'content' );
-			const startPosition = textarea.selectionStart; const endPosition = textarea.selectionEnd;
-			open( '', text => {
-				if ( visual ) {
-					editor.focus(); editor.selection.moveToBookmark( bookmark );
-					editor.undoManager.transact( () => editor.insertContent( text ) ); editor.fire( 'change' ); editor.save();
-				} else {
-					textarea.setRangeText( '\n\n' + text + '\n\n', startPosition, endPosition, 'end' );
-					textarea.dispatchEvent( new Event( 'input', { bubbles: true } ) );
-				}
-			} );
-		} );
-		add.id = 'ehrman-add-video';
-		tools.querySelector( '.ehrman-post-heading' )?.after( add );
-	}
-	if ( document.readyState === 'loading' ) document.addEventListener( 'DOMContentLoaded', start );
-	else start();
 }( window, document, window.wp ) );

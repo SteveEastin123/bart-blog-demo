@@ -69,7 +69,8 @@ let authorId = 0;
     assert(Math.abs(author.x - title.x) <= 1 && Math.abs(author.width - title.width) <= 1, 'Author and Title have different alignment.');
     assert(await target.locator('#ehrman-post-author label').isVisible());
     assert.equal(await target.locator('#post_author_override').count(), 1, 'Duplicate author fields.');
-    assert.equal(await target.locator('#wp-content-media-buttons').count(), 0, 'Add Media is still shown.');
+    assert.equal(await target.locator('#wp-content-media-buttons').count(), 1, 'Native Add Media is missing.');
+    assert.equal(await target.locator('#ehrman-add-video').count(), 0, 'Retired Add Video button is still shown.');
   }
   async function checkEditorHeading() {
     await page.waitForFunction(() => {
@@ -121,7 +122,9 @@ let authorId = 0;
     await page.waitForFunction(() => document.activeElement?.id === 'user_login');
     await page.locator('#user_login').fill(credentials[0]); await page.locator('#user_pass').fill(credentials[1]); credentials.fill('');
     await page.locator('#wp-submit').click(); await page.waitForURL('**/wp-admin/**');
+    await require('./post-public-preview-ui.cjs')({ cli, output, browser, context, base });
     await page.goto(base + '/wp-admin/post-new.php');
+    await page.locator('[name="ehrman_preview_mode"][value="public"]').check();
     const postId = Number(await page.locator('#post_ID').inputValue()); ids.add(postId);
     assert(postId > 0);
     await button('Create Metadata').waitFor();
@@ -154,7 +157,7 @@ let authorId = 0;
     const headingStyle = await typography(page.locator('.ehrman-post-heading'));
     assert.equal(headingStyle.size, '14px');
     assert.equal(headingStyle.weight, '600');
-    for (const selector of ['#title-prompt-text', '#ehrman-post-author label', '#submitdiv h2', '#ehrman-post-metadata h2', '.ehrman-publisher-mode legend']) {
+    for (const selector of ['#title-prompt-text', '#ehrman-post-author label', '#ehrman-post-audience legend', '#submitdiv h2', '#ehrman-post-metadata h2', '.ehrman-publisher-mode legend']) {
       assert.deepEqual(await typography(page.locator(selector)), headingStyle, 'Inconsistent heading: ' + selector);
     }
     for (const action of [page.locator('#save-post'), page.locator('#post-preview'), page.locator('#publish'), button('Create Metadata')]) {
@@ -180,7 +183,10 @@ let authorId = 0;
     assert.equal(cli(['post', 'meta', 'get', String(postId), '_ehrman_metadata_mode']), 'manual');
     const content = cli(['post', 'get', String(postId), '--field=post_content']);
     assert(content.includes('<strong>content</strong>') && content.includes('href="https://example.test/"'), 'Saving changed rich-text markup.');
-    assert(content.includes('<img ') && content.includes('alt="Publisher image fixture"'), 'Hiding Add Media removed existing image markup.');
+    assert(content.includes('<img ') && content.includes('alt="Publisher image fixture"'), 'Saving removed existing image markup.');
+    await require('./post-media-ui.cjs')({ page, cli, postId, output, base });
+    await require('./post-audience-ui.cjs')({ page, cli, postId, output });
+    await require('./post-publisher-panels-ui.cjs')({ page, cli, postId, output, browser, context });
     await require('./post-video-ui.cjs')({ page, cli, postId, output });
     assert.equal(cli(['option', 'get', 'ehrman_ingestion_default_mode']), 'automatic');
     const popupPromise = page.waitForEvent('popup');
@@ -325,6 +331,7 @@ let authorId = 0;
           if (request.method() === 'POST' && new URL(request.url()).pathname.includes('/ehrman-discovery/v1/ingestion/')) metadataActions.push(request.url());
         });
         await automaticPage.goto(base + '/wp-admin/post-new.php');
+        await automaticPage.locator('[name="ehrman_preview_mode"][value="public"]').check();
         const automaticId = Number(await automaticPage.locator('#post_ID').inputValue()); ids.add(automaticId);
         await automaticPage.locator('#title').fill('Automatic publisher redirect fixture ' + scenario);
         if (scenario !== 'no-js') await automaticPage.locator('#content-html').click();

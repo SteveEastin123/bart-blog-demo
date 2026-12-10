@@ -30,9 +30,10 @@ final class Admin_Settings_Assets {
 			'ehrman-admin-settings',
 			'EhrmanAdminSettings',
 			array(
-				'restPath' => '/wp/v2/settings',
-				'nonce'    => wp_create_nonce( 'wp_rest' ),
-				'groups'   => array(
+				'restPath'      => '/wp/v2/settings',
+				'nonce'         => wp_create_nonce( 'wp_rest' ),
+				'previewOption' => Post_Public_Preview_Settings::OPTION,
+				'groups'        => array(
 					array(
 						'selector' => '[data-ebd-publishing-settings]',
 						'option'   => Post_Ingestion_Publishing_Settings::OPTION,

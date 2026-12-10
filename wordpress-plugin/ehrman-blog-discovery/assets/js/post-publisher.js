@@ -7,6 +7,7 @@
 	let saving = false;
 	let metadata = { dirty: false, busy: false };
 	const value = selector => document.querySelector( selector )?.value || '';
+	const previewChoice = () => JSON.stringify( [ value( '[name="ehrman_preview_mode"]:checked' ), value( '#ehrman-preview-words' ), !! document.querySelector( '[name="ehrman_preview_paragraph"]' )?.checked ] );
 	const contentEditor = () => window.tinymce?.get( 'content' );
 	function content() {
 		const editor = contentEditor();
@@ -14,13 +15,18 @@
 	}
 	function source() {
 		return [ value( '#title' ), content(), value( '#post_author_override' ), value( '#ehrman-transcript' ),
-			...Array.from( document.querySelectorAll( '#timestampdiv input, #timestampdiv select, #post_status, #post_name' ), item => item.value ) ];
+			...Array.from( document.querySelectorAll( '#timestampdiv input, #timestampdiv select, #post_status, #post_name' ), item => item.value ),
+			previewChoice(), value( '[name="ehrman_audience"]:checked' ) ];
 	}
 	function needsText() {
 		const current = [ content(), value( '#ehrman-transcript' ) ];
 		if ( checkedText && current.every( ( text, index ) => text === checkedText[ index ] ) ) return missingText;
 		checkedText = current;
-		const markup = current[ 0 ].replace( /\[(?:\/?ehrman_video|\/?embed)\b[^\]]*\]/gi, '' );
+		let markup = current[ 0 ];
+		for ( const tag of [ 'ehrman_video', 'embed', 'video', 'audio', 'playlist', 'gallery', 'caption' ] ) {
+			// WordPress keeps the original shortcode when the replacement is empty.
+			markup = window.wp.shortcode.replace( tag, markup, () => ' ' );
+		}
 		const parsed = new window.DOMParser().parseFromString( markup, 'text/html' );
 		parsed.querySelectorAll( 'script, style, iframe, video, audio' ).forEach( node => node.remove() );
 		const text = ( parsed.body.textContent + '\n' + current[ 1 ] ).replace( /(?:https?:\/\/|www\.)\S+/giu, '' );
@@ -29,10 +35,38 @@
 	}
 	function notify() {
 		const notice = document.getElementById( 'ehrman-publisher-needs-text' );
+		const preview = document.getElementById( 'ehrman-post-public-preview' );
+		if ( preview ) {
+			const mode = value( '[name="ehrman_preview_mode"]:checked' );
+			preview.querySelector( '[data-preview-custom]' ).hidden = mode !== 'custom';
+			preview.querySelectorAll( '[data-preview-custom] input' ).forEach( input => { input.disabled = mode !== 'custom'; } );
+			const unavailable = preview.querySelector( '[data-preview-availability]' );
+			if ( unavailable ) unavailable.hidden = mode === 'public';
+		}
 		if ( notice ) notice.hidden = ! needsText() || value( '[name="ehrman_metadata_mode"]:checked' ) !== 'automatic';
 		listeners.forEach( listener => listener() );
 	}
+	function arrangePanels() {
+		const body = document.getElementById( 'post-body' );
+		const mode = document.getElementById( 'ehrman-post-metadata-mode' );
+		if ( ! body || ! mode ) return;
+		const image = document.getElementById( 'postimagediv' );
+		if ( image ) mode.before( image );
+		const panels = Array.from( body.querySelectorAll( '.meta-box-sortables > .postbox' ) )
+			.filter( panel => ! [ 'submitdiv', 'ehrman-post-metadata', 'postimagediv' ].includes( panel.id ) );
+		if ( ! panels.length ) return;
+		const section = document.createElement( 'details' );
+		section.id = 'ehrman-additional-settings';
+		const heading = document.createElement( 'summary' );
+		heading.textContent = window.wp.i18n.__( 'Additional Settings', 'ehrman-blog-discovery' );
+		section.append( heading );
+		// Move the existing nodes, retaining native inputs, nonces and plugin handlers.
+		section.append( ...panels );
+		body.append( section );
+	}
 	function start() {
+		// Let WordPress attach its postbox controls before moving existing panels.
+		window.jQuery( arrangePanels );
 		// Keep the label with WordPress's tabs, including when the toolbar sticks on scroll.
 		const heading = document.querySelector( '.ehrman-post-heading' );
 		const tools = document.getElementById( 'wp-content-editor-tools' );
@@ -75,7 +109,9 @@
 			saving = true;
 		}, true );
 		window.addEventListener( 'beforeunload', event => {
-			if ( ! saving && baseline && value( '#ehrman-transcript' ) !== baseline[ 3 ] ) {
+			if ( ! saving && baseline && ( value( '#ehrman-transcript' ) !== baseline[ 3 ]
+				|| previewChoice() !== baseline[ baseline.length - 2 ]
+				|| value( '[name="ehrman_audience"]:checked' ) !== baseline[ baseline.length - 1 ] ) ) {
 				event.preventDefault(); event.returnValue = '';
 			}
 		} );
