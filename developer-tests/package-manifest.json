@@ -36,6 +36,7 @@
     "regressions/post-ingestion-automation-tests.php": "wordpress-production/tests/post-ingestion-automation-tests.php",
     "regressions/post-ingestion-publishing-tests.php": "wordpress-production/tests/post-ingestion-publishing-tests.php",
     "regressions/post-publisher-tests.php": "wordpress-production/tests/post-publisher-tests.php",
+    "regressions/post-proofreading-tests.php": "wordpress-production/tests/post-proofreading-tests.php",
     "regressions/post-publisher-audience-tests.php": "wordpress-production/tests/post-publisher-audience-tests.php",
     "regressions/post-public-preview-tests.php": "wordpress-production/tests/post-public-preview-tests.php",
     "regressions/post-video-tests.php": "wordpress-production/tests/post-video-tests.php",

@@ -22,6 +22,7 @@ final class Post_Publisher {
 		Post_Video::register();
 		Post_Metadata_Text::register();
 		Post_Public_Preview::register();
+		Post_Proofreading_Status::register();
 		add_filter( 'use_block_editor_for_post', array( self::class, 'block_editor' ), 20, 2 );
 		add_filter( 'enter_title_here', array( self::class, 'title_label' ), 10, 2 );
 		add_filter( 'mce_css', array( self::class, 'editor_styles' ) );

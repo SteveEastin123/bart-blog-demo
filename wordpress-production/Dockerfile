@@ -42,6 +42,8 @@ COPY --chown=www-data:www-data wordpress-production/tests/post-ingestion-publish
     /opt/ehrman-tests/post-ingestion-publishing-tests.php
 COPY --chown=www-data:www-data wordpress-production/tests/post-publisher-tests.php \
     /opt/ehrman-tests/post-publisher-tests.php
+COPY --chown=www-data:www-data wordpress-production/tests/post-proofreading-tests.php \
+    /opt/ehrman-tests/post-proofreading-tests.php
 COPY --chown=www-data:www-data wordpress-production/tests/post-publisher-audience-tests.php \
     /opt/ehrman-tests/post-publisher-audience-tests.php
 COPY --chown=www-data:www-data wordpress-production/tests/post-public-preview-tests.php \

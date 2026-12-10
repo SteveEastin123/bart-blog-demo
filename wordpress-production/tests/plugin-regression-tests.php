@@ -109,6 +109,7 @@ echo "Discovery status and publishing preferences: browser import retired, CLI r
 
 require __DIR__ . '/post-ingestion-publishing-tests.php';
 require __DIR__ . '/post-publisher-tests.php';
+require __DIR__ . '/post-proofreading-tests.php';
 require __DIR__ . '/post-publisher-audience-tests.php';
 require __DIR__ . '/post-public-preview-tests.php';
 require __DIR__ . '/post-video-tests.php';

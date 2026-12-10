@@ -15,6 +15,7 @@
 	}
 	function source() {
 		return [ value( '#title' ), content(), value( '#post_author_override' ), value( '#ehrman-transcript' ),
+			value( '#ehrman-proofreading-status' ),
 			...Array.from( document.querySelectorAll( '#timestampdiv input, #timestampdiv select, #post_status, #post_name' ), item => item.value ),
 			previewChoice(), value( '[name="ehrman_audience"]:checked' ) ];
 	}
@@ -110,6 +111,7 @@
 		}, true );
 		window.addEventListener( 'beforeunload', event => {
 			if ( ! saving && baseline && ( value( '#ehrman-transcript' ) !== baseline[ 3 ]
+				|| value( '#ehrman-proofreading-status' ) !== baseline[ 4 ]
 				|| previewChoice() !== baseline[ baseline.length - 2 ]
 				|| value( '[name="ehrman_audience"]:checked' ) !== baseline[ baseline.length - 1 ] ) ) {
 				event.preventDefault(); event.returnValue = '';

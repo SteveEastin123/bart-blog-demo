@@ -184,6 +184,7 @@ let authorId = 0;
     const content = cli(['post', 'get', String(postId), '--field=post_content']);
     assert(content.includes('<strong>content</strong>') && content.includes('href="https://example.test/"'), 'Saving changed rich-text markup.');
     assert(content.includes('<img ') && content.includes('alt="Publisher image fixture"'), 'Saving removed existing image markup.');
+    await require('./post-proofreading-ui.cjs')({ page, cli, postId, output, context, browser, base });
     await require('./post-media-ui.cjs')({ page, cli, postId, output, base });
     await require('./post-audience-ui.cjs')({ page, cli, postId, output });
     await require('./post-publisher-panels-ui.cjs')({ page, cli, postId, output, browser, context });

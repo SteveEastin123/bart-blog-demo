@@ -5,6 +5,7 @@
 .ehrman-post-publisher #ehrman-post-author,
 .ehrman-post-publisher #ehrman-post-audience,
 .ehrman-post-publisher #ehrman-post-public-preview,
+.ehrman-post-publisher #ehrman-post-proofreading,
 .ehrman-post-publisher #ehrman-post-metadata-mode {
 	background: #fff;
 	border: 1px solid #c3c4c7;
@@ -12,6 +13,9 @@
 	margin-bottom: 20px;
 }
 .ehrman-post-publisher #ehrman-post-metadata-mode {
+	margin-top: 20px;
+}
+.ehrman-post-publisher #ehrman-post-proofreading {
 	margin-top: 20px;
 }
 .ehrman-post-publisher #post-body-content > #postimagediv {
@@ -87,7 +91,8 @@
 }
 /* Keep the native title and author labels visible above their fields. */
 .ehrman-post-publisher #titlediv #title-prompt-text,
-.ehrman-post-publisher #ehrman-post-author label {
+.ehrman-post-publisher #ehrman-post-author label,
+.ehrman-post-publisher #ehrman-post-proofreading label {
 	position: static;
 	display: block;
 	width: auto;
@@ -222,13 +227,17 @@
 	margin: 0;
 	flex-shrink: 0;
 }
-.ehrman-post-publisher #ehrman-post-author select {
+.ehrman-post-publisher #ehrman-post-author select,
+.ehrman-post-publisher #ehrman-post-proofreading select {
 	width: 100%;
 	max-width: 100%;
 	margin: 0;
 	font-family: inherit;
 	font-size: 14px;
 	min-height: 40px;
+}
+.ehrman-post-publisher #ehrman-post-proofreading select {
+	width: 240px;
 }
 .ehrman-post-publisher .ehrman-ingestion-editor textarea {
 	width: 100%;
