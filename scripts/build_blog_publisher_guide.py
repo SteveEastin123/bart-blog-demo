@@ -101,9 +101,9 @@ def pdf_blocks(block, width):
     if kind == "image":
         return [(image_flow(block["file"], width, block["height"]), 5), (paragraph(block["caption"], "caption"), 12)]
     if kind == "split":
-        image_width = width * 0.57
+        image_width = width * 0.40
         text_width = width - image_width - 18
-        left = [image_flow(block["file"], image_width, 430), paragraph(block["caption"], "caption")]
+        left = [image_flow(block["file"], image_width, block.get("height", 430)), paragraph(block["caption"], "caption")]
         right = [list_flow(block["items"], True, text_width)]
         table = Table([[left, right]], colWidths=[image_width + 12, text_width + 6])
         table.setStyle(TableStyle([

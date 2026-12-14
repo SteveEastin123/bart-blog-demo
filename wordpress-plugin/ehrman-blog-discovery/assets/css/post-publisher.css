@@ -9,13 +9,15 @@
 	padding: 16px;
 	margin-bottom: 20px;
 }
-.ehrman-post-publisher #minor-publishing-actions #ehrman-post-proofreading {
-	clear: both;
-	padding-top: 12px;
-	text-align: start;
+.ehrman-post-publisher #submitdiv :is(#ehrman-post-audience, #ehrman-post-proofreading, #ehrman-post-metadata-mode) {
+	padding: 12px 16px;
 }
-.ehrman-post-publisher #submitdiv #ehrman-post-audience {
-	padding: 8px 16px 12px;
+.ehrman-post-publisher #submitdiv :is(#ehrman-post-audience legend, #ehrman-post-proofreading label, .ehrman-mode-label) {
+	color: #1d2327;
+	font-family: inherit;
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 1.4;
 }
 .ehrman-post-publisher #submitdiv .ehrman-publisher-audience {
 	display: flex;

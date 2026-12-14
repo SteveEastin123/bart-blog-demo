@@ -58,8 +58,8 @@ module.exports = async function checkPublicPreview({ cli, output, browser, conte
     assert(await panel.getByLabel('Finish the paragraph', { exact: true }).isChecked());
     assert(await button('Insert Cutoff').isVisible());
     assert(!await button('Update Cutoff').isVisible());
-    const positions = await page.evaluate(() => ['#postdivrich', '#ehrman-post-public-preview', '#ehrman-post-transcript'].map(s => document.querySelector(s).getBoundingClientRect().toJSON()));
-    assert(positions[0].bottom <= positions[1].top && positions[1].bottom <= positions[2].top, 'Preview panel is not between Post and transcript.');
+    const positions = await page.evaluate(() => ['#postdivrich', '#ehrman-post-transcript', '#ehrman-post-public-preview'].map(s => document.querySelector(s).getBoundingClientRect().toJSON()));
+    assert(positions[0].bottom <= positions[1].top && positions[1].bottom <= positions[2].top, 'Transcript panel is not between Post and Public Preview Cutoff.');
     await page.locator('#title').fill('Public preview regression fixture');
     await page.locator('#content-html').click();
     const article = `<p>${'Introduction '.repeat(60)}</p><p><strong>${'Discussion '.repeat(50)}</strong></p><p>${'Conclusion '.repeat(40)}</p>`;

@@ -124,7 +124,7 @@ let authorId = 0;
       assert(reviewBox.y >= imageBox.bottom, 'Stacked review is not below publishing and Featured Image.');
       assert(Math.abs(groupBox.x - titleBox.x) <= 1 && Math.abs(groupBox.width - titleBox.width) <= 1, 'Stacked controls do not match the article width.');
     }
-    const settingsBoxes = await group.evaluate(node => ['#post-preview', '#ehrman-post-proofreading select', '#ehrman-post-metadata-mode', '#ehrman-post-audience', '#publish'].map(selector => node.querySelector(selector).getBoundingClientRect().toJSON()));
+    const settingsBoxes = await group.evaluate(node => ['#post-preview', '#ehrman-post-audience', '#ehrman-post-proofreading', '#ehrman-post-metadata-mode', '#publish'].map(selector => node.querySelector(selector).getBoundingClientRect().toJSON()));
     assert(settingsBoxes.every((box, index) => !index || box.top >= settingsBoxes[index - 1].bottom), 'Publish controls overlap or are out of order.');
     for (const box of settingsBoxes) assert(box.left >= groupBox.left && box.right <= groupBox.right, 'Settings field escapes its panel.');
     assert.equal(await target.locator('#submitdiv #publish').count(), 1, 'Publish/Update moved out of its native panel.');
@@ -182,7 +182,7 @@ let authorId = 0;
     const headingStyle = await typography(page.locator('.ehrman-post-heading'));
     assert.equal(headingStyle.size, '14px');
     assert.equal(headingStyle.weight, '600');
-    for (const selector of ['#title-prompt-text', '#ehrman-post-author label', '#ehrman-post-audience legend', '#ehrman-post-proofreading label', '#submitdiv h2', '#ehrman-post-metadata h2']) {
+    for (const selector of ['#title-prompt-text', '#ehrman-post-author label', '#ehrman-post-audience legend', '#ehrman-post-proofreading label', '#ehrman-post-metadata-mode .ehrman-mode-label', '#submitdiv h2', '#ehrman-post-metadata h2']) {
       assert.deepEqual(await typography(page.locator(selector)), headingStyle, 'Inconsistent heading: ' + selector);
     }
     for (const action of [page.locator('#save-post'), page.locator('#post-preview'), page.locator('#publish'), button('Create Metadata')]) {

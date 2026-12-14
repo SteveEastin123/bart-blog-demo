@@ -22,7 +22,7 @@ $modes = array(
 	<?php if ( ! $view['locked'] ) : ?>
 		<details><summary>
 	<?php endif; ?>
-	<?php esc_html_e( 'Metadata:', 'ehrman-blog-discovery' ); ?>
+	<span class="ehrman-mode-label"><?php esc_html_e( 'Metadata:', 'ehrman-blog-discovery' ); ?></span>
 	<?php foreach ( $modes as $value => $label ) : ?>
 		<span class="ehrman-mode-value" data-mode="<?php echo esc_attr( $value ); ?>"><strong><?php echo esc_html( $label ); ?></strong><?php echo $view['default'] === $value ? ' ' . esc_html__( '(site default)', 'ehrman-blog-discovery' ) : ''; ?></span>
 	<?php endforeach; ?>

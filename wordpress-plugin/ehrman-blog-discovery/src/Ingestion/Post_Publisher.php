@@ -38,9 +38,10 @@ final class Post_Publisher {
 		add_filter( 'admin_body_class', array( self::class, 'body_class' ) );
 		add_action( 'edit_form_after_title', array( self::class, 'author_field' ), 5 );
 		add_action( 'edit_form_after_title', array( self::class, 'content_heading' ) );
-		add_action( 'post_submitbox_minor_actions', array( self::class, 'proofreading_control' ) );
-		add_action( 'post_submitbox_misc_actions', array( self::class, 'mode_controls' ) );
-		add_action( 'post_submitbox_misc_actions', array( Post_Publisher_Audience::class, 'field' ), 20 );
+		// Yoast renders both analysis rows at the default priority (10).
+		add_action( 'post_submitbox_misc_actions', array( Post_Publisher_Audience::class, 'field' ), 15 );
+		add_action( 'post_submitbox_misc_actions', array( self::class, 'proofreading_control' ), 20 );
+		add_action( 'post_submitbox_misc_actions', array( self::class, 'mode_controls' ), 30 );
 		add_action( 'wp_after_insert_post', array( self::class, 'save_preferences' ), 5, 4 );
 		Post_Publication_Confirmation::register();
 	}
@@ -217,7 +218,7 @@ final class Post_Publisher {
 	}
 
 	/**
-	 * Places the staff status beside the draft actions only on this form.
+	 * Places the staff status in the Publish pane only on this form.
 	 *
 	 * @param WP_Post $post Native post.
 	 */

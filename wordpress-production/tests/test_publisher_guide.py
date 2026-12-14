@@ -1,6 +1,7 @@
 """Check that plugin documentation is shipped and matches the sharing copies."""
 
 import json
+import re
 from html.parser import HTMLParser
 from pathlib import Path
 import unittest
@@ -47,7 +48,7 @@ class PublisherGuideTests(unittest.TestCase):
         self.assertNotIn("Info &amp; Documentation", html)
         self.assertIn("Download PDF", html)
         self.assertIn('aria-label="Quick Guide"', html)
-        self.assertIn("What Is Search Metadata?", html)
+        self.assertIn("What is search metadata?", html)
         self.assertIn('aria-label="Table of Contents"', html)
         self.assertIn("Back to contents", html)
         parser = GuideParser()
@@ -69,9 +70,9 @@ class PublisherGuideTests(unittest.TestCase):
             previous = page["section"]
         self.assertEqual(expected_ids, parser.ids)
         self.assertTrue(parser.links)
-        self.assertEqual(26, len(expected_contents))
-        self.assertEqual(expected_contents, parser.links[:26])
-        self.assertEqual(["#publish", "#manual", "#manage", "#analytics", "#settings", "#system-status"], parser.links[26:32])
+        count = len(expected_contents)
+        self.assertEqual(expected_contents, parser.links[:count])
+        self.assertEqual(["#publish", "#manual", "#manage", "#analytics", "#settings", "#system-status"], parser.links[count:count+6])
         for link in parser.links:
             self.assertTrue(link.startswith("#") and link[1:] in parser.ids, link)
         self.assertTrue(parser.images)
@@ -91,7 +92,7 @@ class PublisherGuideTests(unittest.TestCase):
             if page["title"] != page["section"]:
                 titles.append(page["title"])
             titles.extend(block["text"] for block in page["blocks"] if "id" in block)
-        self.assertEqual([2, 4, 2, 5, 3, 1, 2], [len(titles) for titles in groups.values()])
+        self.assertEqual([2, 4, 3, 5, 3, 2, 2], [len(titles) for titles in groups.values()])
         for section_number, (section, titles) in enumerate(groups.items(), 1):
             self.assertTrue(section.startswith(f"{section_number}. "), section)
             for subsection_number, title in enumerate(titles, 1):
@@ -101,10 +102,11 @@ class PublisherGuideTests(unittest.TestCase):
         source = json.loads((ROOT / "docs/user-guide/guide.json").read_text(encoding="utf-8"))
         pages = {page["id"]: page for page in source["pages"]}
         self.assertEqual("6. Settings", pages["settings"]["section"])
-        self.assertEqual("6.1 Set the site defaults", pages["settings"]["title"])
+        self.assertEqual("6.1 Choose publishing defaults", pages["settings"]["title"])
         self.assertEqual("7. Guide & System Info", pages["system-status"]["section"])
         self.assertEqual("7.1 Read or download the publisher guide", pages["system-status"]["title"])
-        self.assertNotIn("Section 6.2", json.dumps(source))
+        self.assertEqual("6. Settings", pages["editor-settings"]["section"])
+        self.assertIn("Post Editor Panels", json.dumps(pages["editor-settings"]))
         blocks = pages["system-status"]["blocks"]
         self.assertEqual(["p", "image", "h2", "p", "table"], [block["type"] for block in blocks])
         self.assertIn("Read Guide", blocks[0]["text"])
@@ -137,87 +139,100 @@ class PublisherGuideTests(unittest.TestCase):
         self.assertTrue(any(block.get("file") == "export.png" for block in export["blocks"]))
         self.assertNotIn("Permanently Delete", json.dumps(export))
 
-    def test_manual_publishing_and_metadata_page_are_separate_workflows(self):
-        source = json.loads((ROOT / "docs/user-guide/guide.json").read_text(encoding="utf-8"))
-        pages = {page["id"]: page for page in source["pages"]}
-        publishing = pages["publishing-modes"]
-        self.assertEqual("2.2 Publish with Manual metadata", publishing["title"])
-        manual_steps = next(block["items"] for block in publishing["blocks"] if block["type"] == "steps")
-        manual_text = " ".join(manual_steps)
-        for text in ("Add/Edit Post screen", "Create Metadata", "Description", "Summary", "Topics",
-                     "Keywords", "Add topic", "Add keyword", "Approve and Add to Search", "same screen"):
-            self.assertIn(text, manual_text)
-        self.assertNotIn("Blog Search > Post Metadata", manual_text)
-        self.assertNotIn('href="#manual"', manual_text)
-        self.assertNotIn("Section 3.1", manual_text)
-        self.assertTrue(any(block.get("file") == "metadata-review.png" for block in publishing["blocks"]))
-        review = pages["manual"]
-        self.assertEqual("3.1 Create and review from Post Metadata", review["title"])
-        self.assertIn("alternative", review["intro"])
-        review_text = " ".join(review["blocks"][0]["items"])
-        for text in ("Blog Search > Post Metadata", "Not generated", "progress page", "Needs approval",
-                     "Review and approve", "review page"):
-            self.assertIn(text, review_text)
-        self.assertFalse(any(block.get("file") == "metadata-review.png" for block in review["blocks"]))
+    def setUp(self):
+        guide = json.loads((ROOT / "docs/user-guide/guide.json").read_text(encoding="utf-8"))
+        self.pages = {page["id"]: page for page in guide["pages"]}
 
-    def test_publishing_order_and_automatic_follow_up(self):
-        source = json.loads((ROOT / "docs/user-guide/guide.json").read_text(encoding="utf-8"))
-        pages = {page["id"]: page for page in source["pages"]}
-        form = pages["publish"]
-        steps = [item for block in form["blocks"] if block["type"] == "steps" for item in block["items"]]
-        self.assertIn("Title", steps[0])
-        self.assertIn("Metadata Generation", steps[1])
-        self.assertIn("site default", steps[1])
-        self.assertIn("Publish", steps[2])
-        self.assertIn('href="#publishing-modes"', steps[3])
-        self.assertIn('href="#automatic-publishing"', steps[3])
-        self.assertEqual([1, 2, 3], [block.get("start", 1) for block in form["blocks"] if block["type"] == "steps"])
-        after_step = 0
-        screenshots = []
-        for block in form["blocks"]:
-            if block["type"] == "steps":
-                after_step += len(block["items"])
-            elif block["type"] == "image":
-                screenshots.append((after_step, block["file"]))
-        self.assertEqual([(1, "post-fields.png"), (2, "metadata-mode.png"), (4, "publish-panel.png")], screenshots)
-        self.assertEqual(1, sum(block["type"] == "page_break" for block in form["blocks"]))
+    def test_reader_introduction_precedes_quick_guide_and_definitions(self):
+        intro = self.pages["start"]
+        self.assertEqual(["reader-search", "quick-guide"], [b["id"] for b in intro["blocks"] if "id" in b])
+        reader_text = json.dumps(intro["blocks"][:3])
+        for label in ("Browse Topics", "Keyword Search", "Ask AI"):
+            self.assertIn(label, reader_text)
+        self.assertNotIn("vector", json.dumps(intro).lower())
+        definition = self.pages["search-metadata"]
+        self.assertTrue(definition["title"].startswith("3.1 "))
+        for label in ("Description", "Summary", "Topics", "Keywords", "title and summary", "vector"):
+            self.assertIn(label, json.dumps(definition))
+
+    def test_numbered_cross_references_point_to_the_correct_subsection(self):
+        targets = {p["id"]: p["title"].split()[0] for p in self.pages.values()}
+        targets.update({b["id"]: b["text"].split()[0] for p in self.pages.values()
+                        for b in p["blocks"] if "id" in b})
         html = (PLUGIN_DOCS / "ehrman_blog_publisher_guide.html").read_text(encoding="utf-8")
-        self.assertIn('<ol start="2">', html)
-        self.assertIn('<ol start="3">', html)
-        automatic = pages["automatic-publishing"]
-        self.assertEqual("2.3 Publish with Automatic metadata", automatic["title"])
-        steps = next(block["items"] for block in automatic["blocks"] if block["type"] == "steps")
-        text = " ".join(steps)
-        for phrase in ("Posts list", "background", "View Metadata", "do not need to keep the editor open"):
-            self.assertIn(phrase, text)
-        self.assertTrue(any(block.get("file") == "automatic-confirmation.png" for block in automatic["blocks"]))
-        notes = " ".join(next(block["items"] for block in automatic["blocks"] if block["type"] == "bullets"))
-        self.assertIn("Schedule", notes)
-        self.assertIn("leaves you in the editor", notes)
-        self.assertIn("Later article edits do not automatically regenerate", notes)
+        refs = re.findall(r'<a href="#([^"]+)">Section (\d+\.\d+)</a>', html)
+        self.assertTrue(refs)
+        for target, label in refs:
+            self.assertEqual(targets[target], label, target)
 
-    def test_video_text_and_private_transcript_guidance(self):
-        source = json.loads((ROOT / "docs/user-guide/guide.json").read_text(encoding="utf-8"))
-        pages = {page["id"]: page for page in source["pages"]}
-        video = pages["video-posts"]
-        self.assertEqual("2.4 Add a video and supporting text", video["title"])
-        self.assertEqual("2. Adding a Post", video["section"])
-        self.assertEqual(source["pages"].index(pages["automatic-publishing"]) + 1, source["pages"].index(video))
-        text = json.dumps(video)
-        for phrase in ("Add Media", "Upload files", "Media Library", "Insert from URL", "Insert into post", "YouTube", "Vimeo",
-                       "does not watch the video or retrieve its transcript", "one-line introduction",
-                       "Transcript (optional)", "not displayed in the published article", "both fields",
-                       "Automatic", "Manual", "Needs text", "add and save text", "Ignore", "no vector"):
+    def test_publishing_chapter_and_screenshots_follow_the_panes(self):
+        expected = {
+            "publish": ["editor-map.png", "add-media.png"],
+            "audience-cutoff": ["audio-video-transcript.png", "featured-image.png", "cutoff-before.png", "cutoff-after.png"],
+            "prepare-publish": ["publish-panel.png"],
+            "publishing-modes": ["metadata-review.png"],
+        }
+        chapter = [p for p in self.pages.values() if p["section"] == "2. Adding a Post"]
+        self.assertEqual(list(expected), [page["id"] for page in chapter])
+        for page in chapter:
+            with self.subTest(page=page["id"]):
+                self.assertEqual(expected[page["id"]], [b["file"] for b in page["blocks"] if "file" in b])
+                self.assertTrue(all(b["caption"].strip() for b in page["blocks"] if "file" in b))
+
+    def test_audience_proofreading_media_and_cutoff_are_distinct(self):
+        publish_blocks = self.pages["prepare-publish"]["blocks"]
+        beside_screenshot = next(b for b in publish_blocks if b.get("file") == "publish-panel.png")
+        self.assertTrue(beside_screenshot["items"][1].startswith("<b>Audience:</b>"))
+        self.assertTrue(beside_screenshot["items"][2].startswith("<b>Proofreading Status:</b>"))
+        mode = beside_screenshot["items"][3]
+        for phrase in ("Metadata:", "Automatic", "article text or a transcript", "publish or schedule", "Manual", "Needs text"):
+            self.assertIn(phrase, mode)
+        self.assertEqual(["Publish now or schedule"], [b["text"] for b in publish_blocks if b["type"] == "h2"])
+        writing = json.dumps(self.pages["publish"])
+        for phrase in ("Add Media", "Upload files", "Media Library", "Insert from URL", "Insert into post"):
+            self.assertIn(phrase, writing)
+        for phrase in ("Proofreading Status", "Automatic", "Manual", "Needs text"):
+            self.assertNotIn(phrase, writing)
+        sidebar = json.dumps(self.pages["prepare-publish"])
+        for phrase in ("Save Draft", "Proofreading Status", "In Progress", "Complete", "Posts > All Posts",
+                       "Automatic", "Manual", "site default", "All Users", "Gold", "Platinum",
+                       "Other tags are preserved", "Schedule"):
+            self.assertIn(phrase, sidebar)
+        preview = json.dumps(self.pages["audience-cutoff"])
+        self.assertEqual(self.pages["audience-cutoff"]["blocks"][0]["text"], "Audio/Video Transcript (optional)")
+        after_media = self.pages["publish"]["blocks"][-1]["text"]
+        self.assertIn("no extra text is needed", after_media)
+        self.assertIn('href="#audience-cutoff"', after_media)
+        for term in ("<b>Automatic</b>", "<b>Manual</b>", "Needs text"):
+            self.assertNotIn(term, preview)
+        self.assertNotIn('"text": "Format"', preview)
+        for phrase in ("Featured Image", "Additional Settings", "manually placed",
+                       "Audio/Video Transcript", "not displayed in the published article",
+                       "Words visible to everyone", "Finish the paragraph", "Insert Cutoff",
+                       "Update Cutoff", "Remove Cutoff"):
+            self.assertIn(phrase, preview)
+
+    def test_manual_review_is_in_editor_and_automatic_starts_at_publication(self):
+        publishing = self.pages["publishing-modes"]
+        text = json.dumps(publishing)
+        for phrase in ("Posts list", "View Metadata", "background", "actual publication", "Add/Edit Post screen",
+                       "Create Metadata", "Approve and Add to Search", "same screen"):
             self.assertIn(phrase, text)
-        self.assertTrue(any(block.get("file") == "add-media.png" for block in video["blocks"]))
-        for phrase in ("Audience", "All Users", "Gold", "Platinum", "Other tags are preserved", "does not remove a paywall"):
-            self.assertIn(phrase, json.dumps(pages["publish"]))
-        self.assertIn('href="#video-posts"', pages["publish"]["blocks"][0]["items"][0])
-        self.assertIn("Transcript", json.dumps(pages["publish"]))
-        status_table = next(block for block in pages["metadata-status"]["blocks"] if block["type"] == "table")
-        row = next(row for row in status_table["rows"] if row[0] == "Needs text")
-        for phrase in ("Add text", "save the post", "create metadata"):
-            self.assertIn(phrase, row[1])
+        manual_steps = next(block["items"] for block in publishing["blocks"] if block["type"] == "steps")
+        self.assertNotIn("Blog Search > Post Metadata", " ".join(manual_steps))
+        worklist = self.pages["manual"]
+        self.assertIn("alternative", worklist["intro"])
+        for phrase in ("Not generated", "Needs approval", "progress page", "Review and approve"):
+            self.assertIn(phrase, json.dumps(worklist))
+
+    def test_global_defaults_do_not_imply_actions_on_posts(self):
+        publishing = json.dumps(self.pages["settings"])
+        for phrase in ("Automatic", "Initial default", "100", "Finish the paragraph", "existing cutoffs"):
+            self.assertIn(phrase, publishing)
+        panels = json.dumps(self.pages["editor-settings"])
+        for phrase in ("Both start collapsed", "Additional Settings", "Audio/Video Transcript",
+                       "post needs text", "Allow Deletion", "Disabled"):
+            self.assertIn(phrase, panels)
 
 
 if __name__ == "__main__":

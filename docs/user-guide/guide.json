@@ -1,103 +1,125 @@
 {
   "title": "Ehrman Blog Publisher Guide",
   "subtitle": "Publishing Posts, Managing Search Content, and Reviewing AI Usage",
-  "date": "December 9, 2026",
+  "date": "December 14, 2026",
   "pages": [
     {
       "id": "start", "section": "1. Introduction", "title": "1. Introduction",
-      "intro": "Use this guide to publish articles, maintain search content, and review AI usage. The Quick Guide links to the instructions for each WordPress screen.",
+      "intro": "Blog Search helps readers find articles in Bart's archive, even when they don't know a post's title. This guide shows publishers how to prepare new articles for search, organize the topics readers browse, and review search activity and AI costs.",
       "blocks": [
-        {"type": "h2", "id": "quick-guide", "text": "1.1 Quick Guide"},
-        {"type": "table", "label": "Quick Guide", "widths": [0.38, 0.62], "headers": ["In WordPress", "Use it to"], "rows": [
-          ["<a href=\"#publish\"><b><u>Posts > Add Post</u></b></a>", "Write an article, select its author, and choose Manual or Automatic metadata generation."],
-          ["<a href=\"#manual\"><b><u>Blog Search > Post Metadata</u></b></a>", "Find posts that need metadata, review proposals, and check completion."],
-          ["<a href=\"#manage\"><b><u>Blog Search > Manage Topics</u></b></a>", "Maintain Subject Areas, Categories, Topics, and the links between them."],
-          ["<a href=\"#analytics\"><b><u>Blog Search > AI Analytics</u></b></a>", "Review Ask AI usage, metadata-generation activity, and estimated costs."],
-          ["<a href=\"#settings\"><b><u>Blog Search > Settings</u></b></a>", "Set the default generation mode and enable or disable organization deletion."],
-          ["<a href=\"#system-status\"><b><u>Blog Search > Guide &amp; System Info</u></b></a>", "Read or download this guide and check system information."]
+        {"type": "h2", "id": "reader-search", "text": "1.1 How readers find articles"},
+        {"type": "bullets", "items": [
+          "<b>Browse Topics:</b> Explore a subject area, choose a category, and open a topic to see its articles.",
+          "<b>Keyword Search:</b> Start typing a term, such as <i>mustard seed</i>, then select a matching suggestion to find posts about it.",
+          "<b>Ask AI:</b> Ask a question in your own words to get a ranked list of relevant blog posts."
         ]},
-        {"type": "p", "text": "Sign in using your own WordPress account. These management screens require appropriate administrator permissions. Contact your site administrator if a menu or action is unavailable."},
-        {"type": "h2", "id": "search-metadata", "text": "1.2 What Is Search Metadata?"},
-        {"type": "p", "text": "Search metadata is information about an article that helps readers find relevant posts. The <b>description</b> briefly identifies what the article covers; the <b>summary</b> gives a fuller account of its key points. <b>Topics</b> identify its main subjects, and <b>secondary keywords</b> identify meaningful details, such as people, texts, or events."},
-        {"type": "p", "text": "After metadata approval, the plugin uses the article's title and summary to create a <b>vector</b>, a numerical representation of their meaning. Ask AI uses this vector to find articles relevant to a reader's question. You do not enter or edit vector values."},
-        {"type": "note", "text": "Demo screenshots include illustrative metadata and empty analytics; your site's layout and values may differ."}
+        {"type": "p", "text": "When you publish a post, its search metadata helps readers find it through these tools."},
+        {"type": "h2", "id": "quick-guide", "text": "1.2 Quick Guide: Where to go"},
+        {"type": "table", "label": "Quick Guide", "widths": [0.38,0.62], "headers": ["In WordPress", "Use it to"], "rows": [
+          ["<a href=\"#publish\"><b><u>Posts > Add Post</u></b></a>","Draft and proofread an article, choose its audience and preview, then publish or schedule it."],
+          ["<a href=\"#manual\"><b><u>Blog Search > Post Metadata</u></b></a>","Find posts that need metadata, review proposals, and check completion."],
+          ["<a href=\"#manage\"><b><u>Blog Search > Manage Topics</u></b></a>","Maintain Subject Areas, Categories, Topics, and the links between them."],
+          ["<a href=\"#analytics\"><b><u>Blog Search > AI Analytics</u></b></a>","Review Ask AI usage, metadata-generation activity, and estimated costs."],
+          ["<a href=\"#settings\"><b><u>Blog Search > Settings</u></b></a>","Set publishing defaults, choose which editor panels open, and control deletion."],
+          ["<a href=\"#system-status\"><b><u>Blog Search > Guide &amp; System Info</u></b></a>","Read or download this guide and check system information."]
+        ]},
+        {"type": "p", "text": "Use your WordPress account to sign in to these management screens. If a menu or action is unavailable, ask your site administrator."},
+        {"type": "note", "text": "Screenshots use a demonstration site. Your theme, available controls, and report totals may differ."}
       ]
     },
     {
-      "id": "publish", "section": "2. Adding a Post", "title": "2.1 Complete the Add Post form",
-      "intro": "Open Posts > Add Post and work down the form.",
+      "id": "publish", "section": "2. Adding a Post", "title": "2.1 Write the article",
+      "intro": "Open Posts > Add Post. On a desktop, the article is in the main column and Publish is in the right sidebar. On a smaller screen the panes may stack.",
       "blocks": [
-        {"type": "steps", "items": [
-          "Enter the <b>Title</b>, select the <b>Author</b> and <b>Audience</b>, and enter the article in <b>Post</b>. Audience defaults to <b>All Users</b> for new posts; choose <b>Gold</b> or <b>Platinum</b> when appropriate. To include a video, see <a href=\"#video-posts\">Section 2.4</a>."
+        {"type": "h2", "text": "Title, Author, and Post"},
+        {"type": "p", "text": "Enter the <b>Title</b> readers will see, select the WordPress <b>Author</b>, and write or paste the article in <b>Post</b>."},
+        {"type": "image", "file": "editor-map.png", "height": 210, "caption": "The article on the left and the Publish pane on the right."},
+        {"type": "h2", "text": "Add Media (optional)"},
+        {"type": "p", "text": "If you want to include an image, audio, or video in your post, place the cursor where you want it to appear and select <b>Add Media</b>. Choose <b>Upload files</b>, <b>Media Library</b>, or <b>Insert from URL</b>, then select <b>Insert into post</b>."},
+        {"type": "image", "file": "add-media.png", "height": 150, "caption": "Insert from URL places hosted media at the cursor."},
+        {"type": "note", "text": "<b>Adding audio or video?</b> Search metadata comes from written text, not the recording. If your post already describes the recording's main points, no extra text is needed. Otherwise, write a short summary in the post or add a private transcript in the <a href=\"#audience-cutoff\">Audio/Video Transcript pane (Section 2.2)</a>."}
+      ]
+    },
+    {
+      "id": "audience-cutoff", "section": "2. Adding a Post", "title": "2.2 Prepare the post for publication",
+      "blocks": [
+        {"type": "h2", "text": "Audio/Video Transcript (optional)"},
+        {"type": "p", "text": "Immediately below the Post editor, expand <b>Audio/Video Transcript (optional)</b> to paste a transcript. The plugin does not fetch transcripts or listen to recordings. Leave the pane empty if the article itself already covers the recording's main points."},
+        {"type": "image", "file": "audio-video-transcript.png", "height": 143, "caption": "The expanded transcript pane. Save the post to keep the text for metadata generation.", "display_width": 650},
+        {"type": "table", "widths": [0.36,0.64], "headers": ["Where to put the text", "Who sees it"], "rows": [
+          ["Post","Write a short account here if it should appear in the article. Readers see it subject to the site's access rules."],
+          ["Audio/Video Transcript","Text here is used for search but is not displayed in the published article. If both fields contain text, search uses both."]
         ]},
-        {"type": "image", "file": "post-fields.png", "height": 430, "caption": "Title, Author, Audience, Post with Add Media, and the optional private Transcript field."},
-        {"type": "note", "text": "Audience saves the corresponding Gold or Platinum WordPress tag, or neither for All Users. Other tags are preserved. The site's existing membership rules still control article access; All Users does not remove a paywall. Save or update the post to save an audience change."},
+        {"type": "h2", "text": "Featured Image"},
+        {"type": "p", "text": "Choose <b>Set featured image</b> to upload or select an image representing the article. It is optional and separate from images inserted in the body with Add Media."},
+        {"type": "image", "file": "featured-image.png", "height": 59, "caption": "Featured image has its own pane in the sidebar.", "display_width": 280},
         {"type": "page_break"},
-        {"type": "steps", "start": 2, "items": [
-          "Below Post and the optional Transcript field, find <b>Metadata Generation</b>. Choose <b>Manual</b> to review generated metadata before approving it, or <b>Automatic</b> to have it generated and approved after publication. The current site default is marked <b>(site default)</b>."
-        ]},
-        {"type": "image", "file": "metadata-mode.png", "height": 100, "caption": "Choose Manual or Automatic before publishing."},
-        {"type": "steps", "start": 3, "items": [
-          "In the <b>Publish</b> panel below the mode choice, use <b>Save Draft</b> while working and <b>Preview</b> to check the article. To schedule it, edit the date beside <b>Publish immediately</b>.",
-          "Select <b>Publish</b>, or <b>Schedule</b> for a future date. Continue with <a href=\"#publishing-modes\">Manual (2.2)</a> or <a href=\"#automatic-publishing\">Automatic (2.3)</a> below."
-        ]},
-        {"type": "image", "file": "publish-panel.png", "height": 245, "caption": "Use the Publish panel to save, preview, publish, or schedule the article."},
-        {"type": "note", "text": "The mode choice is saved with this post and is locked after first publication. Changing the site default affects new posts, not previously published articles."}
-      ]
-    },
-    {
-      "id": "publishing-modes", "section": "2. Adding a Post", "title": "2.2 Publish with Manual metadata",
-      "intro": "With Manual selected, publishing keeps you on the post editor. Complete metadata generation and approval in its Post Metadata panel, below Publish.",
-      "blocks": [
+        {"type": "h2", "text": "Public Preview Cutoff"},
+        {"type": "p", "text": "Use this pane below Audio/Video Transcript to mark where the members-only text begins. For an article with no cutoff, leave <b>Insert Cutoff</b> untouched; setting a word count alone does nothing."},
         {"type": "steps", "items": [
-          "After publishing, stay on the <b>Add/Edit Post screen</b>. Select <b>Create Metadata</b> and wait for the progress indicator. The generated fields appear in the same panel.",
-          "Read the <b>Description</b> and <b>Summary</b>; correct any inaccurate wording. Check <b>Topics</b> and <b>Keywords</b>. Use the <b>x</b> to remove an unsuitable item; keep at least one topic.",
-          "Use <b>Add topic</b> or <b>Add keyword</b> to select an existing term. Browse or type to filter, then select it. The picker closes; press Add again for another.",
-          "Select <b>Approve and Add to Search</b> on this same screen. The approved metadata is saved, then the vector is created. Check for <b>Complete</b> beside Vector."
+          "Set <b>Words visible to everyone</b>. Select <b>Finish the paragraph</b> to include the entire paragraph containing that word; clear it to stop at the specified word.",
+          "Select <b>Insert Cutoff</b>. Check the opening codes at the boundary and the closing code after the last protected text, then save. If you append text later, check that it is inside the protected portion."
         ]},
-        {"type": "image", "file": "metadata-review.png", "height": 380, "caption": "The Post Metadata fields and approval controls in the editor, with illustrative generated content."},
-        {"type": "note", "text": "Drafts cannot generate metadata. For a scheduled Manual post, return after publication to create and approve it. Add topic and Add keyword select existing terms only."}
+        {"type": "image", "file": "cutoff-before.png", "height": 89, "caption": "Before insertion: set the boundary in the article, independently of its audience tag.", "display_width": 315},
+        {"type": "p", "text": "To move the boundary, change the options and select <b>Update Cutoff</b>. To undo it, select <b>Remove Cutoff</b>. Save your changes."},
+        {"type": "image", "file": "cutoff-after.png", "height": 30, "caption": "After insertion, Update Cutoff and Remove Cutoff replace Insert Cutoff.", "display_width": 315},
+        {"type": "note", "text": "Review manually placed access codes by hand. If protection is unavailable, keep the protected post as a draft and contact your administrator."},
+        {"type": "h2", "text": "Additional Settings"},
+        {"type": "p", "text": "Expand this pane when you need <b>Discussion</b> or options supplied by the site's theme or plugins. Leave it closed when the usual settings are right for the article. Opening it does not change the site default."},
+        {"type": "note", "text": "The site can start Additional Settings and Audio/Video Transcript open or closed. A transcript that already contains text, or is needed for metadata, opens automatically. See <a href=\"#editor-settings\">Section 6.2</a> for these preferences."}
       ]
     },
     {
-      "id": "automatic-publishing", "section": "2. Adding a Post", "title": "2.3 Publish with Automatic metadata",
-      "intro": "With Automatic selected, no separate Create Metadata or approval step is normally needed. You can continue working while the plugin processes the post.",
+      "id": "prepare-publish", "section": "2. Adding a Post", "title": "2.3 The Publish pane",
+      "intro": "Use this pane to save a draft for another staff member, choose how search metadata will be created, and publish when the article is ready.",
       "blocks": [
-        {"type": "steps", "items": [
-          "Choose <b>Automatic</b> under Metadata Generation, then select <b>Publish</b> when the article is ready. Article text or a transcript is required before publishing or scheduling.",
-          "You return to the <b>Posts list</b>. A confirmation notice reports that the article is published and metadata is being generated. The plugin generates and approves the metadata, then creates its vector in the background.",
-          "Continue with other work. To check progress, select <b>View Metadata</b> in the notice, or return later to <b>Blog Search > Post Metadata</b>. You do not need to keep the editor open."
+        {"type": "split", "file": "publish-panel.png", "height": 390, "caption": "The Publish pane with Metadata expanded. When Yoast SEO is active, SEO analysis and Readability analysis appear above Audience.", "items": [
+          "<b>Save Draft</b> keeps the article off the public site. <b>Preview</b> opens it for inspection without publishing it.",
+          "<b>Audience:</b> Leave <b>All Users</b> selected to apply neither membership tag, or choose <b>Gold</b> or <b>Platinum</b> to apply that tag. Other tags are preserved. This choice does not set the public preview cutoff.",
+          "<b>Proofreading Status:</b> leave it at <b>In Progress</b> while editing. When the proofreader finishes, choose <b>Complete</b> and save the draft again. This tells the audio reader to start recording; it does not publish the post. Staff can also check the saved status in <b>Posts > All Posts</b>; readers do not see it.",
+          "<b>Metadata:</b> <b>Automatic</b> generates and approves metadata after publication. It requires article text or a transcript before you can publish or schedule. <b>Manual</b> lets you review before approving. For a media-only post without text, choose Manual. If you see <b>Needs text</b>, add and save text before creating metadata. Select <b>Edit</b> to override the marked site default before first publication."
         ]},
-        {"type": "image", "file": "automatic-confirmation.png", "height": 135, "caption": "After publishing, the Posts list confirms background processing and offers a View Metadata link."},
-        {"type": "h2", "text": "Scheduled posts and follow-up"},
-        {"type": "bullets", "items": [
-          "<b>Schedule</b> saves a future publication time and leaves you in the editor. You may leave the screen; automatic metadata generation starts when the post is actually published.",
-          "Publishing an article does not mean its metadata and vector are already complete. A failure or safeguard may require attention; open the details and follow the message. See <a href=\"#metadata-status\">Section 3.2</a> for status and retry guidance.",
-          "Later article edits do not automatically regenerate metadata in either mode. Save the article first, then revise or regenerate its metadata when the changes warrant it."
-        ]},
-        {"type": "note", "text": "Administrators choose the default generation mode in <a href=\"#settings\">Settings (Section 6.1)</a>. Each new post can override that choice before first publication."}
+        {"type": "h2", "text": "Publish now or schedule"},
+        {"type": "p", "text": "Select <b>Publish</b> to go live now. For a future date, select <b>Edit</b> beside <b>Publish immediately</b>, confirm the date and time, then select <b>Schedule</b>. Scheduling leaves you in the editor; metadata waits until publication."}
       ]
     },
     {
-      "id": "video-posts", "section": "2. Adding a Post", "title": "2.4 Add a video and supporting text",
+      "id": "publishing-modes", "section": "2. Adding a Post", "title": "2.4 What happens after publication",
+      "intro": "The article can be live before it is ready for search. The metadata mode you chose determines what happens next.",
       "blocks": [
+        {"type": "h2", "text": "Automatic: continue working"},
+        {"type": "p", "text": "Publishing immediately returns you to the <b>Posts list</b>. The notice offers <b>View Metadata</b>. You can leave: the plugin prepares the article for search in the background. Scheduled posts start processing at actual publication, not when you click Schedule."},
+        {"type": "h2", "text": "Manual: review in the post editor"},
         {"type": "steps", "items": [
-          "Place the cursor in <b>Post</b> where the video should appear. Select <b>Add Media</b>. Use <b>Upload files</b> for a new media file, <b>Media Library</b> for an existing file, or <b>Insert from URL</b> for a YouTube or Vimeo link.",
-          "Select the file or enter the video link, then select <b>Insert into post</b>. You can keep written text and a video in the same Post editor. Use Preview before publishing to check how the media appears. The same Add Media window also supports images and audio."
+          "After publishing, stay on the <b>Add/Edit Post screen</b>. For a scheduled post, reopen it once it is live. In <b>Post Metadata</b>, select <b>Create Metadata</b> and wait for the proposal.",
+          "Read <b>Description</b> and <b>Summary</b>. Check <b>Topics</b> and <b>Keywords</b>. Correct the text, remove a term with its x, or choose an existing term with <b>Add topic</b> or <b>Add keyword</b>. Keep at least one topic.",
+          "Select <b>Approve and Add to Search</b> on the same screen. You can check when the article is ready for Ask AI in the Post Metadata worklist."
         ]},
-        {"type": "image", "file": "add-media.png", "height": 245, "caption": "The native Add Media window, with Insert from URL selected."},
-        {"type": "h2", "text": "Provide text for metadata"},
-        {"type": "p", "text": "The AI does not watch the video or retrieve its transcript. Supply substantive text covering its subjects, arguments, and conclusions. A title, link, or one-line introduction may not be sufficient."},
-        {"type": "bullets", "items": [
-          "<b>Post:</b> write supporting text or paste a transcript alongside the video. Readers see this text in the published article.",
-          "<b>Transcript (optional):</b> paste a transcript in the separate field below Post. It supports metadata generation but is <b>not displayed in the published article</b>. The AI uses both fields when both contain text."
-        ]},
-        {"type": "h2", "text": "Manual or Automatic?"},
-        {"type": "p", "text": "<b>Automatic</b> requires text before Publish or Schedule. To publish a video without text, choose <b>Manual</b>; its metadata status will be <b>Needs text</b>. Later, add and save text, then create and approve metadata. Very limited content may be classified as <b>Ignore</b>, with no vector created."}
+        {"type": "image", "file": "metadata-review.png", "height": 250, "caption": "The last part of manual review: check the suggested terms, then approve. The terms shown are illustrative.", "display_width": 390},
+        {"type": "note", "text": "Finish later, check progress, or revise approved metadata in <a href=\"#metadata-status\">Section 3.3</a>. Later article edits do not automatically regenerate metadata."}
       ]
     },
     {
-      "id": "manual", "section": "3. Post Metadata", "title": "3.1 Create and review from Post Metadata",
+      "id": "search-metadata", "section": "3. Post Metadata", "title": "3.1 What is search metadata?",
+      "intro": "Search metadata describes a post for the blog's search tools. When you review it, check that someone using those tools would find this article for the right reasons. Editing these fields does not rewrite the article.",
+      "blocks": [
+        {"type": "h2", "text": "What to look for in a proposal"},
+        {"type": "table", "widths": [0.27,0.73], "headers": ["Field in the editor", "What to check"], "rows": [
+          ["Description","A brief statement of what the article covers. Would a reader know what to expect from the post?"],
+          ["Summary","A fuller account of the article's main points. Check the argument and conclusion, not just the general subject."],
+          ["Topics","The main subjects the article treats in depth. These assignments connect the post to the topics readers browse."],
+          ["Keywords","Also called secondary keywords. These are meaningful details someone might search for, such as a person, ancient text, or event."]
+        ]},
+        {"type": "h2", "text": "Example: How Ancient Letters Reached Their Readers"},
+        {"type": "p", "text": "<b>Description:</b> Explains how ancient letters traveled from writers to their first audiences."},
+        {"type": "p", "text": "<b>Summary:</b> A greeting can name the person who carried a letter, while a request for hospitality can suggest how that person was received. Read together, these clues help historians reconstruct the journey and distinguish what the letter tells us from what we can only infer."},
+        {"type": "h2", "text": "How Ask AI uses the summary"},
+        {"type": "p", "text": "After approval, the plugin uses the post's <b>title and summary</b> to create a <b>vector</b>: a numerical representation of their meaning. This helps Ask AI find relevant articles even when the question uses different wording. You review the summary, not the numbers."},
+        {"type": "note", "text": "Approval and vector creation are separate. An approved article can still be waiting for its vector. Use the worklist to check both statuses."}
+      ]
+    },
+    {
+      "id": "manual", "section": "3. Post Metadata", "title": "3.2 Create and review from Post Metadata",
       "intro": "Blog Search > Post Metadata is a separate screen for working with published posts. Use it to create missing metadata or return to a proposal awaiting approval. This is an alternative to reviewing in the post editor, not an extra publishing step.",
       "blocks": [
         {"type": "steps", "items": [
@@ -117,11 +139,11 @@
           "<b>Regenerate Metadata</b> requests a new proposal and can incur another AI charge.",
           "<b>Discard draft</b> discards the metadata proposal, not the WordPress article."
         ]},
-        {"type": "note", "text": "For posts already approved, or for generation and vector errors, see <a href=\"#metadata-status\">Section 3.2</a>."}
+        {"type": "note", "text": "For posts already approved, or for generation and vector errors, see <a href=\"#metadata-status\">Section 3.3</a>."}
       ]
     },
     {
-      "id": "metadata-status", "section": "3. Post Metadata", "title": "3.2 Check progress and revise metadata",
+      "id": "metadata-status", "section": "3. Post Metadata", "title": "3.3 Check progress and revise metadata",
       "intro": "Open Blog Search > Post Metadata to find articles needing attention, check either generation mode, or revisit an approved record.",
       "blocks": [
         {"type": "steps", "items": [
@@ -131,12 +153,12 @@
         ]},
         {"type": "table", "widths": [0.26, 0.74], "headers": ["What you see", "What to do"], "rows": [
           ["Not generated", "Open the post's action and select Create Metadata when ready."],
-          ["Needs text", "Select Add text to open the post. Add article text or a transcript, save the post, then create metadata. See Section 2.4."],
+          ["Needs text", "Select Add text to open the post. Add article text or a transcript, save the post, then create metadata. See <a href=\"#audience-cutoff\">Section 2.2</a>."],
           ["Generating", "Allow the current request to finish. Reopen or refresh the status page later; do not repeatedly submit new requests."],
           ["Needs approval", "Open the review, check the fields, and approve them."],
           ["Failed / Error", "Open the details and read the message. Correct the stated issue before retrying. Contact your administrator if it persists."],
           ["Vector error", "Use Retry Vector in the editor, or Retry semantic vector on the detail page, when offered. This retries the vector stage without regenerating the metadata."],
-          ["Not applicable", "A vector is not required for this type of excluded post; this is not itself a failure."]
+          ["Not applicable", "An excluded post does not need a vector. For example, a media post with only a very brief introduction may be classified as Ignore and not indexed for Ask AI."]
         ]},
         {"type": "h2", "text": "Changing approved metadata"},
         {"type": "p", "text": "Open the approved record and use <b>Edit Metadata</b> to revise it, or <b>Regenerate Metadata</b> for a fresh proposal. Review and select <b>Approve Changes</b>. The previous live metadata remains in use until the revision is approved."},
@@ -207,7 +229,7 @@
       "blocks": [
         {"type": "h2", "text": "Deletion is different from unlinking"},
         {"type": "steps", "items": [
-          "If deletion is disabled, an administrator must enable <b>Allow Deletion</b> in <b>Blog Search > Settings</b>. See <a href=\"#settings\">Section 6.1</a> for that setting.",
+          "If deletion is disabled, an administrator must enable <b>Allow Deletion</b> in <b>Blog Search > Settings</b>. See <a href=\"#editor-settings\">Section 6.2</a> for that setting.",
           "Return to <b>Manage Topics</b>, open the item, and find <b>Delete</b> below its relationship form. If disabled, read the explanation and resolve the stated blockers first.",
           "Select <b>Delete</b>, inspect the confirmation and affected links, then select <b>Permanently Delete</b> only if correct. Consider disabling deletion again after cleanup."
         ]},
@@ -290,24 +312,35 @@
           "A failed attempt may still have a recorded charge. Follow any warning about missing usage or incomplete estimates.",
           "Cost history can remain after an article is deleted. Deleting an article does not undo earlier API spending."
         ]},
-        {"type": "note", "text": "To create or review metadata from Blog Search > Post Metadata, see <a href=\"#manual\">Section 3.1</a>."}
+        {"type": "note", "text": "To create or review metadata from Blog Search > Post Metadata, see <a href=\"#manual\">Section 3.2</a>."}
       ]
     },
     {
-      "id": "settings", "section": "6. Settings", "title": "6.1 Set the site defaults",
-      "intro": "Open Blog Search > Settings. These administrator settings control the default metadata workflow and whether organization items may be deleted.",
+      "id": "settings", "section": "6. Settings", "title": "6.1 Choose publishing defaults",
+      "intro": "Open Blog Search > Settings. These are site-wide starting choices, not changes to individual published articles.",
       "blocks": [
-        {"type": "image", "file": "settings.png", "height": 245, "caption": "Both settings use radio buttons and save immediately. This demo has Automatic and Enabled selected; your site's choices may differ."},
         {"type": "h2", "text": "Metadata Generation"},
-        {"type": "bullets", "items": [
-          "<b>Manual:</b> the publisher creates and reviews metadata, then approves it. The vector is generated after approval.",
-          "<b>Automatic:</b> the plugin generates and approves metadata and creates the vector after a new post is first published."
+        {"type": "table", "widths": [0.26,0.74], "headers": ["Choice", "What happens after first publication"], "rows": [
+          ["Automatic","Initial default. The plugin generates and approves metadata, then creates the vector."],
+          ["Manual","The publisher creates and reviews the proposal and approves it before the vector is created."]
         ]},
-        {"type": "p", "text": "This sets the default for new posts. Each post can override it before first publication. Changing the site default does not process existing articles or change an already saved per-post choice. See <a href=\"#publishing-modes\">Manual (Section 2.2)</a> and <a href=\"#automatic-publishing\">Automatic (Section 2.3)</a> for the publishing workflows."},
+        {"type": "p", "text": "A publisher can override the displayed site default in the Publish panel before first publication. Changing the default does not process existing articles or replace an explicitly saved per-post choice. See <a href=\"#publishing-modes\">Section 2.4</a> for both publishing paths."},
+        {"type": "h2", "text": "Public Preview"},
+        {"type": "p", "text": "Set the <b>Word count</b> new articles start with. The initial value is <b>100</b>, with <b>Finish the paragraph</b> selected. For example, if word 100 is in the middle of the third paragraph, everyone can read to the end of that paragraph. Clear the checkbox to stop at word 100 instead."},
+        {"type": "p", "text": "Neither setting inserts anything. The publisher still chooses <b>Insert Cutoff</b> on the individual article; existing cutoffs stay where they are. See <a href=\"#audience-cutoff\">Section 2.2</a>."},
+        {"type": "note", "text": "Changes save without a separate Save button. After editing the word count, leave the field and wait for Saved. If an error appears, reload to check the stored value. These controls require JavaScript."}
+      ]
+    },
+    {
+      "id": "editor-settings", "section": "6. Settings", "title": "6.2 Set panel visibility and deletion permissions",
+      "intro": "These choices apply across the site. A panel that starts collapsed is still available to the publisher.",
+      "blocks": [
+        {"type": "h2", "text": "Post Editor Panels"},
+        {"type": "image", "file": "editor-panel-defaults.png", "height": 130, "caption": "Additional Settings and Audio/Video Transcript each have their own opening preference.", "display_width": 320},
+        {"type": "p", "text": "Choose <b>Collapsed</b> or <b>Expanded</b> separately for <b>Additional Settings</b> and <b>Audio/Video Transcript</b>. Both start collapsed on a new installation. Opening a panel while editing an article does not change the site preference."},
+        {"type": "p", "text": "The transcript opens when it already contains text or the post needs text for metadata, even when its default is Collapsed."},
         {"type": "h2", "text": "Allow Deletion"},
-        {"type": "p", "text": "<b>Disabled</b>, the initial default, prevents deletion of Subject Areas, Categories, and Topics. <b>Enabled</b> makes deletion available to administrators, subject to confirmation and the <a href=\"#delete-export\">safeguards in Section 4.4</a>. It does not delete anything by itself."},
-        {"type": "h2", "text": "Confirm that a change was saved"},
-        {"type": "p", "text": "Select a radio button and wait for <b>Saved</b>; there is no separate Save button. If an error appears, follow the message and reload to confirm the stored setting before continuing. These controls require JavaScript."}
+        {"type": "p", "text": "Leave <b>Disabled</b> (the initial default) unless administrators need to delete a Subject Area, Category, or unused Topic. <b>Enabled</b> makes the action available; it does not remove anything by itself. Confirmation and the <a href=\"#delete-export\">relationship safeguards in Section 4.4</a> still apply."}
       ]
     },
     {

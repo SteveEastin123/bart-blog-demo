@@ -60,6 +60,11 @@ module.exports = async function checkTranscript({ browser, context, cli, base, o
     assert.equal(cli(['post', 'get', String(id), '--field=post_content']), video);
     for (const width of [1440, 390, 320]) {
       await page.setViewportSize({ width, height: 1100 });
+      assert(await page.evaluate(() => {
+        const rect = id => document.getElementById(id).getBoundingClientRect();
+        const transcript = rect('ehrman-post-transcript');
+        return rect('postdivrich').bottom <= transcript.top && transcript.bottom <= rect('ehrman-post-public-preview').top;
+      }), 'Expanded transcript no longer follows the editor and precedes the cutoff at ' + width);
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2), 'Transcript form overflows at ' + width);
       await page.locator('#ehrman-post-transcript').screenshot({ path: path.join(output, `transcript-${width}.png`) });
     }

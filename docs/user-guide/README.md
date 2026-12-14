@@ -5,7 +5,8 @@ Subject Areas/Categories/Topics, reading AI Analytics, and using Settings and
 Guide & System Info. This guide is separate from installation and developer documentation.
 
 A linked Table of Contents lists all seven numbered sections and their task headings.
-Section 1, Introduction, includes 1.1 Quick Guide and 1.2 What Is Search Metadata?
+Section 1 introduces the reader's three ways to find posts (1.1), followed by
+the linked Quick Guide to the publisher's WordPress screens (1.2).
 Sections 2-7 cover Adding a Post, Post Metadata, Managing Topics, AI Analytics,
 Settings, and Guide & System Info. Sections 6 and 7 are separate, matching their
 WordPress menu items. Each task has a matching subsection number, such
@@ -18,20 +19,17 @@ The Quick Guide links WordPress screens to their instructions; the contents and
 PDF bookmarks navigate the document's full structure. Contents entries are
 generated from the same headings in both formats, with page numbers in the PDF.
 Main section headings are larger than task titles and subheadings, and HTML
-groups related tasks under each section heading. Section 2 follows the form's
-vertical order: article fields, Metadata Generation choice, Publish controls,
-then Post Metadata. Section 2.1 covers completing the form; 2.2 covers the complete
-Manual workflow in the Add/Edit Post screen; 2.3 covers Automatic publication,
-the return to the Posts list, and optional status checks. Section 2.4 covers video
-insertion, supporting text in Post versus the private Transcript field, and the
-different Manual/Automatic requirements. It explains that AI does not watch the
-video or fetch its transcript, and that minimal text may be excluded from search.
-The Section 3.2 status table includes Needs text and its recovery steps. Section 2.1 places
-focused screenshots after steps 1 (article fields), 2 (Metadata Generation),
-and 4 (Publish). It spans two PDF pages while remaining one HTML subsection.
-Section 3.1 covers the separate Blog Search > Post Metadata entry point; it is an
-alternative, not a required next step after publishing. Section 3.2 covers status
-and follow-up actions.
+groups related tasks under each section heading.
+
+Section 2 follows the panes on Add Post: writing and Add Media (2.1); preparation,
+starting with the private transcript immediately after Add Media, then covering
+the featured image, cutoff, and Additional Settings
+(2.2); the Publish pane, including audience, proofreading, and generation mode
+(2.3); and the two paths
+after publication (2.4). Introduce each choice where the publisher makes it.
+Section 3 opens with the metadata fields and how Ask AI uses the summary (3.1),
+then covers the separate worklist (3.2) and follow-up (3.3). The worklist is not
+an extra publishing step. Section 6 covers site-wide defaults.
 
 Headings have more space above than below so they stay visually attached to the
 content they introduce. PDF in-task headings use an 18-point gap above and a
@@ -44,7 +42,7 @@ and major sections. Keep the existing type sizes when adjusting page layouts.
 - `../../output/pdf/ehrman_blog_publisher_guide.pdf`: sharing/printing copy.
 - `ehrman_blog_publisher_guide.html`: self-contained, editable HTML, including images.
 - `guide.json`: canonical wording and page structure for rebuilding both formats.
-- `images/`: screenshots captured from local sites on November 27-29, 2026.
+- `images/`: screenshots from the local WordPress editor and management screens.
 
 Include the PDF and HTML in the developer handoff's user-documentation materials.
 The source content, images, and builder remain in the repository for maintenance.
@@ -99,42 +97,24 @@ own PDF page and contents entry; existing deletion links retain their destinatio
 
 ## Screenshot Provenance
 
-Screenshots reflect source commit `795acd09d01f41359ad6fe1f5a6b39cc0d504a8c`,
-with the Manage Topics screenshot refreshed for the November 27 change hiding
-the redundant Search button when live suggestions are available.
-The Settings controls image was captured read-only from the normal local demo
-at commit `e8e9b65`; its selected modes are illustrative, not recommended defaults.
-All other images originated from the isolated test site.
-`guide-buttons.png` is a cropped capture of the actual Read Guide and Download PDF
-buttons, taken read-only from that test site's Guide & System Info page on
-November 28. No publisher data or settings were changed for this capture.
-The November 28 publishing screenshots show the current single-column form,
-with Metadata Generation before Publish and Post Metadata after it.
-`post-fields.png`, `metadata-mode.png`, and `publish-panel.png` show the actual
-article fields, mode choice, and Publish controls separately.
-These three images replace the combined `publishing-controls.png` in Section 2.1;
-`metadata-review.png` shows illustrative AI output in the real editor component,
-with its text areas resized using their native handles for a readable capture;
-`automatic-confirmation.png` shows the actual Posts-list notice after publishing
-an Automatic-mode fixture. No automatic worker ran: external requests and cron
-were disabled. Section 2.2 identifies the review screenshot as the post editor,
-not the separate Post Metadata screen described in Section 3.1.
-The earlier `add-post.png` and `publishing-mode.png` are retained as source
-references but are no longer displayed in the guide.
-On November 29, `post-fields.png` was refreshed from the current source in the
-isolated regression site to include Add Video and the optional Transcript field.
-The blank writing area was shortened using TinyMCE's native sizing API so the
-actual controls remain readable together; labels and typography were unchanged.
-`add-video.png` shows the real dialog with an illustrative YouTube URL before
-preview. No video was inserted, remote player loaded, article published, or AI
-request made. Only the temporary screenshot fixture was removed.
-On December 9, `post-fields.png` was refreshed again to show Audience and the
-restored native Add Media button. `add-media.png` replaces the old video-dialog
-image in the guide and shows WordPress's Insert from URL workflow. The capture
-uses the isolated local regression site; no article is published or AI called.
-Analytics show an empty reporting history. No paid AI calls were made, no Render
-changes were made, and temporary demonstration posts were removed from the
-isolated test database. The normal local demo's posts were not modified.
+The December 14 publishing and editor-panel screenshots were captured on the
+isolated local WordPress test site using the editor at commit `921f6ea`.
+The example article, *How Ancient Letters Reached Their Readers*, is fictional.
+The form, draft saves, scheduling, and cutoff controls are real. The manual
+review illustrates the actual editor with a sample response, not a paid AI run.
+The automatic path was checked by scheduling a post, confirming that there was
+no metadata job yet, and advancing that post to publication. Processing was
+queued; workers and external requests were disabled. Disposable posts were removed.
 
-Before the production handoff, replace site-specific screenshots if the
-development team's theme/editor integration changes these screens.
+The editor overview and Publish close-up were refreshed with Yoast SEO active to
+show its SEO and readability rows above Audience, Proofreading Status, and Metadata.
+The expanded transcript screenshot uses illustrative text on the isolated site.
+The Add Media capture is from December 9. The unchanged Manage Topics, Analytics,
+and Guide & System Info images are from November 27-29; empty history and
+sample values are illustrative. Do not capture private accounts, real subscriber
+content, credentials, or plugin notices unrelated to the documented action.
+When updating the guide, use current screenshots where behavior has changed;
+do not replace a still-accurate image merely to change its date.
+
+Before production handoff, check site-specific screenshots if the development
+team's theme or editor integration changes these screens.

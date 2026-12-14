@@ -89,17 +89,17 @@ use EhrmanBlogDiscovery\Post_Ingestion_Automation as Automation;
 		$assert_same( false, Publisher::block_editor( true, get_post( $id ) ), 'New posts still open the block editor.' );
 		$assert_same( 'Title', Publisher::title_label( 'Add title', get_post( $id ) ), 'Form title label is not persistent wording.' );
 		$assert_same( false, has_action( 'submitpost_box', array( Publisher::class, 'settings_panel' ) ), 'Separate Post Settings panel remains.' );
-		$assert_same( 10, has_action( 'post_submitbox_minor_actions', array( Publisher::class, 'proofreading_control' ) ), 'Proofreading must follow Save Draft.' );
+		$assert_same( false, has_action( 'post_submitbox_minor_actions', array( Publisher::class, 'proofreading_control' ) ), 'Proofreading should not render in the draft actions.' );
 		$assert_same( false, has_action( 'submitpost_box', array( Publisher::class, 'mode_controls' ) ), 'Metadata mode is rendered twice in the sidebar.' );
 		$assert_same( false, has_action( 'edit_form_after_title', array( EhrmanBlogDiscovery\Post_Publisher_Audience::class, 'field' ) ), 'Audience remains in the main column.' );
 		$assert_same( false, has_action( 'edit_form_after_editor', array( EhrmanBlogDiscovery\Post_Proofreading_Status::class, 'publisher_field' ) ), 'Proofreading remains below the editor.' );
 		$assert_same( false, has_action( 'edit_form_after_editor', array( Publisher::class, 'mode_controls' ) ), 'Metadata mode is duplicated below the editor.' );
-		$assert_same( 10, has_action( 'post_submitbox_misc_actions', array( Publisher::class, 'mode_controls' ) ), 'Metadata mode must appear in Publish.' );
+		$assert( has_action( 'post_submitbox_misc_actions', array( EhrmanBlogDiscovery\Post_Publisher_Audience::class, 'field' ) ) > 10, 'Audience must follow the Yoast SEO and readability rows regardless of plugin load order.' );
 		ob_start(); do_action( 'post_submitbox_minor_actions', get_post( $id ) ); do_action( 'post_submitbox_misc_actions', get_post( $id ) ); $html = ob_get_clean();
 		foreach ( array( 'ehrman-post-audience', 'ehrman-post-proofreading', 'ehrman-post-metadata-mode' ) as $field_id ) {
 			$assert_same( 1, substr_count( $html, 'id="' . $field_id . '"' ), 'Publish must render each control once: ' . $field_id );
 		}
-		$assert( strpos( $html, 'id="ehrman-post-proofreading"' ) < strpos( $html, 'id="ehrman-post-metadata-mode"' ) && strpos( $html, 'id="ehrman-post-metadata-mode"' ) < strpos( $html, 'id="ehrman-post-audience"' ), 'Publish fields are not in the expected order.' );
+		$assert( strpos( $html, 'id="ehrman-post-audience"' ) < strpos( $html, 'id="ehrman-post-proofreading"' ) && strpos( $html, 'id="ehrman-post-proofreading"' ) < strpos( $html, 'id="ehrman-post-metadata-mode"' ), 'Publish fields must show Audience, Proofreading Status, then Metadata.' );
 		$assert_same( 1, substr_count( $html, 'name="ehrman_proofreading_nonce"' ), 'Proofreading nonce is missing or duplicated.' );
 		$assert( str_contains( $html, '(site default)' ) && 1 === preg_match( '/value="automatic"\s+checked/', $html ), 'Automatic site default is not shown and selected.' );
 		$assert( str_contains( $html, '<details><summary>' ) && ! str_contains( $html, '<details open' ), 'Prepublication metadata override should be available but collapsed.' );
