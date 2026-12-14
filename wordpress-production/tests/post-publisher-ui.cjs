@@ -122,6 +122,7 @@ let authorId = 0;
     await page.waitForFunction(() => document.activeElement?.id === 'user_login');
     await page.locator('#user_login').fill(credentials[0]); await page.locator('#user_pass').fill(credentials[1]); credentials.fill('');
     await page.locator('#wp-submit').click(); await page.waitForURL('**/wp-admin/**');
+    await require('./post-publisher-panel-defaults-ui.cjs')({ cli, context, base });
     await require('./post-public-preview-ui.cjs')({ cli, output, browser, context, base });
     await page.goto(base + '/wp-admin/post-new.php');
     await page.locator('[name="ehrman_preview_mode"][value="public"]').check();

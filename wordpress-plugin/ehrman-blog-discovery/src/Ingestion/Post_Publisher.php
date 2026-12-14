@@ -21,6 +21,7 @@ final class Post_Publisher {
 	public static function register(): void {
 		Post_Video::register();
 		Post_Metadata_Text::register();
+		Post_Publisher_Panel_Settings::register();
 		Post_Public_Preview::register();
 		Post_Proofreading_Status::register();
 		add_filter( 'use_block_editor_for_post', array( self::class, 'block_editor' ), 20, 2 );
@@ -222,7 +223,11 @@ final class Post_Publisher {
 	 * @param string $classes Existing body classes.
 	 */
 	public static function body_class( string $classes ): string {
-		return null !== self::screen_post() ? $classes . ' ehrman-post-publisher' : $classes;
+		if ( null === self::screen_post() ) {
+			return $classes;
+		}
+		$classes .= ' ehrman-post-publisher';
+		return Post_Publisher_Panel_Settings::expanded( Post_Publisher_Panel_Settings::ADDITIONAL ) ? $classes . ' ehrman-additional-expanded' : $classes;
 	}
 
 	/** Enqueues the native-form adapter and the existing metadata controls. */

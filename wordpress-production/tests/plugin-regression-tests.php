@@ -80,7 +80,10 @@ try {
 		$assert_same( 2, substr_count( $html, 'type="radio" name="ehrman_organization_deletion"' ), 'Deletion settings must offer separate Disabled/Enabled radios.' );
 		$assert( ! str_contains( $html, '<select' ) && ! str_contains( $html, 'Save publishing settings' ), 'The retired publishing dropdown or save button remains.' );
 		$assert( ! str_contains( $html, '<form' ) && ! str_contains( $html, 'Save deletion setting' ), 'Settings must autosave without a separate form or save button.' );
-		$assert_same( 3, substr_count( $html, 'class="ehrman-admin-setting"' ), 'Settings must use the same section layout.' );
+		$assert_same( 4, substr_count( $html, 'class="ehrman-admin-setting"' ), 'Settings must use the same section layout.' );
+		foreach ( EhrmanBlogDiscovery\Post_Publisher_Panel_Settings::OPTIONS as $option ) {
+			$assert_same( 2, substr_count( $html, 'type="radio" name="' . $option . '"' ), 'Each editor panel must offer two independent choices.' );
+		}
 		$assert( str_contains( $html, 'data-ebd-preview-settings' ) && str_contains( $html, 'Finish the paragraph' ), 'Public preview defaults are missing.' );
 		$assert( ! str_contains( $html, 'Database connection' ), 'Settings still contains system information.' );
 		$assert( ! str_contains( $html, 'page=ehrman-ai-analytics' ) && ! str_contains( $html, 'AI analytics' ), 'Status page still duplicates the dedicated analytics page.' );

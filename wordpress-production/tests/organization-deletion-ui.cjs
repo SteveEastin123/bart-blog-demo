@@ -55,7 +55,8 @@ const scopes = { 'subject-areas': 'subject_area', categories: 'category', topics
     for (const width of [1440,390]) {
       await page.setViewportSize({width,height:1000});
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'Settings overflow');
-      const layout = await page.locator('.ehrman-admin-setting').evaluateAll(sections => sections.map(section => {
+      const modeSections = page.locator('[data-ebd-publishing-settings], [data-ebd-deletion-settings]');
+      const layout = await modeSections.evaluateAll(sections => sections.map(section => {
         const heading = section.querySelector('h2');
         const radio = section.querySelector('input[type="radio"]');
         const description = section.querySelector('.description');
@@ -67,7 +68,7 @@ const scopes = { 'subject-areas': 'subject_area', categories: 'category', topics
       assert.deepEqual(layout[0].description, layout[1].description, 'Settings descriptions differ');
       assert(layout.every(group => group.below), 'Radios must be below the title');
       assert.equal(layout[0].left, layout[1].left, 'Settings radios are not aligned');
-      const inlineDescriptions = await page.locator('.ehrman-admin-setting fieldset p').evaluateAll(rows => rows.map(row => {
+      const inlineDescriptions = await modeSections.locator('fieldset p').evaluateAll(rows => rows.map(row => {
         const firstCharacter = element => {
           const range = document.createRange();
           range.setStart(element.firstChild, 0); range.setEnd(element.firstChild, 1);

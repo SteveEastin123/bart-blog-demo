@@ -58,6 +58,7 @@
 		if ( ! panels.length ) return;
 		const section = document.createElement( 'details' );
 		section.id = 'ehrman-additional-settings';
+		section.open = document.body.classList.contains( 'ehrman-additional-expanded' );
 		const heading = document.createElement( 'summary' );
 		heading.textContent = window.wp.i18n.__( 'Additional Settings', 'ehrman-blog-discovery' );
 		section.append( heading );
@@ -96,6 +97,8 @@
 		function blockPublication( event ) {
 			const mode = document.querySelector( '[name="ehrman_metadata_mode"]:checked' );
 			if ( mode?.value !== 'automatic' || mode.matches( ':disabled' ) || ! needsText() ) return false;
+			const transcript = document.getElementById( 'ehrman-post-transcript' );
+			if ( transcript ) transcript.open = true;
 			event.preventDefault(); event.stopImmediatePropagation(); notify(); notice.focus(); return true;
 		}
 		// Stop before WordPress's Publish click handler changes autosave/submission state.

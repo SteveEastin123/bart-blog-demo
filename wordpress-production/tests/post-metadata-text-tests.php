@@ -29,8 +29,12 @@ use EhrmanBlogDiscovery\Post_Ingestion_Publishing_Settings as Metadata_Mode;
 		}
 		$assert( Metadata_Text::has_text( 'Discusses the parable in its historical setting.' ), 'Written source rejected.' );
 		$id = $create(); $submit( $id, 'automatic' );
+		ob_start(); Metadata_Text::field( get_post( $id ) ); $transcript_html = ob_get_clean();
+		$assert( str_contains( $transcript_html, '<details' ) && ! preg_match( '/<details[^>]*\bopen\b/', $transcript_html ), 'New transcript is not collapsed.' );
 		wp_update_post( array( 'ID' => $id, 'post_status' => 'publish' ) );
 		$assert_same( 'draft', get_post_status( $id ), 'Automatic video-only post was published.' );
+		ob_start(); Metadata_Text::field( get_post( $id ) ); $transcript_html = ob_get_clean();
+		$assert( (bool) preg_match( '/<details[^>]*\bopen\b/', $transcript_html ), 'Needs-text transcript must open on return to the editor.' );
 		$assert_same( 'automatic', Metadata_Mode::mode( $id ), 'Guard silently selected Manual.' );
 		$assert_same( null, $service->latest_for_post( $id ), 'Blocked publication queued metadata.' );
 		$assert_same( '', get_post_meta( $id, EhrmanBlogDiscovery\Post_Ingestion_Automation::PUBLISHED_META, true ), 'Blocked publication consumed first-publication marker.' );

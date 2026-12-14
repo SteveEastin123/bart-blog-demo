@@ -84,8 +84,17 @@ final class Post_Metadata_Text {
 	 */
 	public static function field( WP_Post $post ): void {
 		if ( Post_Publisher::uses_form( $post ) ) {
+			$transcript = self::transcript( $post->ID );
+			$html       = Template::render(
+				'admin/post-transcript.php',
+				array(
+					'transcript' => $transcript,
+					'open'       => '' !== trim( $transcript ) || Post_Publisher_Panel_Settings::expanded( Post_Publisher_Panel_Settings::TRANSCRIPT )
+						|| ( 'auto-draft' !== $post->post_status && (bool) get_post_meta( $post->ID, self::NEEDS_TEXT_META, true ) ),
+				)
+			);
 			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Trusted template escapes the saved transcript.
-			echo Template::render( 'admin/post-transcript.php', array( 'transcript' => self::transcript( $post->ID ) ) );
+			echo $html;
 		}
 	}
 

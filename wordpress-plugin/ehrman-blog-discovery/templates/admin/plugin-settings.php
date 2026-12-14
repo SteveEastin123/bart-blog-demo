@@ -33,6 +33,31 @@ namespace EhrmanBlogDiscovery;
 		<div class="notice notice-error inline" role="alert" data-ebd-setting-error hidden><p></p></div>
 		<noscript><p><?php esc_html_e( 'Preview settings require JavaScript.', 'ehrman-blog-discovery' ); ?></p></noscript>
 	</section>
+	<section class="ehrman-admin-setting">
+		<h2><?php esc_html_e( 'Post Editor Panels', 'ehrman-blog-discovery' ); ?></h2>
+		<?php
+		$panel_labels = array(
+			Post_Publisher_Panel_Settings::ADDITIONAL => __( 'Additional Settings', 'ehrman-blog-discovery' ),
+			Post_Publisher_Panel_Settings::TRANSCRIPT => __( 'Audio/Video Transcript', 'ehrman-blog-discovery' ),
+		);
+		foreach ( $panel_labels as $option => $label ) :
+			$expanded = Post_Publisher_Panel_Settings::expanded( $option );
+			?>
+			<div data-ebd-panel="<?php echo esc_attr( $option ); ?>">
+				<fieldset data-ebd-setting-options disabled>
+					<legend><strong><?php echo esc_html( $label ); ?></strong></legend>
+					<p>
+						<label><input type="radio" name="<?php echo esc_attr( $option ); ?>" value="collapsed" <?php checked( ! $expanded ); ?>> <?php esc_html_e( 'Collapsed', 'ehrman-blog-discovery' ); ?></label>
+						<label><input type="radio" name="<?php echo esc_attr( $option ); ?>" value="expanded" <?php checked( $expanded ); ?>> <?php esc_html_e( 'Expanded', 'ehrman-blog-discovery' ); ?></label>
+					</p>
+				</fieldset>
+				<p role="status" aria-live="polite" data-ebd-setting-status></p>
+				<div class="notice notice-error inline" role="alert" data-ebd-setting-error hidden><p></p></div>
+			</div>
+		<?php endforeach; ?>
+		<p class="description"><?php esc_html_e( 'The transcript opens when it contains text or the post needs text for metadata.', 'ehrman-blog-discovery' ); ?></p>
+		<noscript><p><?php esc_html_e( 'Panel settings require JavaScript.', 'ehrman-blog-discovery' ); ?></p></noscript>
+	</section>
 	<section class="ehrman-admin-setting" data-ebd-deletion-settings>
 		<h2 id="ehrman-deletion-label"><?php esc_html_e( 'Allow Deletion', 'ehrman-blog-discovery' ); ?></h2>
 		<fieldset aria-labelledby="ehrman-deletion-label" data-ebd-setting-options disabled>

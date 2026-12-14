@@ -11,6 +11,13 @@ module.exports = async function checkTranscript({ browser, context, cli, base, o
   const create = async () => {
     await page.goto(base + '/wp-admin/post-new.php');
     await page.locator('[name="ehrman_preview_mode"][value="public"]').check();
+    assert.equal(await page.locator('#ehrman-post-transcript').getAttribute('open'), null, 'Empty transcript is not collapsed on Add Post.');
+    assert(!await page.locator('#ehrman-transcript').isVisible());
+    const toggle = page.locator('#ehrman-post-transcript > summary');
+    await toggle.focus(); await toggle.press('Enter');
+    assert(await page.locator('#ehrman-transcript').isVisible(), 'Keyboard cannot open the transcript.');
+    await toggle.press('Space');
+    assert(!await page.locator('#ehrman-transcript').isVisible(), 'Keyboard cannot collapse the transcript.');
     await page.locator('#content-tmce').click();
     await page.waitForFunction(() => window.tinymce?.get('content')?.initialized);
     const id = Number(await page.locator('#post_ID').inputValue()); ids.push(id);
@@ -28,6 +35,7 @@ module.exports = async function checkTranscript({ browser, context, cli, base, o
     const id = await create();
     await page.locator('#publish').click();
     await page.waitForFunction(() => document.activeElement?.id === 'ehrman-publisher-needs-text');
+    assert(await page.locator('#ehrman-transcript').isVisible(), 'Missing-text publication did not open the transcript.');
     assert.equal(cli(['post', 'get', String(id), '--field=post_status']), 'auto-draft', 'Client guard published the video.');
     assert(await page.getByRole('radio', { name: 'Automatic (site default)', exact: true }).isChecked());
     await page.getByRole('radio', { name: 'Manual', exact: true }).check();
@@ -38,6 +46,7 @@ module.exports = async function checkTranscript({ browser, context, cli, base, o
     await page.goto(base + '/wp-admin/admin.php?page=ehrman-post-ingestion&status=needs_text&search=Transcript%20publishing%20fixture');
     const row = page.locator('[data-ebd-metadata-worklist] tbody tr').filter({ hasText: 'Transcript publishing fixture' });
     await Promise.all([page.waitForNavigation({ waitUntil: 'load' }), row.getByRole('link', { name: 'Add text', exact: true }).click()]);
+    assert(await page.locator('#ehrman-transcript').isVisible(), 'Needs text did not open the transcript on reload.');
     const transcript = 'PRIVATE TRANSCRIPT: Explains how textual criticism compares surviving manuscripts and reconstructs the history of a passage.';
     await page.getByLabel('Audio/Video Transcript (optional)', { exact: true }).fill(transcript);
     assert(await page.evaluate(() => {
@@ -46,6 +55,7 @@ module.exports = async function checkTranscript({ browser, context, cli, base, o
     assert(await page.getByRole('button', { name: 'Create Metadata', exact: true }).isDisabled(), 'Unsaved transcript enabled metadata generation.');
     await save('#publish');
     await page.waitForFunction(() => ![...document.querySelectorAll('button')].find(button => button.textContent === 'Create Metadata')?.disabled);
+    assert(await page.locator('#ehrman-transcript').isVisible(), 'Saved transcript unexpectedly collapsed.');
     assert.equal(await page.getByLabel('Audio/Video Transcript (optional)', { exact: true }).inputValue(), transcript);
     assert.equal(cli(['post', 'get', String(id), '--field=post_content']), video);
     for (const width of [1440, 390, 320]) {
@@ -73,7 +83,7 @@ module.exports = async function checkTranscript({ browser, context, cli, base, o
     assert.equal(snapshot.status, 'queued'); assert.equal(snapshot.post_text, transcript);
     assert.equal(Number(snapshot.input_tokens), 0);
     assert.deepEqual(errors, []);
-    console.log('Transcript UI: Automatic guard, explicit Manual, Needs text recovery, private storage, mobile, server fallback and queued transcript: OK');
+    console.log('Transcript UI: default collapse, keyboard toggle, saved/needed expansion, Automatic guard, Manual, Needs text recovery, privacy, mobile, server fallback and queued transcript: OK');
   } catch (error) {
     console.error('Transcript test URL:', page.url());
     await page.screenshot({ path: path.join(output, 'transcript-failure.png'), fullPage: true });

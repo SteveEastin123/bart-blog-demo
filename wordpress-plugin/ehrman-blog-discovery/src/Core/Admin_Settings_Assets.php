@@ -26,6 +26,14 @@ final class Admin_Settings_Assets {
 		$style  = 'assets/css/admin-settings.css';
 		wp_enqueue_script( 'ehrman-admin-settings', EHRMAN_DISCOVERY_PLUGIN_URL . $script, array( 'wp-api-fetch', 'wp-i18n' ), (string) filemtime( EHRMAN_DISCOVERY_PLUGIN_DIR . $script ), true );
 		wp_enqueue_style( 'ehrman-admin-settings', EHRMAN_DISCOVERY_PLUGIN_URL . $style, array(), (string) filemtime( EHRMAN_DISCOVERY_PLUGIN_DIR . $style ) );
+		$panel_groups = array_map(
+			static fn( string $option ): array => array(
+				'selector' => '[data-ebd-panel="' . $option . '"]',
+				'option'   => $option,
+				'values'   => Post_Publisher_Panel_Settings::STATES,
+			),
+			Post_Publisher_Panel_Settings::OPTIONS
+		);
 		wp_localize_script(
 			'ehrman-admin-settings',
 			'EhrmanAdminSettings',
@@ -44,6 +52,7 @@ final class Admin_Settings_Assets {
 						'option'   => Organization_Deletion_Settings::OPTION,
 						'values'   => array( 'disabled', 'enabled' ),
 					),
+					...$panel_groups,
 				),
 			)
 		);

@@ -4,6 +4,7 @@
 use EhrmanBlogDiscovery\Database;
 use EhrmanBlogDiscovery\Organization_Deletion_Settings as Deletion;
 use EhrmanBlogDiscovery\Post_Ingestion_Publishing_Settings as Publishing;
+use EhrmanBlogDiscovery\Post_Publisher_Panel_Settings as Panels;
 
 if ( ! defined( 'ABSPATH' ) ) { exit( 1 ); }
 
@@ -11,6 +12,8 @@ if ( ! defined( 'ABSPATH' ) ) { exit( 1 ); }
 	$old_user = get_current_user_id();
 	$old_default = get_option( Publishing::OPTION, false );
 	$old_deletion = get_option( Deletion::OPTION, false );
+	$old_panels = array();
+	foreach ( Panels::OPTIONS as $option ) $old_panels[$option] = get_option( $option, false );
 	$wpdb = Database::client(); $tables = Database::tables();
 	$before_drafts = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$tables['ingestion_drafts']}" );
 	$before_cron = _get_cron_array();
@@ -27,6 +30,14 @@ if ( ! defined( 'ABSPATH' ) ) { exit( 1 ); }
 		wp_set_current_user( (int) $admins[0] );
 		delete_option( Publishing::OPTION );
 		delete_option( Deletion::OPTION );
+		foreach ( Panels::OPTIONS as $option ) delete_option( $option );
+		foreach ( Panels::OPTIONS as $option ) {
+			$assert_same( 'collapsed', $request( 'GET' )->get_data()[$option] ?? null, 'Panel must start collapsed.' );
+			$assert_same( 200, $request( 'POST', 'expanded', $option )->get_status(), 'Panel setting save failed.' );
+			$assert( Panels::expanded( $option ), 'Expanded setting did not persist.' );
+			$assert_same( 400, $request( 'POST', 'invalid', $option )->get_status(), 'Invalid panel state was accepted.' );
+			$assert( Panels::expanded( $option ), 'Invalid state changed the panel.' );
+		}
 		$assert_same( 'manual', $request( 'GET' )->get_data()[Publishing::OPTION] ?? null, 'The REST installation default is not Manual.' );
 		$assert_same( 'disabled', $request( 'GET' )->get_data()[Deletion::OPTION] ?? null, 'Deletion must default to Disabled in REST.' );
 		foreach ( array( 'enabled', 'enabled', 'disabled' ) as $mode ) {
@@ -56,6 +67,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit( 1 ); }
 			$assert_same( $status, $request( 'GET' )->get_status(), 'Unauthorized user can read publishing settings.' );
 			$assert_same( $status, $request( 'POST', 'automatic' )->get_status(), 'Unauthorized user changed publishing settings.' );
 			$assert_same( $status, $request( 'POST', 'enabled', Deletion::OPTION )->get_status(), 'Unauthorized user changed deletion settings.' );
+			foreach ( Panels::OPTIONS as $option ) $assert_same( $status, $request( 'POST', 'collapsed', $option )->get_status(), 'Unauthorized user changed a panel default.' );
 			$assert_same( 'manual', Publishing::default_mode(), 'Rejected save changed the mode.' );
 			$assert( ! Deletion::enabled(), 'Rejected save enabled deletion.' );
 		}
@@ -64,6 +76,9 @@ if ( ! defined( 'ABSPATH' ) ) { exit( 1 ); }
 	} finally {
 		if ( false === $old_default ) delete_option( Publishing::OPTION ); else update_option( Publishing::OPTION, $old_default );
 		if ( false === $old_deletion ) delete_option( Deletion::OPTION ); else update_option( Deletion::OPTION, $old_deletion );
+		foreach ( $old_panels as $option => $value ) {
+			if ( false === $value ) delete_option( $option ); else update_option( $option, $value );
+		}
 		wp_set_current_user( $old_user );
 		if ( ! function_exists( 'wp_delete_user' ) ) require_once ABSPATH . 'wp-admin/includes/user.php';
 		wp_delete_user( $editor );

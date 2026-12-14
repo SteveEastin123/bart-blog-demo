@@ -65,11 +65,18 @@
 	border: 1px solid #c3c4c7;
 	background: #fff;
 }
-.ehrman-post-publisher #ehrman-post-transcript label {
-	display: block;
+.ehrman-post-publisher #ehrman-post-transcript > summary {
 	font-size: 14px;
 	font-weight: 600;
-	margin-bottom: 8px;
+	line-height: 1.4;
+	cursor: pointer;
+}
+.ehrman-post-publisher #ehrman-post-transcript[open] > summary {
+	margin-bottom: 12px;
+}
+.ehrman-post-publisher #ehrman-post-transcript > summary:focus-visible {
+	outline: 2px solid #2271b1;
+	outline-offset: 2px;
 }
 .ehrman-post-publisher #ehrman-transcript {
 	box-sizing: border-box;
