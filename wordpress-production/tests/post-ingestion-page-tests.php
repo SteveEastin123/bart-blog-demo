@@ -240,7 +240,7 @@ try {
 		$assert_same( false, get_transient( $page_notice_key ), 'Action notice was not consumed.' );
 	}
 	// Exercise the actual fallback POST handlers, intercepting only their final redirect.
-	$native = wp_insert_post( array( 'post_type' => 'post', 'post_status' => 'publish', 'post_title' => 'Metadata history source fixture', 'post_author' => $page_admin, 'post_content' => 'Original saved content for the metadata history regression.' ), true );
+	$native = wp_insert_post( array( 'post_type' => 'post', 'post_status' => 'publish', 'post_title' => 'Metadata history source fixture', 'post_author' => $page_admin, 'post_content' => 'Original saved content for the metadata history regression.', 'meta_input' => array( '_ehrman_metadata_mode' => 'manual' ) ), true );
 	$assert( ! is_wp_error( $native ), 'Could not create the saved-post fixture.' );
 	$input = ( new Post_Ingestion_Validator() )->validate_submission( Post_Ingestion_Post_Source::input( get_post( $native ) ) );
 	$assert( ! is_wp_error( $input ), 'Saved-post fixture was invalid.' );
@@ -349,7 +349,7 @@ try {
 	$assert_same( 0, (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE source_wp_id=%d', $tables['external_posts'], $native ) ), 'Rejected history approval changed the live index.' );
 	$assert_same( 1, $page_http_calls, 'Regeneration did not run once in the foreground.' );
 	// Start from a native published post without accepting submitted text or metadata.
-	$new_post = wp_insert_post( array( 'post_type' => 'post', 'post_status' => 'publish', 'post_title' => 'Worklist create metadata fixture', 'post_content' => 'Saved article content used by the protected worklist generation action.', 'post_author' => $page_admin ), true );
+	$new_post = wp_insert_post( array( 'post_type' => 'post', 'post_status' => 'publish', 'post_title' => 'Worklist create metadata fixture', 'post_content' => 'Saved article content used by the protected worklist generation action.', 'post_author' => $page_admin, 'meta_input' => array( '_ehrman_metadata_mode' => 'manual' ) ), true );
 	$assert( ! is_wp_error( $new_post ), 'Could not create worklist generation fixture.' );
 	$create_form = $page_dom( $page_render( 0, array( 'search' => 'Worklist create metadata fixture' ) ) );
 	$assert_same( Post_Ingestion_Page::page_url(), $create_form->evaluate( 'string(//form[input[@name="post_id"]]/@action)' ), 'Create Metadata bypassed the progress page.' );
@@ -397,7 +397,7 @@ try {
 		foreach ( array( 'ready', 'held' ) as $generated_status ) {
 			$generated_proposal['status'] = $generated_status;
 			$generated_proposal['reviewNotes'] = 'held' === $generated_status ? array( 'This proposal needs further review.' ) : array();
-			$generated_post = wp_insert_post( array( 'post_type' => 'post', 'post_status' => 'publish', 'post_title' => 'Worklist redirect fixture ' . $generated_status, 'post_content' => 'Saved article for the worklist generation redirect regression.', 'post_author' => $page_admin ), true );
+			$generated_post = wp_insert_post( array( 'post_type' => 'post', 'post_status' => 'publish', 'post_title' => 'Worklist redirect fixture ' . $generated_status, 'post_content' => 'Saved article for the worklist generation redirect regression.', 'post_author' => $page_admin, 'meta_input' => array( '_ehrman_metadata_mode' => 'manual' ) ), true );
 			$assert( ! is_wp_error( $generated_post ), 'Could not create the redirect fixture.' );
 			$_GET = array( 'page' => 'ehrman-post-ingestion', 'status' => 'not_generated', 'search' => 'Worklist redirect fixture', 'paged' => '2' );
 			$notice = $send_action( 'ehrman_ingestion_create_metadata', array( 'post_id' => $generated_post ) );

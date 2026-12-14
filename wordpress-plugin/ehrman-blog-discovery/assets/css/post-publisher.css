@@ -3,29 +3,51 @@
 }
 .ehrman-post-publisher #titlediv,
 .ehrman-post-publisher #ehrman-post-author,
-.ehrman-post-publisher #ehrman-post-audience,
-.ehrman-post-publisher #ehrman-post-public-preview,
-.ehrman-post-publisher #ehrman-post-proofreading,
-.ehrman-post-publisher #ehrman-post-metadata-mode {
+.ehrman-post-publisher #ehrman-post-public-preview {
 	background: #fff;
 	border: 1px solid #c3c4c7;
 	padding: 16px;
 	margin-bottom: 20px;
 }
-.ehrman-post-publisher #ehrman-post-metadata-mode {
-	margin-top: 20px;
+.ehrman-post-publisher #minor-publishing-actions #ehrman-post-proofreading {
+	clear: both;
+	padding-top: 12px;
+	text-align: start;
 }
-.ehrman-post-publisher #ehrman-post-proofreading {
-	margin-top: 20px;
+.ehrman-post-publisher #submitdiv #ehrman-post-audience {
+	padding: 8px 16px 12px;
 }
-.ehrman-post-publisher #post-body-content > #postimagediv {
-	margin: 20px 0;
+.ehrman-post-publisher #submitdiv .ehrman-publisher-audience {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px 12px;
 }
+.ehrman-post-publisher #submitdiv .ehrman-publisher-audience legend {
+	width: 100%;
+}
+.ehrman-post-publisher #submitdiv .ehrman-publisher-audience label {
+	margin: 0;
+}
+.ehrman-post-publisher #ehrman-post-metadata-mode summary {
+	cursor: pointer;
+	list-style: none;
+}
+.ehrman-post-publisher #ehrman-post-metadata-mode summary::-webkit-details-marker { display: none; }
+.ehrman-post-publisher #ehrman-post-metadata-mode summary:focus-visible {
+	outline: 2px solid #2271b1;
+	outline-offset: 2px;
+}
+.ehrman-mode-edit { color: #2271b1; text-decoration: underline; margin-inline-start: 4px; }
+.ehrman-publisher-mode:not([hidden]) { margin-top: 10px; }
+/* Reflect the live radio choice even without JavaScript or a saved draft. */
+#ehrman-post-metadata-mode .ehrman-mode-value { display: none; }
+#ehrman-post-metadata-mode:has(input[value="manual"]:checked) [data-mode="manual"],
+#ehrman-post-metadata-mode:has(input[value="automatic"]:checked) [data-mode="automatic"] { display: inline; }
 .ehrman-post-publisher #postimagediv .inside {
 	padding: 12px 16px 16px;
 }
 .ehrman-post-publisher #postimagediv img {
-	max-width: 240px;
+	max-width: min(240px, 100%);
 	max-height: 180px;
 	width: auto;
 	height: auto;
@@ -51,12 +73,15 @@
 /* These panels retain native collapse controls, but are no longer sortable. */
 .ehrman-post-publisher #ehrman-additional-settings .handle-order-higher,
 .ehrman-post-publisher #ehrman-additional-settings .handle-order-lower,
-.ehrman-post-publisher #post-body-content > #postimagediv .handle-order-higher,
-.ehrman-post-publisher #post-body-content > #postimagediv .handle-order-lower {
+.ehrman-post-publisher #formatdiv .handle-order-higher,
+.ehrman-post-publisher #formatdiv .handle-order-lower,
+.ehrman-post-publisher #postimagediv .handle-order-higher,
+.ehrman-post-publisher #postimagediv .handle-order-lower {
 	display: none;
 }
 .ehrman-post-publisher #ehrman-additional-settings .hndle,
-.ehrman-post-publisher #post-body-content > #postimagediv .hndle {
+.ehrman-post-publisher #formatdiv .hndle,
+.ehrman-post-publisher #postimagediv .hndle {
 	cursor: default;
 }
 .ehrman-post-publisher #ehrman-post-transcript {
@@ -229,7 +254,7 @@
 	margin-bottom: 0;
 }
 .ehrman-publisher-mode input[type="radio"],
-.ehrman-publisher-preview input[type="radio"],
+.ehrman-publisher-preview input[type="checkbox"],
 .ehrman-publisher-audience input[type="radio"] {
 	margin: 0;
 	flex-shrink: 0;
@@ -242,9 +267,6 @@
 	font-family: inherit;
 	font-size: 14px;
 	min-height: 40px;
-}
-.ehrman-post-publisher #ehrman-post-proofreading select {
-	width: 240px;
 }
 .ehrman-post-publisher .ehrman-ingestion-editor textarea {
 	width: 100%;
@@ -263,6 +285,19 @@
 	letter-spacing: 0;
 }
 .ehrman-post-publisher #ehrman-post-public-preview { margin-top: 20px; }
-.ehrman-publisher-preview [data-preview-custom] { margin: 12px 0 16px 22px; }
 .ehrman-publisher-preview input[type="number"] { width: 100px; max-width: 100%; margin-bottom: 12px; }
-.ehrman-publisher-preview [hidden] { display: none; }
+.ehrman-preview-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.ehrman-post-publisher #ehrman-post-public-preview [hidden] { display: none; }
+/* Preserve a useful writing width before WordPress's narrower mobile breakpoint. */
+@media (max-width: 1100px) {
+	.ehrman-post-publisher #poststuff #post-body.columns-2 { margin-right: 0; }
+	.ehrman-post-publisher #post-body.columns-2 #postbox-container-1 {
+		float: none;
+		clear: both;
+		width: 100%;
+		margin: 0;
+	}
+	.ehrman-post-publisher #poststuff #post-body.columns-2 #side-sortables {
+		width: auto;
+	}
+}

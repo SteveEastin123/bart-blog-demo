@@ -14,6 +14,8 @@ const topicNames = JSON.parse(fs.readFileSync(path.join(root, 'data/index/ehrman
 (async () => {
   cli(['eval', 'if (!defined("DISABLE_WP_CRON") || !DISABLE_WP_CRON || !defined("WP_HTTP_BLOCK_EXTERNAL") || !WP_HTTP_BLOCK_EXTERNAL) { throw new RuntimeException("Editor tests require an isolated regression site."); }']);
   fs.mkdirSync(output, { recursive: true });
+  const oldMode = JSON.parse(cli(['eval', 'echo wp_json_encode(get_option("ehrman_ingestion_default_mode",false));']));
+  cli(['option', 'delete', 'ehrman_ingestion_default_mode']);
   const postId = Number(cli(['post', 'create', '--post_type=post', '--post_status=draft', '--post_title=Metadata panel regression fixture', '--post_content=Temporary editor fixture with no real AI requests.', '--porcelain']));
   assert(Number.isInteger(postId) && postId > 0);
   const credentials = docker(['printenv', 'WORDPRESS_ADMIN_USER', 'WORDPRESS_ADMIN_PASSWORD']).split(/\r?\n/);
@@ -109,7 +111,7 @@ const topicNames = JSON.parse(fs.readFileSync(path.join(root, 'data/index/ehrman
     const saved = settings.getByRole('status');
     const settingsUrl = base + '/wp-json/wp/v2/settings';
     const settingsRoute = url => url.pathname === '/wp-json/wp/v2/settings';
-    assert(await manual.isChecked());
+    assert(await automatic.isChecked(), 'Fresh installation must select Automatic.');
     assert.equal(await settings.getByRole('combobox').count(), 0);
     assert.equal(await settings.getByRole('button').count(), 0);
     const missingNonce = await context.request.post(settingsUrl, { data: { ehrman_ingestion_default_mode: 'automatic' } });
@@ -119,7 +121,9 @@ const topicNames = JSON.parse(fs.readFileSync(path.join(root, 'data/index/ehrman
     });
     assert.equal(deniedSave.status(), 403, 'Settings accepted a missing/invalid nonce');
     await page.reload();
-    assert(await manual.isChecked());
+    assert(await automatic.isChecked(), 'Rejected requests changed the Automatic default.');
+    await manual.check();
+    await saved.getByText('Saved', { exact: true }).waitFor();
     let releaseSave;
     let settingPosts = 0;
     await page.route(settingsRoute, async route => {
@@ -478,7 +482,8 @@ const topicNames = JSON.parse(fs.readFileSync(path.join(root, 'data/index/ehrman
     console.log(JSON.stringify({ status: 'passed', viewports: [1440, 1024, 390], actions, realAiRequests: 0, inlineReview: true, publishingAutosave: true }, null, 2));
   } finally {
     await browser.close();
-    cli(['option', 'delete', 'ehrman_ingestion_default_mode']);
+    if (oldMode === false) cli(['option', 'delete', 'ehrman_ingestion_default_mode']);
+    else cli(['option', 'update', 'ehrman_ingestion_default_mode', oldMode]);
     cli(['post', 'delete', String(postId), '--force']);
   }
 })().catch(error => { console.error(error); process.exitCode = 1; });

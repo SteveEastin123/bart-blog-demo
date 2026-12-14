@@ -1,6 +1,6 @@
 <?php
 /**
- * Opt-in first-publication metadata generation and approval.
+ * First-publication metadata generation and approval for Automatic posts.
  *
  * @package EhrmanBlogDiscovery
  */

@@ -25,7 +25,7 @@ final class Post_Metadata_Text {
 	/** Registers private storage, the native form and bounded worklist readiness. */
 	public static function register(): void {
 		add_action( 'init', array( self::class, 'register_meta' ) );
-		add_action( 'edit_form_after_editor', array( self::class, 'field' ), 5 );
+		add_action( 'edit_form_after_editor', array( self::class, 'field' ), 6 );
 		add_filter( 'wp_insert_post_data', array( self::class, 'guard_publication' ), 99, 2 );
 		add_filter( 'redirect_post_location', array( self::class, 'redirect' ), 20 );
 		add_action( 'admin_notices', array( self::class, 'notice' ) );

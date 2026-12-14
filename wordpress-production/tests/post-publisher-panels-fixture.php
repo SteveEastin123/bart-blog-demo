@@ -1,6 +1,7 @@
 <?php
 /** Temporary third-party panel fixture, installed only on the isolated UI test site. */
 if ( ! defined( 'DISABLE_WP_CRON' ) || ! DISABLE_WP_CRON || ! defined( 'WP_HTTP_BLOCK_EXTERNAL' ) || ! WP_HTTP_BLOCK_EXTERNAL ) return;
+add_action( 'after_setup_theme', static function () { add_theme_support( 'post-formats', array( 'video' ) ); }, 20 );
 add_action( 'add_meta_boxes_post', static function ( $post ) {
     add_meta_box( 'ehrman-extension-fixture', 'Extension settings fixture', static function ( $post ) {
         wp_nonce_field( 'extension-fixture-' . $post->ID, 'extension_fixture_nonce' );

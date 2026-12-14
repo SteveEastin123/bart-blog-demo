@@ -25,9 +25,11 @@ final class Post_Public_Preview {
 	/** Registers only form-specific save handling, never imports or background publication. */
 	public static function register(): void {
 		Post_Public_Preview_Settings::register();
-		add_action( 'edit_form_after_editor', array( self::class, 'field' ), 8 );
+		add_action( 'edit_form_after_editor', array( self::class, 'field' ), 5 );
+		add_action( 'wp_ajax_ehrman_public_preview', array( self::class, 'editor_action' ) );
 		add_filter( 'wp_insert_post_data', array( self::class, 'prepare' ), 90, 2 );
 		add_action( 'wp_after_insert_post', array( self::class, 'saved' ), 6, 2 );
+		add_filter( 'the_content', array( Post_Public_Preview_Content::class, 'rendered_content' ), 12 );
 	}
 
 	/** Returns the configured partial rule, not a membership ID. */
@@ -50,17 +52,17 @@ final class Post_Public_Preview {
 	}
 
 	/**
-	 * Reads a frozen post choice. Existing posts without a choice remain unchanged.
+	 * Reads saved word/paragraph preferences, accepting earlier radio-mode records.
 	 *
 	 * @param WP_Post $post Native post.
-	 * @return array{mode:string,words:int,paragraph:bool}
+	 * @return array{words:int,paragraph:bool}
 	 */
 	public static function choice( WP_Post $post ): array {
 		$saved = get_post_meta( $post->ID, self::META, true );
-		if ( is_array( $saved ) && isset( $saved['mode'] ) && in_array( $saved['mode'], array( 'inherit', 'custom', 'public' ), true ) ) {
-			return array_merge( Post_Public_Preview_Settings::sanitize( $saved ), array( 'mode' => $saved['mode'] ) );
+		if ( is_array( $saved ) ) {
+			return Post_Public_Preview_Settings::sanitize( $saved );
 		}
-		return array_merge( Post_Public_Preview_Settings::defaults(), array( 'mode' => 'auto-draft' === $post->post_status || Post_Public_Preview_Content::managed( $post->post_content ) ? 'inherit' : 'public' ) );
+		return Post_Public_Preview_Settings::defaults();
 	}
 
 	/**
@@ -75,7 +77,7 @@ final class Post_Public_Preview {
 	}
 
 	/**
-	 * Shows resolved defaults, a custom override and an explicit unprotected choice.
+	 * Shows word/paragraph preferences and explicit editor actions.
 	 *
 	 * @param WP_Post $post Native post.
 	 */
@@ -84,13 +86,11 @@ final class Post_Public_Preview {
 			return;
 		}
 		$choice       = self::choice( $post );
-		$defaults     = 'inherit' === $choice['mode'] ? $choice : Post_Public_Preview_Settings::defaults();
 		$availability = self::available( Post_Public_Preview_Content::rule_id( $post->post_content ) );
 		$html         = Template::render(
 			'admin/post-public-preview.php',
 			array(
 				'choice'       => $choice,
-				'defaults'     => $defaults,
 				'managed'      => Post_Public_Preview_Content::managed( $post->post_content ),
 				'legacy'       => Post_Public_Preview_Content::has_access( $post->post_content ) && ! Post_Public_Preview_Content::managed( $post->post_content ),
 				'error'        => Database::text( get_post_meta( $post->ID, self::ERROR_META, true ) ),
@@ -99,6 +99,65 @@ final class Post_Public_Preview {
 		);
 		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Template escapes labels and stored values.
 		echo $html;
+	}
+
+	/**
+	 * Transforms unsaved editor content without writing a post or making external calls.
+	 *
+	 * @param string $content Current editor content.
+	 * @param string $action Explicit button action.
+	 * @param int    $words Requested word count.
+	 * @param bool   $paragraph Finish the containing paragraph.
+	 * @return string|WP_Error
+	 */
+	public static function transform( string $content, string $action, int $words, bool $paragraph ) {
+		$managed = Post_Public_Preview_Content::managed( $content );
+		if ( 'insert' === $action && ! $managed ) {
+			return Post_Public_Preview_Content::apply( $content, $words, $paragraph, self::rule() );
+		}
+		if ( 'update' === $action && $managed ) {
+			return Post_Public_Preview_Content::apply( $content, $words, $paragraph, Post_Public_Preview_Content::rule_id( $content ) ?? self::rule() );
+		}
+		if ( 'remove' === $action && $managed ) {
+			return Post_Public_Preview_Content::unwrap( $content );
+		}
+		return new WP_Error( 'preview_action', __( 'The preview codes have changed. Review the article before trying again.', 'ehrman-blog-discovery' ) );
+	}
+
+	/** Returns transformed content only to a permitted publisher with a valid post nonce. */
+	public static function editor_action(): void {
+		$id   = isset( $_POST['post_id'] ) && is_scalar( $_POST['post_id'] ) ? absint( $_POST['post_id'] ) : 0;
+		$post = get_post( $id );
+		check_ajax_referer( 'ehrman-publisher-' . $id );
+		if ( ! $post instanceof WP_Post || ! Post_Publisher::uses_form( $post ) ) {
+			wp_send_json_error( array( 'message' => __( 'You cannot change preview codes for this post.', 'ehrman-blog-discovery' ) ), 403 );
+		}
+		$action = isset( $_POST['preview_action'] ) && is_string( $_POST['preview_action'] ) ? sanitize_key( wp_unslash( $_POST['preview_action'] ) ) : '';
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Parsed as HTML without executing shortcodes; returned only to the same authorized editor. Native saving applies WordPress content permissions.
+		$content = isset( $_POST['content'] ) && is_string( $_POST['content'] ) ? wp_unslash( $_POST['content'] ) : '';
+		$choice  = self::submitted_choice( $_POST );
+		$result  = is_wp_error( $choice ) && 'remove' !== $action ? $choice : self::transform( $content, $action, is_array( $choice ) ? $choice['words'] : 0, is_array( $choice ) && $choice['paragraph'] );
+		if ( is_wp_error( $result ) ) {
+			wp_send_json_error( array( 'message' => $result->get_error_message() ), 400 );
+		}
+		wp_send_json_success( array( 'content' => $result ) );
+	}
+
+	/**
+	 * Validates the two explicit preview controls.
+	 *
+	 * @param array<mixed> $request Nonce-verified form data.
+	 * @return array{words:int,paragraph:bool}|WP_Error
+	 */
+	private static function submitted_choice( array $request ) {
+		$words = isset( $request['ehrman_preview_words'] ) && is_scalar( $request['ehrman_preview_words'] ) ? filter_var( wp_unslash( (string) $request['ehrman_preview_words'] ), FILTER_VALIDATE_INT ) : false;
+		if ( false === $words || $words < 1 || $words > 5000 ) {
+			return new WP_Error( 'preview_words', __( 'Enter a public-preview word count between 1 and 5,000.', 'ehrman-blog-discovery' ) );
+		}
+		return array(
+			'words'     => $words,
+			'paragraph' => isset( $request['ehrman_preview_paragraph'] ) && '1' === $request['ehrman_preview_paragraph'],
+		);
 	}
 
 	/**
@@ -116,50 +175,26 @@ final class Post_Public_Preview {
 			|| ! wp_verify_nonce( $nonce, 'ehrman-publisher-' . $id ) || wp_is_post_autosave( $id ) || ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) ) {
 			return $data;
 		}
-		$mode = isset( $_POST['ehrman_preview_mode'] ) && is_string( $_POST['ehrman_preview_mode'] ) ? sanitize_key( wp_unslash( $_POST['ehrman_preview_mode'] ) ) : '';
-		if ( ! in_array( $mode, array( 'inherit', 'custom', 'public' ), true ) ) {
-			return $data;
-		}
-		$old            = self::choice( $post );
-		$choice         = 'inherit' === $old['mode'] ? $old : Post_Public_Preview_Settings::defaults();
-		$choice['mode'] = $mode;
-		$error          = null;
-		if ( 'custom' === $mode ) {
-			$words = isset( $_POST['ehrman_preview_words'] ) && is_scalar( $_POST['ehrman_preview_words'] ) ? filter_var( wp_unslash( (string) $_POST['ehrman_preview_words'] ), FILTER_VALIDATE_INT ) : false;
-			if ( false === $words || $words < 1 || $words > 5000 ) {
-				$error = new WP_Error( 'preview_words', __( 'Enter a public-preview word count between 1 and 5,000.', 'ehrman-blog-discovery' ) );
-			} else {
-				$choice['words']     = $words;
-				$choice['paragraph'] = isset( $_POST['ehrman_preview_paragraph'] ) && '1' === $_POST['ehrman_preview_paragraph'];
-			}
-		}
+		$choice  = self::submitted_choice( $_POST );
+		$error   = null;
 		$content = wp_unslash( Database::text( $data['post_content'] ?? '' ) );
 		$managed = Post_Public_Preview_Content::managed( $content );
-		$reapply = isset( $_POST['save'] ) && 'ehrman-preview' === $_POST['save'];
+		$action  = isset( $_POST['ehrman_preview_action'] ) && is_string( $_POST['ehrman_preview_action'] ) ? sanitize_key( wp_unslash( $_POST['ehrman_preview_action'] ) ) : '';
 		$result  = $content;
-		if ( ! $error && Post_Public_Preview_Content::has_access( $content ) && ! $managed ) {
-			// Never adopt or remove another editor's manually supplied access rules.
-			return $data;
-		}
-		if ( ! $error && 'public' === $mode && $managed ) {
-			$result = Post_Public_Preview_Content::unwrap( $content );
-		} elseif ( ! $error && 'public' !== $mode && '' !== trim( $content ) ) {
-			if ( $managed && ! $reapply && $choice === $old ) {
-				$unwrapped = Post_Public_Preview_Content::unwrap( $content );
-				$result    = is_wp_error( $unwrapped ) ? $unwrapped : $content;
-			} else {
-				$result = Post_Public_Preview_Content::apply( $content, $choice['words'], $choice['paragraph'], self::rule() );
-			}
+		if ( '' !== $action ) {
+			// No-JavaScript fallback: only a named action button may change the content.
+			$result = is_wp_error( $choice ) && 'remove' !== $action ? $choice : self::transform( $content, $action, is_array( $choice ) ? $choice['words'] : 0, is_array( $choice ) && $choice['paragraph'] );
+		} elseif ( $managed ) {
+			$unwrapped = Post_Public_Preview_Content::unwrap( $content );
+			$result    = is_wp_error( $unwrapped ) ? $unwrapped : $content;
 		}
 		if ( is_wp_error( $result ) ) {
 			$error = $result;
 		}
-		if ( ! $error && 'public' !== $mode && in_array( $data['post_status'] ?? '', array( 'publish', 'future' ), true ) ) {
-			$ready = self::available( is_string( $result ) ? Post_Public_Preview_Content::rule_id( $result ) : null );
+		if ( ! $error && Post_Public_Preview_Content::managed( $result ) && in_array( $data['post_status'] ?? '', array( 'publish', 'future' ), true ) ) {
+			$ready = self::available( Post_Public_Preview_Content::rule_id( $result ) );
 			if ( is_wp_error( $ready ) ) {
 				$error = $ready;
-			} elseif ( ! is_string( $result ) || ! Post_Public_Preview_Content::managed( $result ) ) {
-				$error = new WP_Error( 'preview_empty', __( 'Add article text before publishing with a protected preview.', 'ehrman-blog-discovery' ) );
 			}
 		}
 		if ( $error && 'publish' === $post->post_status ) {
@@ -179,7 +214,7 @@ final class Post_Public_Preview {
 			$data['post_content'] = wp_slash( $result );
 		}
 		self::$pending[ $id ] = array(
-			'choice' => $error && 'preview_words' === $error->get_error_code() ? $old : $choice,
+			'choice' => is_wp_error( $choice ) ? self::choice( $post ) : $choice,
 			'error'  => $error ? $error->get_error_message() : '',
 		);
 		return $data;

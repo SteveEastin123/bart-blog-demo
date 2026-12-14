@@ -10,7 +10,6 @@ module.exports = async function checkTranscript({ browser, context, cli, base, o
   const video = '[ehrman_video src="https://www.youtube-nocookie.com/embed/ScMzIvxBSi4?autoplay=0"]';
   const create = async () => {
     await page.goto(base + '/wp-admin/post-new.php');
-    await page.locator('[name="ehrman_preview_mode"][value="public"]').check();
     assert.equal(await page.locator('#ehrman-post-transcript').getAttribute('open'), null, 'Empty transcript is not collapsed on Add Post.');
     assert(!await page.locator('#ehrman-transcript').isVisible());
     const toggle = page.locator('#ehrman-post-transcript > summary');
@@ -37,6 +36,7 @@ module.exports = async function checkTranscript({ browser, context, cli, base, o
     await page.waitForFunction(() => document.activeElement?.id === 'ehrman-publisher-needs-text');
     assert(await page.locator('#ehrman-transcript').isVisible(), 'Missing-text publication did not open the transcript.');
     assert.equal(cli(['post', 'get', String(id), '--field=post_status']), 'auto-draft', 'Client guard published the video.');
+    await page.locator('#ehrman-post-metadata-mode summary').click();
     assert(await page.getByRole('radio', { name: 'Automatic (site default)', exact: true }).isChecked());
     await page.getByRole('radio', { name: 'Manual', exact: true }).check();
     await save('#publish');

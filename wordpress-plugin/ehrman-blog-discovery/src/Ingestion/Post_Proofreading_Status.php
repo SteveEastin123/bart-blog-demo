@@ -18,7 +18,6 @@ final class Post_Proofreading_Status {
 	/** Registers staff editor controls and a private administration column. */
 	public static function register(): void {
 		add_action( 'init', array( self::class, 'register_meta' ) );
-		add_action( 'edit_form_after_editor', array( self::class, 'publisher_field' ), 4 );
 		add_action( 'add_meta_boxes_post', array( self::class, 'box' ) );
 		add_action( 'wp_after_insert_post', array( self::class, 'save' ), 7, 2 );
 		add_filter( 'manage_post_posts_columns', array( self::class, 'columns' ) );
@@ -47,17 +46,6 @@ final class Post_Proofreading_Status {
 	 */
 	public static function status( int $post_id ): string {
 		return 'complete' === get_post_meta( $post_id, self::META, true ) ? 'complete' : 'in_progress';
-	}
-
-	/**
-	 * Places the control immediately after Post on the custom publisher form.
-	 *
-	 * @param WP_Post $post Native post.
-	 */
-	public static function publisher_field( WP_Post $post ): void {
-		if ( Post_Publisher::uses_form( $post ) ) {
-			self::field( $post );
-		}
 	}
 
 	/**

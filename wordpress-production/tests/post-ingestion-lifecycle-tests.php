@@ -90,7 +90,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit( 1 ); }
 	};
 	$make_post = static function () use ( &$posts, $wpdb, $tables, $assert ): int {
 		$id = 1000 + max( (int) $wpdb->get_var( "SELECT MAX(source_wp_id) FROM {$tables['external_posts']}" ), (int) $wpdb->get_var( "SELECT MAX(ID) FROM {$wpdb->posts}" ) );
-		$result = wp_insert_post( array( 'import_id' => $id, 'post_author' => (int) $wpdb->get_var( "SELECT MIN(ID) FROM {$wpdb->users}" ), 'post_title' => 'Disposable metadata lifecycle fixture', 'post_status' => 'publish', 'post_type' => 'post', 'post_content' => str_repeat( 'This regression article tests the metadata workflow and lifecycle of a published WordPress post. ', 10 ) ), true );
+		$result = wp_insert_post( array( 'import_id' => $id, 'post_author' => (int) $wpdb->get_var( "SELECT MIN(ID) FROM {$wpdb->users}" ), 'post_title' => 'Disposable metadata lifecycle fixture', 'post_status' => 'publish', 'post_type' => 'post', 'post_content' => str_repeat( 'This regression article tests the metadata workflow and lifecycle of a published WordPress post. ', 10 ), 'meta_input' => array( '_ehrman_metadata_mode' => 'manual' ) ), true );
 		$assert( ! is_wp_error( $result ), 'Could not create lifecycle fixture.' );
 		$posts[] = (int) $result;
 		return (int) $result;

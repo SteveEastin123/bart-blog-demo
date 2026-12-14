@@ -15,11 +15,13 @@ use DOMNode;
 use DOMText;
 use WP_Error;
 
-/** Uses the DOM to split text without cutting HTML tags or shortcode attributes. */
+/** Uses the DOM to locate preview boundaries without changing paragraph flow. */
 final class Post_Public_Preview_Content {
 
 	public const START = '<!-- ehrman-public-preview -->';
 	public const END   = '<!-- /ehrman-public-preview -->';
+
+	private const CLOSING_LINE = ' ehrman-preview-closing-line ';
 
 	/**
 	 * Identifies existing access markup even when MemberPress is not installed.
@@ -59,7 +61,7 @@ final class Post_Public_Preview_Content {
 		if ( 1 !== substr_count( $content, self::START ) || 1 !== substr_count( $content, self::END ) || 1 !== preg_match( $pattern, $content, $matches ) ) {
 			return new WP_Error( 'preview_wrapper', __( 'The existing preview codes have changed. Review them before changing the cutoff.', 'ehrman-blog-discovery' ) );
 		}
-		$plain = str_replace( $matches[0], $matches[1], $content );
+		$plain = str_replace( $matches[0], self::remove_closing_line( $matches[1] ), $content );
 		if ( self::has_access( $plain ) ) {
 			return new WP_Error( 'preview_nested', __( 'Additional access codes were found. They must be reviewed manually.', 'ehrman-blog-discovery' ) );
 		}
@@ -89,12 +91,17 @@ final class Post_Public_Preview_Content {
 			return new WP_Error( 'preview_dom', __( 'Public previews require the PHP DOM extension.', 'ehrman-blog-discovery' ) );
 		}
 		// Mask complete shortcode expressions before HTML parsing; never execute them.
-		preg_match_all( '/\[([a-zA-Z][a-zA-Z0-9_-]*)\b/', $content, $names );
+		// Also preserve conventional tags from inactive plugins, but not "[Editor's note: ...]".
+		preg_match_all( '/\[([a-zA-Z][a-zA-Z0-9_-]*)(?=[\s\/\]])/', $content, $names );
+		$tags       = array_unique( array_merge( get_shortcode_tags_in_content( $content ), $names[1] ) );
 		$shortcodes = array();
-		if ( $names[1] ) {
+		if ( $tags ) {
 			$content = preg_replace_callback(
-				'/' . get_shortcode_regex( array_unique( $names[1] ) ) . '/s',
+				'/' . get_shortcode_regex( $tags ) . '/s',
 				static function ( array $expression ) use ( &$shortcodes ): string {
+					if ( ! shortcode_exists( $expression[2] ) && ! preg_match( '/^\[{1,2}[a-zA-Z][a-zA-Z0-9_-]*(?=[\s\/\]])/', $expression[0] ) ) {
+						return $expression[0];
+					}
 					$key                = '<!-- ehrman-preview-token-' . count( $shortcodes ) . ' -->';
 					$shortcodes[ $key ] = $expression[0];
 					return $key;
@@ -153,7 +160,6 @@ final class Post_Public_Preview_Content {
 		} catch ( \RuntimeException $error ) {
 			return new WP_Error( 'preview_clone', __( 'The article formatting could not be split safely.', 'ehrman-blog-discovery' ) );
 		}
-		$left  = self::inner_html( $doc, $parts[0] );
 		$right = self::inner_html( $doc, $parts[1] );
 		if ( '' === trim( wp_strip_all_tags( $right ) ) && ! str_contains( $right, 'ehrman-preview-token-' ) && ! preg_match( '/<(?:img|iframe|video|audio)\b/i', $right ) ) {
 			return new WP_Error( 'preview_empty', __( 'Finishing this paragraph would reveal the entire article. Reduce the word count or turn off Finish the paragraph.', 'ehrman-blog-discovery' ) );
@@ -161,7 +167,81 @@ final class Post_Public_Preview_Content {
 		if ( self::contains_media( $parts[0] ) ) {
 			return new WP_Error( 'preview_media', __( 'Media or a shortcode appears before the requested cutoff. Move it after the preview or choose a smaller word count.', 'ehrman-blog-discovery' ) );
 		}
-		return strtr( $left . "\n\n" . self::START . "\n[standardcta]\n[mepr-show rules=\"" . $rule . "\"]\n" . $right . "\n[/mepr-show]\n" . self::END, $shortcodes );
+		// Keep the original DOM: splitting it here would create a new paragraph for members.
+		$opening = $doc->createTextNode( '[standardcta][mepr-show rules="' . $rule . '"]' );
+		$marker  = $doc->createComment( ' ehrman-public-preview ' );
+		if ( $target instanceof DOMText ) {
+			$parent = $target->parentNode;
+			if ( ! $parent ) {
+				return new WP_Error( 'preview_boundary', __( 'A safe preview boundary could not be found.', 'ehrman-blog-discovery' ) );
+			}
+			$tail         = $doc->createTextNode( substr( $target->data, $offset ) );
+			$target->data = substr( $target->data, 0, $offset );
+			$parent->insertBefore( $tail, $target->nextSibling );
+			$parent->insertBefore( $marker, $tail );
+			$parent->insertBefore( $opening, $tail );
+		} else {
+			$target->appendChild( $marker );
+			$target->appendChild( $opening );
+		}
+		$ending = self::ending_container( $root );
+		$ending->appendChild( $doc->createComment( self::CLOSING_LINE ) );
+		$ending->appendChild( $doc->createElement( 'br' ) );
+		$ending->appendChild( $doc->createTextNode( "\n" ) );
+		$ending->appendChild( $doc->createTextNode( '[/mepr-show]' ) );
+		$ending->appendChild( $doc->createComment( ' /ehrman-public-preview ' ) );
+		return strtr( self::inner_html( $doc, $root ), $shortcodes );
+	}
+
+	/**
+	 * Cleans only owned marker spacing after shortcodes have enforced access.
+	 *
+	 * @param string $content Rendered article HTML.
+	 */
+	public static function rendered_content( string $content ): string {
+		if ( ! self::managed( $content ) || self::has_access( $content ) ) {
+			return $content;
+		}
+		$marker  = '(?:' . preg_quote( self::START, '~' ) . '|' . preg_quote( self::END, '~' ) . ')';
+		$spacing = '(?:\s|<br\s*/?>)*';
+		$content = self::remove_closing_line( $content );
+		$content = (string) preg_replace( '~<p>' . $spacing . $marker . $spacing . '</p>~i', '', $content );
+		$content = str_replace( array( self::START, self::END ), '', $content );
+		// A denied inline shortcode can remove closing tags belonging to the public prefix.
+		return force_balance_tags( $content );
+	}
+
+	/**
+	 * Removes only the editor line break we inserted, whether saved as HTML or a newline.
+	 *
+	 * @param string $content Protected suffix or rendered content.
+	 */
+	private static function remove_closing_line( string $content ): string {
+		return (string) preg_replace( '~' . preg_quote( '<!--' . self::CLOSING_LINE . '-->', '~' ) . '(?:\s|<br\s*/?>)*~i', '', $content );
+	}
+
+	/**
+	 * Places the closing shortcode after the final content in the last text block.
+	 *
+	 * @param DOMElement $root Parsed article container.
+	 */
+	private static function ending_container( DOMElement $root ): DOMNode {
+		$container = $root;
+		$node      = $root;
+		while ( $node->hasChildNodes() ) {
+			$last = $node->lastChild;
+			while ( $last instanceof DOMText && '' === trim( $last->data ) && $last->previousSibling ) {
+				$last = $last->previousSibling;
+			}
+			if ( ! $last instanceof DOMElement ) {
+				break;
+			}
+			if ( in_array( strtolower( $last->nodeName ), array( 'p', 'div', 'li', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'blockquote', 'td', 'th', 'figcaption', 'section', 'article', 'dd', 'dt' ), true ) ) {
+				$container = $last;
+			}
+			$node = $last;
+		}
+		return $container;
 	}
 
 	/**

@@ -200,24 +200,26 @@ insertion control, but deferred automatic transcript retrieval/transcription.
 - Several Vimeo players expose a Transcript control. Transcripts were not
   downloaded or imported. The August 2023 Gold Q&A (36760) displayed a Vimeo
   player error during inspection; its cause was not determined.
-- The Add Video control uses existing hosted players rather than uploading video
-  or building a player. It accepts supported URLs or iframe embed code, rebuilds
+- As of December 9, the publisher uses native **Add Media** for uploads, the
+  Media Library and URL insertion. YouTube and Vimeo are the confirmed current
+  publishing services. The earlier Add Video insertion button is retired.
+  Its compatibility handler still accepts supported URLs or iframe embed code, rebuilds
   a validated player, and stores an `ehrman_video` shortcode in native post content.
   WordPress's Visual editor provides preview, edit/replace and removal; Code mode
   retains the shortcode. Supported privacy hashes and signed paths are preserved;
   expiring provider tokens still require the production site's renewal mechanism.
   Verify actual private-player playback on the production domain and the site's
   membership protections during integration; the plugin does not replace them.
-  The public player does not reveal the publisher's original entry workflow.
+  Existing `ehrman_video` content remains editable; do not bulk-rewrite old embeds.
 - Metadata generation uses written post content plus an optional private transcript,
   not video/audio. The video shortcode is excluded from that input. No transcripts
-  are fetched, no media are downloaded, and embedding incurs no transcription charge.
+  are fetched by the metadata pipeline, and embedding incurs no transcription charge.
   Automatic publishing from the custom form requires text; an explicit Manual choice
   allows video-only publication with Needs text status and no new search record.
   Add text from the metadata worklist returns to the editor. Save a transcript or
   article text before generating and approving metadata. Publisher Guide Section
-  2.4 now covers this workflow; the form and video-dialog screenshots were refreshed
-  on November 29. Recheck screenshots if the production editor integration changes.
+  2.4 covers this workflow; the form and native media screenshots were refreshed
+  on December 9. Recheck screenshots if the production editor integration changes.
 - The nine video bodies/embeds are not present in the text-only local migration
   fixture. Treat them as an explicit media-fidelity limitation, not a failed
   native-ID import or proof that their live WordPress content is empty.
@@ -238,3 +240,15 @@ No fixes have been approved or scheduled, and these are not handoff requirements
    plugin applies the selected audience tag. If that write fails, the publisher
    sees an error, but the post may already be live with the wrong audience.
    Open question: should publication wait until the tag is confirmed?
+
+## Open Browser Test: Save Draft Without JavaScript
+
+**Open, low priority (December 14, 2026).** In the isolated Add Post browser
+test, disable JavaScript, insert public-preview codes, change the preview word
+count, then click **Save Draft**. The button is visible, but the click does not
+reach WordPress. The same draft-saving workflow passed with JavaScript enabled.
+
+Manual reproduction is unconfirmed. If JavaScript-free editing is required,
+repeat those steps manually on staging and confirm the new word count persists
+after reopening the draft. Until then, this is not a handoff blocker.
+Test: `wordpress-production/tests/post-public-preview-ui.cjs`.

@@ -23,7 +23,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit( 1 ); }
 	$source = getenv( 'EHRMAN_DISCOVERY_POST_SOURCE' ); $user = get_current_user_id(); $get = $_GET;
 	$key = getenv( 'OPENAI_API_KEY' );
 	$receipt = get_option( 'ehrman_discovery_install_receipt', null );
-	$setting = get_option( 'ehrman_ingestion_default_mode', 'manual' );
+	$setting = get_option( 'ehrman_ingestion_default_mode', false );
 	$native_ids = array(); $indexed_ids = array(); $calls = 0; $mock_proposal = null; $embedding_failure = false;
 	$site = 'https://link-fixture.invalid';
 	$hash_method = new ReflectionMethod( Data_Installer::class, 'database_hash' );
@@ -312,7 +312,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit( 1 ); }
 			$wpdb->delete( $tables['external_posts'], array( 'id' => $id ) );
 		}
 		null === $receipt ? delete_option( 'ehrman_discovery_install_receipt' ) : update_option( 'ehrman_discovery_install_receipt', $receipt );
-		update_option( 'ehrman_ingestion_default_mode', $setting );
+		false === $setting ? delete_option( 'ehrman_ingestion_default_mode' ) : update_option( 'ehrman_ingestion_default_mode', $setting );
 		putenv( false === $source ? 'EHRMAN_DISCOVERY_POST_SOURCE' : 'EHRMAN_DISCOVERY_POST_SOURCE=' . $source );
 		putenv( false === $key ? 'OPENAI_API_KEY' : 'OPENAI_API_KEY=' . $key );
 		wp_set_current_user( $user ); $_GET = $get; wp_cache_flush();

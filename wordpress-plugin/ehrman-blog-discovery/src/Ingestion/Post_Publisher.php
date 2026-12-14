@@ -30,14 +30,17 @@ final class Post_Publisher {
 		add_filter( 'wp_editor_settings', array( self::class, 'editor_settings' ), 10, 2 );
 		add_filter( 'screen_layout_columns', array( self::class, 'layout_columns' ) );
 		add_filter( 'get_user_option_screen_layout_post', array( self::class, 'layout_preference' ) );
+		add_filter( 'get_user_option_meta-box-order_post', array( self::class, 'box_order' ) );
+		add_filter( 'get_user_option_closedpostboxes_post', array( self::class, 'open_image' ) );
 		add_action( 'add_meta_boxes_post', array( self::class, 'boxes' ) );
 		add_filter( 'hidden_meta_boxes', array( self::class, 'visible_boxes' ), 10, 2 );
 		add_action( 'admin_enqueue_scripts', array( self::class, 'assets' ) );
 		add_filter( 'admin_body_class', array( self::class, 'body_class' ) );
 		add_action( 'edit_form_after_title', array( self::class, 'author_field' ), 5 );
-		add_action( 'edit_form_after_title', array( Post_Publisher_Audience::class, 'field' ), 7 );
 		add_action( 'edit_form_after_title', array( self::class, 'content_heading' ) );
-		add_action( 'edit_form_after_editor', array( self::class, 'mode_controls' ) );
+		add_action( 'post_submitbox_minor_actions', array( self::class, 'proofreading_control' ) );
+		add_action( 'post_submitbox_misc_actions', array( self::class, 'mode_controls' ) );
+		add_action( 'post_submitbox_misc_actions', array( Post_Publisher_Audience::class, 'field' ), 20 );
 		add_action( 'wp_after_insert_post', array( self::class, 'save_preferences' ), 5, 4 );
 		Post_Publication_Confirmation::register();
 	}
@@ -87,7 +90,7 @@ final class Post_Publisher {
 	}
 
 	/**
-	 * Restores native media insertion for this form's main post editor.
+	 * Opens this form's main editor in Visual mode with native media insertion.
 	 *
 	 * @param array<string,mixed> $settings Native editor settings.
 	 * @param string              $editor_id Editor identifier.
@@ -95,32 +98,67 @@ final class Post_Publisher {
 	 */
 	public static function editor_settings( array $settings, string $editor_id ): array {
 		if ( 'content' === $editor_id && null !== self::screen_post() ) {
-			$settings['media_buttons'] = true;
+			$settings['media_buttons']  = true;
+			$settings['default_editor'] = 'tinymce';
 		}
 		return $settings;
 	}
 
 	/**
-	 * Uses native one-column ordering: article, mode, Publish, then metadata review.
+	 * Uses WordPress's native publishing sidebar, stacked by CSS on smaller screens.
 	 *
 	 * @param array<string,int> $columns Existing screen layouts.
 	 * @return array<string,int>
 	 */
 	public static function layout_columns( array $columns ): array {
 		if ( null !== self::screen_post() ) {
-			$columns['post'] = 1;
+			$columns['post'] = 2;
 		}
 		return $columns;
 	}
 
 	/**
-	 * Overrides a saved two-column choice only for this form, without changing user settings.
+	 * Selects the sidebar only for this form, without changing saved user settings.
 	 *
 	 * @param mixed $columns Existing user preference.
 	 * @return mixed
 	 */
 	public static function layout_preference( $columns ) {
-		return null !== self::screen_post() ? 1 : $columns;
+		return null !== self::screen_post() ? 2 : $columns;
+	}
+
+	/**
+	 * Keeps Publish, supported post formats, and Featured Image in sidebar order.
+	 *
+	 * @param mixed $order Saved native box order.
+	 * @return mixed
+	 */
+	public static function box_order( $order ) {
+		if ( null === self::screen_post() ) {
+			return $order;
+		}
+		$groups = is_array( $order ) ? $order : array();
+		$side   = array( 'submitdiv' );
+		if ( current_theme_supports( 'post-formats' ) && post_type_supports( 'post', 'post-formats' ) ) {
+			$side[] = 'formatdiv';
+		}
+		$side[] = 'postimagediv';
+		foreach ( $groups as $context => $ids ) {
+			$groups[ $context ] = is_string( $ids ) ? implode( ',', array_diff( explode( ',', $ids ), array( 'submitdiv', 'formatdiv', 'postimagediv', 'ehrman-post-metadata' ) ) ) : '';
+		}
+		$groups['side']   = implode( ',', $side ) . ( empty( $groups['side'] ) ? '' : ',' . $groups['side'] );
+		$groups['normal'] = 'ehrman-post-metadata' . ( empty( $groups['normal'] ) ? '' : ',' . $groups['normal'] );
+		return $groups;
+	}
+
+	/**
+	 * Opens the frequently used image panel without changing other saved collapse choices.
+	 *
+	 * @param mixed $closed Saved closed-panel IDs.
+	 * @return mixed
+	 */
+	public static function open_image( $closed ) {
+		return null !== self::screen_post() && is_array( $closed ) ? array_values( array_filter( $closed, static fn( $id ): bool => 'postimagediv' !== $id ) ) : $closed;
 	}
 
 	/**
@@ -151,7 +189,7 @@ final class Post_Publisher {
 	}
 
 	/**
-	 * Keeps featured-image and comment controls available inside the scoped form.
+	 * Keeps format, featured-image and comment controls available inside the scoped form.
 	 *
 	 * @param string[]   $hidden Hidden native panels.
 	 * @param \WP_Screen $screen Current editor screen.
@@ -161,7 +199,7 @@ final class Post_Publisher {
 		if ( 'post' !== $screen->id || null === self::screen_post() ) {
 			return $hidden;
 		}
-		return array_values( array_diff( $hidden, array( 'postimagediv', 'commentstatusdiv', 'commentsdiv' ) ) );
+		return array_values( array_diff( $hidden, array( 'formatdiv', 'postimagediv', 'commentstatusdiv', 'commentsdiv' ) ) );
 	}
 
 	/**
@@ -179,7 +217,18 @@ final class Post_Publisher {
 	}
 
 	/**
-	 * Renders the saved mode below the article editor, before metadata review.
+	 * Places the staff status beside the draft actions only on this form.
+	 *
+	 * @param WP_Post $post Native post.
+	 */
+	public static function proofreading_control( WP_Post $post ): void {
+		if ( self::uses_form( $post ) ) {
+			Post_Proofreading_Status::field( $post );
+		}
+	}
+
+	/**
+	 * Renders the per-post metadata preference inside Publish.
 	 *
 	 * @param WP_Post $post Native post.
 	 */
@@ -242,6 +291,8 @@ final class Post_Publisher {
 			update_post_meta( $post->ID, self::FORM_META, '1' );
 		}
 		wp_enqueue_script( 'ehrman-post-publisher', EHRMAN_DISCOVERY_PLUGIN_URL . 'assets/js/post-publisher.js', array( 'jquery', 'post', 'shortcode', 'wp-i18n' ), (string) filemtime( EHRMAN_DISCOVERY_PLUGIN_DIR . 'assets/js/post-publisher.js' ), true );
+		wp_enqueue_script( 'ehrman-public-preview-editor', EHRMAN_DISCOVERY_PLUGIN_URL . 'assets/js/post-public-preview-editor.js', array( 'ehrman-post-publisher' ), (string) filemtime( EHRMAN_DISCOVERY_PLUGIN_DIR . 'assets/js/post-public-preview-editor.js' ), true );
+		wp_enqueue_script( 'ehrman-public-preview-actions', EHRMAN_DISCOVERY_PLUGIN_URL . 'assets/js/post-public-preview-actions.js', array( 'ehrman-post-publisher', 'wp-util' ), (string) filemtime( EHRMAN_DISCOVERY_PLUGIN_DIR . 'assets/js/post-public-preview-actions.js' ), true );
 		wp_enqueue_style( 'ehrman-post-publisher', EHRMAN_DISCOVERY_PLUGIN_URL . 'assets/css/post-publisher.css', array(), (string) filemtime( EHRMAN_DISCOVERY_PLUGIN_DIR . 'assets/css/post-publisher.css' ) );
 		Post_Ingestion_Editor::enqueue_metadata(
 			array(

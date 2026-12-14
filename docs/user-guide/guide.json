@@ -1,7 +1,7 @@
 {
   "title": "Ehrman Blog Publisher Guide",
   "subtitle": "Publishing Posts, Managing Search Content, and Reviewing AI Usage",
-  "date": "November 29, 2026",
+  "date": "December 9, 2026",
   "pages": [
     {
       "id": "start", "section": "1. Introduction", "title": "1. Introduction",
@@ -28,9 +28,10 @@
       "intro": "Open Posts > Add Post and work down the form.",
       "blocks": [
         {"type": "steps", "items": [
-          "Enter the <b>Title</b>, select the <b>Author</b>, and enter the article in <b>Post</b>. To include a video, see <a href=\"#video-posts\">Section 2.4</a>."
+          "Enter the <b>Title</b>, select the <b>Author</b> and <b>Audience</b>, and enter the article in <b>Post</b>. Audience defaults to <b>All Users</b> for new posts; choose <b>Gold</b> or <b>Platinum</b> when appropriate. To include a video, see <a href=\"#video-posts\">Section 2.4</a>."
         ]},
-        {"type": "image", "file": "post-fields.png", "height": 520, "caption": "Title, Author, Post with Add Video, and the optional private Transcript field."},
+        {"type": "image", "file": "post-fields.png", "height": 430, "caption": "Title, Author, Audience, Post with Add Media, and the optional private Transcript field."},
+        {"type": "note", "text": "Audience saves the corresponding Gold or Platinum WordPress tag, or neither for All Users. Other tags are preserved. The site's existing membership rules still control article access; All Users does not remove a paywall. Save or update the post to save an audience change."},
         {"type": "page_break"},
         {"type": "steps", "start": 2, "items": [
           "Below Post and the optional Transcript field, find <b>Metadata Generation</b>. Choose <b>Manual</b> to review generated metadata before approving it, or <b>Automatic</b> to have it generated and approved after publication. The current site default is marked <b>(site default)</b>."
@@ -81,10 +82,10 @@
       "id": "video-posts", "section": "2. Adding a Post", "title": "2.4 Add a video and supporting text",
       "blocks": [
         {"type": "steps", "items": [
-          "Place the cursor in <b>Post</b> where the video should appear. Select <b>Add Video</b> and paste a YouTube, Vimeo, or Cloudflare Stream link, or its embed code.",
-          "Select <b>Preview Video</b>, then <b>Insert Video</b>. Previewing alone does not insert the video. You can keep written text and a video in the same Post editor."
+          "Place the cursor in <b>Post</b> where the video should appear. Select <b>Add Media</b>. Use <b>Upload files</b> for a new media file, <b>Media Library</b> for an existing file, or <b>Insert from URL</b> for a YouTube or Vimeo link.",
+          "Select the file or enter the video link, then select <b>Insert into post</b>. You can keep written text and a video in the same Post editor. Use Preview before publishing to check how the media appears. The same Add Media window also supports images and audio."
         ]},
-        {"type": "image", "file": "add-video.png", "height": 190, "caption": "Paste the link or embed code, preview it, then insert the video."},
+        {"type": "image", "file": "add-media.png", "height": 245, "caption": "The native Add Media window, with Insert from URL selected."},
         {"type": "h2", "text": "Provide text for metadata"},
         {"type": "p", "text": "The AI does not watch the video or retrieve its transcript. Supply substantive text covering its subjects, arguments, and conclusions. A title, link, or one-line introduction may not be sufficient."},
         {"type": "bullets", "items": [

@@ -204,12 +204,14 @@ class PublisherGuideTests(unittest.TestCase):
         self.assertEqual("2. Adding a Post", video["section"])
         self.assertEqual(source["pages"].index(pages["automatic-publishing"]) + 1, source["pages"].index(video))
         text = json.dumps(video)
-        for phrase in ("Add Video", "Preview Video", "Insert Video", "YouTube", "Vimeo", "Cloudflare Stream",
+        for phrase in ("Add Media", "Upload files", "Media Library", "Insert from URL", "Insert into post", "YouTube", "Vimeo",
                        "does not watch the video or retrieve its transcript", "one-line introduction",
                        "Transcript (optional)", "not displayed in the published article", "both fields",
                        "Automatic", "Manual", "Needs text", "add and save text", "Ignore", "no vector"):
             self.assertIn(phrase, text)
-        self.assertTrue(any(block.get("file") == "add-video.png" for block in video["blocks"]))
+        self.assertTrue(any(block.get("file") == "add-media.png" for block in video["blocks"]))
+        for phrase in ("Audience", "All Users", "Gold", "Platinum", "Other tags are preserved", "does not remove a paywall"):
+            self.assertIn(phrase, json.dumps(pages["publish"]))
         self.assertIn('href="#video-posts"', pages["publish"]["blocks"][0]["items"][0])
         self.assertIn("Transcript", json.dumps(pages["publish"]))
         status_table = next(block for block in pages["metadata-status"]["blocks"] if block["type"] == "table")

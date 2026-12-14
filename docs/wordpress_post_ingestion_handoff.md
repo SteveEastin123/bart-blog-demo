@@ -131,10 +131,27 @@ Existing installations and posts stay Manual unless explicitly opted in.
 ## Add Post Form
 
 For administrators, **Posts > Add Post** opens a form-style publisher using
-WordPress's built-in classic editor. It includes Title, Post, Author, native
+WordPress's built-in classic editor. It includes Title, Post, Author, Audience, native
 publishing controls, and a Post Metadata box. WordPress still handles saving,
 previews, scheduling, images, revisions, post IDs and permalinks. No Classic
 Editor plugin or separate post-storage system is required.
+
+**Add Media** uses WordPress's native upload, Media Library and Insert from URL
+workflows, including YouTube and Vimeo oEmbed. Upload permissions, file types,
+size limits and provider availability remain WordPress/server responsibilities.
+The earlier Add Video insertion button is no longer displayed; existing
+`ehrman_video` shortcodes still render and can be edited or removed in Visual mode.
+Private transcript support and the text requirement for Automatic metadata remain.
+Additional featured-image controls and automatic paywall insertion are not added.
+
+**Audience** uses All Users (the new-post default), Gold and Platinum radios.
+`Post_Publisher_Audience` reads and updates native `post_tag` terms, not discovery
+topics or secondary keywords. A changed selection adds the chosen membership tag
+and removes only the other membership tag; All Users removes both from that post.
+Unrelated tags and other posts are preserved. An unchanged selection also preserves
+legacy posts with both tags. Existing membership rules, previews, search visibility
+and full-article permissions are not modified. The audience is saved through the
+nonce/capability-protected native form, including after publication and without JS.
 
 **Metadata Generation** uses Manual/Automatic radio buttons. The current site
 default is labeled **(site default)** and selected initially. Saving the post

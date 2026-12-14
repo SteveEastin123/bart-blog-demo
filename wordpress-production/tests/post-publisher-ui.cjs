@@ -15,7 +15,7 @@ let authorId = 0;
   cli(['eval', 'if (!defined("DISABLE_WP_CRON") || !DISABLE_WP_CRON || !defined("WP_HTTP_BLOCK_EXTERNAL") || !WP_HTTP_BLOCK_EXTERNAL) throw new RuntimeException("Isolated site required.");']);
   fs.mkdirSync(output, { recursive: true });
   const oldMode = JSON.parse(cli(['eval', 'echo wp_json_encode(get_option("ehrman_ingestion_default_mode",false));']));
-  const layoutUser = JSON.parse(cli(['eval', '$u=get_user_by("login",getenv("WORDPRESS_ADMIN_USER"));echo wp_json_encode(array("id"=>$u->ID,"layout"=>get_user_option("screen_layout_post",$u->ID)));']));
+  const layoutUser = JSON.parse(cli(['eval', '$u=get_user_by("login",getenv("WORDPRESS_ADMIN_USER"));echo wp_json_encode(array("id"=>$u->ID,"layout"=>get_user_option("screen_layout_post",$u->ID),"order"=>get_user_option("meta-box-order_post",$u->ID),"closed"=>get_user_option("closedpostboxes_post",$u->ID)));']));
   const credentials = docker(['printenv', 'WORDPRESS_ADMIN_USER', 'WORDPRESS_ADMIN_PASSWORD']).split(/\r?\n/);
   const browser = await chromium.launch({ channel: 'msedge', headless: true });
   const context = await browser.newContext({ viewport: { width: 1440, height: 1100 } });
@@ -53,6 +53,12 @@ let authorId = 0;
     await Promise.all([page.waitForNavigation({ waitUntil: 'load' }), page.locator(selector).click()]);
     await page.locator('#ehrman-post-metadata-root').waitFor();
   }
+  async function checkVisualDefault() {
+    await page.waitForFunction(() => document.querySelector('#wp-content-wrap')?.classList.contains('tmce-active')
+      && window.tinymce?.get('content') && !window.tinymce.get('content').isHidden());
+    assert(await page.locator('#content-tmce').isVisible(), 'Visual tab is missing.');
+    assert(await page.locator('#content-html').isVisible(), 'Code tab is no longer available.');
+  }
   async function checkTitleLabel(target = page) {
     const label = target.locator('#title-prompt-text');
     assert.equal(await label.innerText(), 'Title');
@@ -73,6 +79,7 @@ let authorId = 0;
     assert.equal(await target.locator('#ehrman-add-video').count(), 0, 'Retired Add Video button is still shown.');
   }
   async function checkEditorHeading() {
+    await page.locator('#wp-content-editor-tools').scrollIntoViewIfNeeded();
     await page.waitForFunction(() => {
       const heading = document.querySelector('.ehrman-post-heading');
       const tools = document.querySelector('#wp-content-editor-tools');
@@ -86,27 +93,40 @@ let authorId = 0;
     }, null, { timeout: 5000 });
   }
   async function checkModePlacement(target = page) {
-    const group = target.locator('#post-body-content #ehrman-post-metadata-mode');
+    const group = target.locator('#postbox-container-1 #submitdiv');
     const mode = group.locator('.ehrman-publisher-mode');
+    assert.equal(await target.locator('#ehrman-post-settings').count(), 0);
+    for (const selector of ['#ehrman-post-audience', '#ehrman-post-proofreading', '#ehrman-post-metadata-mode']) {
+      assert.equal(await target.locator(selector).count(), 1, 'Duplicate settings field: ' + selector);
+      assert.equal(await group.locator(selector).count(), 1, 'Field is outside Publish: ' + selector);
+    }
+    assert.equal(await group.locator('[name="ehrman_proofreading_nonce"]').count(), 1);
     assert.equal(await target.locator('.ehrman-publisher-mode').count(), 1, 'Duplicate metadata mode controls.');
     assert.equal(await target.locator('#ehrman-post-metadata input[type="radio"]').count(), 0, 'Mode controls remain in the review panel.');
-    assert.equal(await target.locator('#submitdiv .ehrman-publisher-mode, #submitdiv input[name="ehrman_publisher_nonce"]').count(), 0, 'Mode controls remain in the Publish panel.');
     assert.equal(await target.locator('form#post input[name="ehrman_publisher_nonce"]').count(), 1);
     assert.equal(await group.locator('input[name="ehrman_publisher_nonce"]').count(), 1);
-    assert.equal(await mode.getByRole('radio').count(), 2);
+    assert.equal(await mode.locator('input[type="radio"]').count(), 2);
     // Read one layout frame: WordPress resizes TinyMCE asynchronously on viewport changes.
-    const [groupBox, modeBox, titleBox, editorBox, reviewBox, publishBox] = await target.evaluate(() =>
-      ['#ehrman-post-metadata-mode', '.ehrman-publisher-mode', '#titlediv', '#postdivrich', '#ehrman-post-metadata', '#submitdiv'].map(selector => document.querySelector(selector).getBoundingClientRect().toJSON()));
-    if (groupBox.y < editorBox.y + editorBox.height + 16) await target.screenshot({ path: path.join(output, 'publisher-mode-spacing-failure.png'), fullPage: true });
-    assert(groupBox.y >= editorBox.y + editorBox.height + 16, 'Mode choice is not below the article editor: ' + JSON.stringify({ groupBox, editorBox }));
-    assert(reviewBox.y >= groupBox.y + groupBox.height, 'Mode choice is not before metadata review.');
-    assert(publishBox.y >= groupBox.y + groupBox.height, 'Publish panel is not below the metadata mode choice.');
-    assert(reviewBox.y >= publishBox.y + publishBox.height, 'Publish panel is not before metadata review.');
-    assert(Math.abs(publishBox.x - titleBox.x) <= 1 && Math.abs(publishBox.width - titleBox.width) <= 1, 'Publish panel does not align with the main form.');
-    assert.equal(await target.locator('#post-body.columns-1').count(), 1, 'Publisher is not using the native one-column layout.');
-    assert.equal(await target.locator('input[name="screen_columns"][value="2"]').count(), 0, 'Publisher still offers a two-column layout.');
-    assert(Math.abs(groupBox.x - titleBox.x) <= 1 && Math.abs(groupBox.width - titleBox.width) <= 1, 'Mode group does not align with the main form.');
-    assert(modeBox.x >= groupBox.x && modeBox.x + modeBox.width <= groupBox.x + groupBox.width, 'Mode choice escapes its field group.');
+    const [groupBox, titleBox, editorBox, reviewBox, imageBox, contentBox] = await target.evaluate(() =>
+      ['#submitdiv', '#titlediv', '#postdivrich', '#ehrman-post-metadata', '#postimagediv', '#post-body-content'].map(selector => document.querySelector(selector).getBoundingClientRect().toJSON()));
+    assert(imageBox.y >= groupBox.bottom, 'Featured Image is not below Publish.');
+    assert(Math.abs(imageBox.x - groupBox.x) <= 1, 'Sidebar controls do not align.');
+    assert.equal(await target.locator('#post-body.columns-2').count(), 1, 'Publisher is not using the native sidebar.');
+    assert.equal(await target.locator('#postbox-container-1 #postimagediv').count(), 1);
+    assert.equal(await target.locator('#postbox-container-2 #ehrman-post-metadata').count(), 1, 'Metadata review left the main column.');
+    if (target.viewportSize().width > 1100) {
+      assert(groupBox.x >= titleBox.right + 16, 'Desktop controls are not to the right of the article.');
+      assert(Math.abs(groupBox.y - titleBox.y) <= 2, 'Sidebar does not start beside Title.');
+      assert(reviewBox.y >= contentBox.bottom && Math.abs(reviewBox.x - titleBox.x) <= 1, 'Review does not follow the editor in the main column.');
+      assert(editorBox.width > 500, 'Desktop writing area became too narrow.');
+    } else {
+      assert(groupBox.y >= contentBox.bottom, 'Stacked publishing controls overlap the editor.');
+      assert(reviewBox.y >= imageBox.bottom, 'Stacked review is not below publishing and Featured Image.');
+      assert(Math.abs(groupBox.x - titleBox.x) <= 1 && Math.abs(groupBox.width - titleBox.width) <= 1, 'Stacked controls do not match the article width.');
+    }
+    const settingsBoxes = await group.evaluate(node => ['#post-preview', '#ehrman-post-proofreading select', '#ehrman-post-metadata-mode', '#ehrman-post-audience', '#publish'].map(selector => node.querySelector(selector).getBoundingClientRect().toJSON()));
+    assert(settingsBoxes.every((box, index) => !index || box.top >= settingsBoxes[index - 1].bottom), 'Publish controls overlap or are out of order.');
+    for (const box of settingsBoxes) assert(box.left >= groupBox.left && box.right <= groupBox.right, 'Settings field escapes its panel.');
     assert.equal(await target.locator('#submitdiv #publish').count(), 1, 'Publish/Update moved out of its native panel.');
   }
   const typography = locator => locator.evaluate(element => {
@@ -114,7 +134,8 @@ let authorId = 0;
     return { family: style.fontFamily, size: style.fontSize, weight: style.fontWeight };
   });
   try {
-    cli(['eval', `update_user_option(${layoutUser.id},"screen_layout_post",2);`]);
+    cli(['eval', `update_user_option(${layoutUser.id},"screen_layout_post",1);`]);
+    cli(['eval', `update_user_option(${layoutUser.id},"meta-box-order_post",array("normal"=>"submitdiv,postimagediv","side"=>"ehrman-post-metadata"));update_user_option(${layoutUser.id},"closedpostboxes_post",array("postimagediv"));`]);
     cli(['option', 'update', 'ehrman_ingestion_default_mode', 'automatic']);
     authorId = Number(cli(['eval', '$id=wp_insert_user(array("user_login"=>"publisher-author-".wp_generate_uuid4(),"user_pass"=>wp_generate_password(),"display_name"=>"Publisher Author Fixture","role"=>"author"));if(is_wp_error($id))throw new RuntimeException($id->get_error_message());echo $id;']));
     assert(authorId > 0);
@@ -125,7 +146,7 @@ let authorId = 0;
     await require('./post-publisher-panel-defaults-ui.cjs')({ cli, context, base });
     await require('./post-public-preview-ui.cjs')({ cli, output, browser, context, base });
     await page.goto(base + '/wp-admin/post-new.php');
-    await page.locator('[name="ehrman_preview_mode"][value="public"]').check();
+    await checkVisualDefault();
     const postId = Number(await page.locator('#post_ID').inputValue()); ids.add(postId);
     assert(postId > 0);
     await button('Create Metadata').waitFor();
@@ -139,12 +160,15 @@ let authorId = 0;
     assert(await page.locator('#menu-media > a').isVisible(), 'Media Library navigation was removed.');
     assert.equal(await page.locator('#categorydiv, #tagsdiv-post_tag').count(), 0);
     assert.equal(await panel.getByRole('combobox').count(), 0);
-    assert(await modeControls.getByRole('radio', { name: 'Automatic (site default)', exact: true }).isChecked());
-    for (const width of [1440, 390, 320]) {
+    assert.equal(await modeControls.locator('.ehrman-mode-value:visible').innerText(), 'Automatic (site default)');
+    assert.equal(await modeControls.getByRole('radio').count(), 0, 'Modes should start collapsed.');
+    for (const width of [1440, 1024, 390, 320]) {
       await page.setViewportSize({ width, height: 1100 });
       await checkModePlacement();
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2), 'Add Post overflows at ' + width);
       await page.screenshot({ path: path.join(output, 'publisher-new-' + width + '.png'), fullPage: true });
+      await page.locator('#title').scrollIntoViewIfNeeded();
+      await page.screenshot({ path: path.join(output, 'publisher-first-view-' + width + '.png') });
     }
     await page.setViewportSize({ width: 1440, height: 1100 });
     await page.locator('.edit-timestamp').click();
@@ -158,7 +182,7 @@ let authorId = 0;
     const headingStyle = await typography(page.locator('.ehrman-post-heading'));
     assert.equal(headingStyle.size, '14px');
     assert.equal(headingStyle.weight, '600');
-    for (const selector of ['#title-prompt-text', '#ehrman-post-author label', '#ehrman-post-audience legend', '#submitdiv h2', '#ehrman-post-metadata h2', '.ehrman-publisher-mode legend']) {
+    for (const selector of ['#title-prompt-text', '#ehrman-post-author label', '#ehrman-post-audience legend', '#ehrman-post-proofreading label', '#submitdiv h2', '#ehrman-post-metadata h2']) {
       assert.deepEqual(await typography(page.locator(selector)), headingStyle, 'Inconsistent heading: ' + selector);
     }
     for (const action of [page.locator('#save-post'), page.locator('#post-preview'), page.locator('#publish'), button('Create Metadata')]) {
@@ -167,15 +191,26 @@ let authorId = 0;
     const history = panel.getByRole('link', { name: 'Open Post Metadata', exact: true });
     assert.equal(await history.getAttribute('href'), record.reviewUrl);
     assert.equal(await history.evaluate(element => getComputedStyle(element).marginTop), '16px');
+    await modeControls.locator('summary').press('Enter');
     await modeControls.getByRole('radio', { name: 'Manual', exact: true }).check();
+    await modeControls.locator('summary').press('Space');
+    assert.equal(await modeControls.locator('.ehrman-mode-value:visible').innerText(), 'Manual');
     await page.locator('#post_author_override').selectOption(String(authorId));
     await page.locator('#title').fill('Native publisher UI fixture');
     await checkTitleLabel();
     await page.locator('#content-html').click();
+    assert(await page.locator('#content').isVisible(), 'Code mode cannot be selected.');
     await page.locator('#content').fill('<p>Native publisher <strong>content</strong> and <a href="https://example.test/">link</a>.</p><p><img src="' + base + '/wp-includes/images/w-logo-blue.png" alt="Publisher image fixture" width="24" height="24" /></p>');
     await save('#save-post');
+    await checkVisualDefault();
+    assert.equal(await page.frameLocator('#content_ifr').locator('strong').innerText(), 'content', 'Visual mode did not render saved formatting.');
+    await page.reload();
+    await checkVisualDefault();
+    // Exercise WordPress's normal Visual-save formatting before unrelated status checks.
+    await save('#save-post');
+    await checkVisualDefault();
     await checkTitleLabel();
-    assert(await modeControls.getByRole('radio', { name: 'Manual', exact: true }).isChecked());
+    assert.equal(await modeControls.locator('.ehrman-mode-value:visible').innerText(), 'Manual');
     await checkModePlacement();
     assert.equal(cli(['post', 'meta', 'get', String(postId), '_ehrman_form_editor']), '1');
     assert.equal(cli(['post', 'get', String(postId), '--field=post_status']), 'draft');
@@ -203,7 +238,8 @@ let authorId = 0;
     assert.equal(cli(['post', 'get', String(postId), '--field=post_author']), String(authorId));
     assert.equal(cli(['post', 'meta', 'get', String(postId), '_ehrman_metadata_mode']), 'manual');
     assert.equal(cli(['eval', `$db=EhrmanBlogDiscovery\\Database::client();$table=EhrmanBlogDiscovery\\Database::tables()["ingestion_drafts"];echo $db->get_var($db->prepare("SELECT COUNT(*) FROM %i WHERE wordpress_post_id=%d",$table,${postId}));`]), '0');
-    assert(await modeControls.getByRole('radio', { name: 'Manual', exact: true }).isDisabled());
+    assert.equal(await modeControls.locator('summary').count(), 0, 'Published mode must not offer Edit.');
+    assert(await modeControls.locator('input:checked').isDisabled());
     await button('Create Metadata').waitFor({ state: 'visible' });
     await page.waitForFunction(() => !window.EhrmanPostPublisher.read().isDirty);
     assert(await button('Create Metadata').isEnabled());
@@ -314,7 +350,7 @@ let authorId = 0;
     await checkTitleLabel(plainPage);
     await checkAuthorPlacement(plainPage);
     await checkModePlacement(plainPage);
-    assert(await plainPage.locator('#ehrman-post-metadata-mode').getByRole('radio', { name: 'Manual', exact: true }).isChecked());
+    assert.equal(await plainPage.locator('#ehrman-post-metadata-mode .ehrman-mode-value:visible').innerText(), 'Manual');
     assert.equal(await plainPage.locator('#post_author_override').inputValue(), String(authorId));
     assert(await plainPage.locator('#content').isVisible());
     assert(await plainPage.locator('#publish').isEnabled());
@@ -333,14 +369,19 @@ let authorId = 0;
           if (request.method() === 'POST' && new URL(request.url()).pathname.includes('/ehrman-discovery/v1/ingestion/')) metadataActions.push(request.url());
         });
         await automaticPage.goto(base + '/wp-admin/post-new.php');
-        await automaticPage.locator('[name="ehrman_preview_mode"][value="public"]').check();
         const automaticId = Number(await automaticPage.locator('#post_ID').inputValue()); ids.add(automaticId);
         await automaticPage.locator('#title').fill('Automatic publisher redirect fixture ' + scenario);
         if (scenario !== 'no-js') await automaticPage.locator('#content-html').click();
         await automaticPage.locator('#content').fill(scenario === 'queue-error'
           ? '<p>' + 'Written fixture. '.repeat(8000) + '</p>'
           : '<p>Automatic publication can leave the editor.</p>\r\n<p>Metadata processing does not depend on the browser.</p>');
+        await automaticPage.locator('#ehrman-post-metadata-mode summary').click();
+        if (scenario === 'no-js') {
+          await automaticPage.locator('[name="ehrman_metadata_mode"][value="manual"]').check();
+          assert.equal(await automaticPage.locator('.ehrman-mode-value:visible').innerText(), 'Manual');
+        }
         await automaticPage.locator('[name="ehrman_metadata_mode"][value="automatic"]').check();
+        assert.equal(await automaticPage.locator('.ehrman-mode-value:visible').innerText(), 'Automatic (site default)');
         await Promise.all([
           automaticPage.waitForURL(url => url.pathname.endsWith('/wp-admin/edit.php')),
           automaticPage.locator('#publish').click(),
@@ -380,12 +421,15 @@ let authorId = 0;
     await require('./post-video-autosave-ui.cjs')({ browser, context, cli, base, output });
     await require('./post-transcript-ui.cjs')({ browser, context, cli, base, output });
     assert.deepEqual(errors, []);
-    assert.equal(cli(['eval', `echo get_user_option("screen_layout_post",${layoutUser.id});`]), '2', 'Publisher changed the stored layout preference.');
+    assert.equal(cli(['eval', `echo get_user_option("screen_layout_post",${layoutUser.id});`]), '1', 'Publisher changed the stored layout preference.');
     console.log('Native publisher UI: automatic publication returns to Posts with scoped status/link, no-JS and queue failure, unchanged manual review, typography, author, modes, draft/preview/publish and desktop/tablet/mobile: OK');
   } finally {
     await browser.close();
     if (layoutUser.layout === false) cli(['eval', `delete_user_option(${layoutUser.id},"screen_layout_post");`]);
     else cli(['eval', `update_user_option(${layoutUser.id},"screen_layout_post",${Number(layoutUser.layout)});`]);
+    for (const [key, option] of [['order', 'meta-box-order_post'], ['closed', 'closedpostboxes_post']]) {
+      cli(['eval', layoutUser[key] === false ? `delete_user_option(${layoutUser.id},"${option}");` : `update_user_option(${layoutUser.id},"${option}",json_decode(base64_decode('${Buffer.from(JSON.stringify(layoutUser[key])).toString('base64')}'),true));`]);
+    }
     if (oldMode === false) cli(['option', 'delete', 'ehrman_ingestion_default_mode']);
     else cli(['option', 'update', 'ehrman_ingestion_default_mode', oldMode]);
     for (const id of ids) cli(['post', 'delete', String(id), '--force']);

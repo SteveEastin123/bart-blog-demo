@@ -128,6 +128,10 @@ actual controls remain readable together; labels and typography were unchanged.
 `add-video.png` shows the real dialog with an illustrative YouTube URL before
 preview. No video was inserted, remote player loaded, article published, or AI
 request made. Only the temporary screenshot fixture was removed.
+On December 9, `post-fields.png` was refreshed again to show Audience and the
+restored native Add Media button. `add-media.png` replaces the old video-dialog
+image in the guide and shows WordPress's Insert from URL workflow. The capture
+uses the isolated local regression site; no article is published or AI called.
 Analytics show an empty reporting history. No paid AI calls were made, no Render
 changes were made, and temporary demonstration posts were removed from the
 isolated test database. The normal local demo's posts were not modified.

@@ -67,7 +67,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit( 1 ); }
 	try {
 		wp_set_current_user( $user_id ); putenv( 'OPENAI_API_KEY=automatic-placeholder-key' ); putenv( 'EHRMAN_DISCOVERY_POST_SOURCE=mysql' );
 		delete_option( Publishing::OPTION ); Publishing::register_setting();
-		$assert_same( 'manual', Publishing::default_mode(), 'Fresh installation enabled automatic calls.' );
+		$assert_same( 'automatic', Publishing::default_mode(), 'Fresh installation did not select Automatic.' );
 		update_option( Publishing::OPTION, 'invalid' ); $assert_same( 'manual', Publishing::default_mode(), 'Invalid default enabled automatic calls.' );
 		$id = $create(); $publish( $id ); $assert_same( null, $service->latest_for_post( $id ), 'Manual publication queued AI.' );
 		update_option( Publishing::OPTION, 'automatic' );
@@ -178,6 +178,18 @@ if ( ! defined( 'ABSPATH' ) ) { exit( 1 ); }
 		$assert( ! is_wp_error( $recovered ), 'Stalled automatic vector could not be retried manually.' );
 		$assert_same( 'complete', $recovered['embedding_status'], 'Retried automatic vector did not complete.' );
 		$assert( ! Automation::active( $recovered ), 'Retried vector reactivated a stalled automatic job.' );
+
+		// With no stored site option, both queuing and the fresh worker check use Automatic.
+		delete_option( Publishing::OPTION );
+		$scenario = 'success'; $id = $create();
+		$assert_same( 'automatic', Publishing::mode( $id ), 'New post did not inherit Automatic.' );
+		$assert_same( 'automatic', Publishing::mode( $id, true ), 'Worker default disagrees with the publisher.' );
+		$publish( $id ); $result = $process( $id );
+		$assert_same( 'approved', $result['status'], 'Out-of-box automatic approval failed.' );
+		$assert_same( 'complete', $result['embedding_status'], 'Out-of-box automatic vector creation failed.' );
+		$id = $create( 'manual' ); $publish( $id );
+		$assert_same( 'manual', Publishing::mode( $id, true ), 'Automatic default overrode a saved Manual post.' );
+		$assert_same( null, $service->latest_for_post( $id ), 'Manual override queued work under the installation default.' );
 
 		$id = $create();
 		( new WP_User( $user_id ) )->set_role( 'editor' ); wp_set_current_user( 0 ); wp_set_current_user( $user_id );

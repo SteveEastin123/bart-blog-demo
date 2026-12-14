@@ -10,7 +10,6 @@ module.exports = async function checkVideoAutosave({ browser, context, cli, base
   let id;
   try {
     await page.goto(base + '/wp-admin/post-new.php');
-    await page.locator('[name="ehrman_preview_mode"][value="public"]').check();
     id = Number(await page.locator('#post_ID').inputValue());
     assert.equal(cli(['post', 'meta', 'get', String(id), '_ehrman_form_editor']), '1');
     await page.locator('#title').fill('Video autosave UI fixture');

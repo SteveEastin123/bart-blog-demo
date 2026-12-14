@@ -50,22 +50,36 @@ use EhrmanBlogDiscovery\Post_Ingestion_Automation as Automation;
 		$before_boxes = $GLOBALS['wp_meta_boxes']['post']['normal']['default'];
 		Publisher::boxes( get_post( $id ) );
 		foreach ( $preserved_boxes as $box_id ) $assert_same( $before_boxes[$box_id], $GLOBALS['wp_meta_boxes']['post']['normal']['default'][$box_id], 'Publisher removed or replaced an existing panel: ' . $box_id );
-		$hidden = array( 'postimagediv', 'commentstatusdiv', 'commentsdiv', 'postexcerpt', 'wpseo_meta' );
+		$hidden = array( 'formatdiv', 'postimagediv', 'commentstatusdiv', 'commentsdiv', 'postexcerpt', 'wpseo_meta' );
 		$assert_same( array( 'postexcerpt', 'wpseo_meta' ), Publisher::visible_boxes( $hidden, WP_Screen::get( 'post' ) ), 'Image and Discussion controls must remain available without changing other visibility preferences.' );
 		$assert_same( $hidden, Publisher::visible_boxes( $hidden, WP_Screen::get( 'page' ) ), 'Other screens lost panel preferences.' );
 		$assert_same( 10, has_filter( 'screen_layout_columns', array( Publisher::class, 'layout_columns' ) ), 'Publisher layout hook missing.' );
 		$assert_same( 10, has_filter( 'get_user_option_screen_layout_post', array( Publisher::class, 'layout_preference' ) ), 'Publisher saved-layout override missing.' );
 		$layouts = array( 'post' => 2, 'page' => 2 );
-		$assert_same( array( 'post' => 1, 'page' => 2 ), Publisher::layout_columns( $layouts ), 'Publisher must offer one column without altering other screen layouts.' );
-		foreach ( array( false, '2', 2 ) as $preference ) {
-			$assert_same( 1, Publisher::layout_preference( $preference ), 'Publisher did not override the saved two-column layout.' );
+		$assert_same( array( 'post' => 2, 'page' => 2 ), Publisher::layout_columns( array( 'post' => 1, 'page' => 2 ) ), 'Publisher must use the native sidebar without altering other screen layouts.' );
+		foreach ( array( false, '1', 1, 2 ) as $preference ) {
+			$assert_same( 2, Publisher::layout_preference( $preference ), 'Publisher did not select the sidebar.' );
 		}
-		$settings = array( 'media_buttons' => false, 'teeny' => false );
-		$assert_same( array( 'media_buttons' => true, 'teeny' => false ), Publisher::editor_settings( $settings, 'content' ), 'Publisher did not restore native media insertion.' );
+		$box_order = array( 'normal' => 'postimagediv,submitdiv,formatdiv,third-party-options', 'side' => 'ehrman-post-metadata,wpseo_meta' );
+		$formats = get_theme_support( 'post-formats' );
+		try {
+			remove_theme_support( 'post-formats' );
+			$assert_same( array( 'normal' => 'ehrman-post-metadata,third-party-options', 'side' => 'submitdiv,postimagediv,wpseo_meta' ), Publisher::box_order( $box_order ), 'A theme without formats must not gain a Format panel.' );
+			add_theme_support( 'post-formats', array( 'video' ) );
+			$assert_same( array( 'normal' => 'ehrman-post-metadata,third-party-options', 'side' => 'submitdiv,formatdiv,postimagediv,wpseo_meta' ), Publisher::box_order( $box_order ), 'Format must move from a saved custom order to between Publish and Featured Image.' );
+		} finally {
+			remove_theme_support( 'post-formats' );
+			if ( is_array( $formats ) ) add_theme_support( 'post-formats', ...$formats );
+		}
+		$assert_same( array( 'commentstatusdiv' ), Publisher::open_image( array( 'postimagediv', 'commentstatusdiv' ) ), 'Image must open without changing other collapse preferences.' );
+		$settings = array( 'media_buttons' => false, 'teeny' => false, 'default_editor' => 'html' );
+		$assert_same( array( 'media_buttons' => true, 'teeny' => false, 'default_editor' => 'tinymce' ), Publisher::editor_settings( $settings, 'content' ), 'Publisher did not default to Visual with native media insertion.' );
 		$assert_same( $settings, Publisher::editor_settings( $settings, 'another-editor' ), 'Other editors lost their media controls.' );
 		$GLOBALS['current_screen'] = WP_Screen::get( 'dashboard' );
 		$assert_same( $layouts, Publisher::layout_columns( $layouts ), 'Other screens lost their layout options.' );
 		$assert_same( '2', Publisher::layout_preference( '2' ), 'Other screens lost their saved layout preference.' );
+		$assert_same( $box_order, Publisher::box_order( $box_order ), 'Other screens lost their panel order.' );
+		$assert_same( array( 'postimagediv' ), Publisher::open_image( array( 'postimagediv' ) ), 'Other screens lost their collapsed image preference.' );
 		$assert_same( $settings, Publisher::editor_settings( $settings, 'content' ), 'Other screens lost their media controls.' );
 		$GLOBALS['current_screen'] = WP_Screen::get( 'post' );
 		ob_start(); Publisher::author_field( get_post( $id ) ); $author_html = ob_get_clean();
@@ -74,11 +88,21 @@ use EhrmanBlogDiscovery\Post_Ingestion_Automation as Automation;
 		$assert( Publisher::uses_form( get_post( $id ) ), 'Add Post does not use the publisher.' );
 		$assert_same( false, Publisher::block_editor( true, get_post( $id ) ), 'New posts still open the block editor.' );
 		$assert_same( 'Title', Publisher::title_label( 'Add title', get_post( $id ) ), 'Form title label is not persistent wording.' );
-		$assert_same( 10, has_action( 'edit_form_after_editor', array( Publisher::class, 'mode_controls' ) ), 'Metadata mode is not hooked below the article editor.' );
-		$assert_same( false, has_action( 'post_submitbox_misc_actions', array( Publisher::class, 'mode_controls' ) ), 'Metadata mode is still hooked into the Publish panel.' );
-		ob_start(); do_action( 'edit_form_after_editor', get_post( $id ) ); $html = ob_get_clean();
+		$assert_same( false, has_action( 'submitpost_box', array( Publisher::class, 'settings_panel' ) ), 'Separate Post Settings panel remains.' );
+		$assert_same( 10, has_action( 'post_submitbox_minor_actions', array( Publisher::class, 'proofreading_control' ) ), 'Proofreading must follow Save Draft.' );
+		$assert_same( false, has_action( 'submitpost_box', array( Publisher::class, 'mode_controls' ) ), 'Metadata mode is rendered twice in the sidebar.' );
+		$assert_same( false, has_action( 'edit_form_after_title', array( EhrmanBlogDiscovery\Post_Publisher_Audience::class, 'field' ) ), 'Audience remains in the main column.' );
+		$assert_same( false, has_action( 'edit_form_after_editor', array( EhrmanBlogDiscovery\Post_Proofreading_Status::class, 'publisher_field' ) ), 'Proofreading remains below the editor.' );
+		$assert_same( false, has_action( 'edit_form_after_editor', array( Publisher::class, 'mode_controls' ) ), 'Metadata mode is duplicated below the editor.' );
+		$assert_same( 10, has_action( 'post_submitbox_misc_actions', array( Publisher::class, 'mode_controls' ) ), 'Metadata mode must appear in Publish.' );
+		ob_start(); do_action( 'post_submitbox_minor_actions', get_post( $id ) ); do_action( 'post_submitbox_misc_actions', get_post( $id ) ); $html = ob_get_clean();
+		foreach ( array( 'ehrman-post-audience', 'ehrman-post-proofreading', 'ehrman-post-metadata-mode' ) as $field_id ) {
+			$assert_same( 1, substr_count( $html, 'id="' . $field_id . '"' ), 'Publish must render each control once: ' . $field_id );
+		}
+		$assert( strpos( $html, 'id="ehrman-post-proofreading"' ) < strpos( $html, 'id="ehrman-post-metadata-mode"' ) && strpos( $html, 'id="ehrman-post-metadata-mode"' ) < strpos( $html, 'id="ehrman-post-audience"' ), 'Publish fields are not in the expected order.' );
+		$assert_same( 1, substr_count( $html, 'name="ehrman_proofreading_nonce"' ), 'Proofreading nonce is missing or duplicated.' );
 		$assert( str_contains( $html, '(site default)' ) && 1 === preg_match( '/value="automatic"\s+checked/', $html ), 'Automatic site default is not shown and selected.' );
-		$assert( str_contains( $html, 'id="ehrman-post-metadata-mode"' ) && ! str_contains( $html, 'misc-pub-section' ), 'Metadata mode lacks its main-form field group.' );
+		$assert( str_contains( $html, '<details><summary>' ) && ! str_contains( $html, '<details open' ), 'Prepublication metadata override should be available but collapsed.' );
 		ob_start(); Publisher::mode_controls( get_post( $id ) ); $mode_html = ob_get_clean();
 		$assert( ! str_contains( $mode_html, '<select' ) && 2 === substr_count( $mode_html, 'type="radio"' ), 'Publisher metadata mode must use radios.' );
 		$assert_same( 1, substr_count( $html, 'name="ehrman_publisher_nonce"' ), 'Metadata mode must contain one publisher nonce.' );
@@ -91,6 +115,7 @@ use EhrmanBlogDiscovery\Post_Ingestion_Automation as Automation;
 		$assert_same( 'manual', $observed[$id], 'Manual override was not saved before automatic publication handling.' );
 		$assert_same( 'automatic', Publishing::default_mode(), 'Per-post override changed the site default.' );
 		ob_start(); Publisher::mode_controls( get_post( $id ) ); $html = ob_get_clean();
+		$assert( ! str_contains( $html, '<details' ), 'Published metadata mode must not offer Edit.' );
 		$assert( 1 === preg_match( '/<fieldset[^>]+disabled/', $html ) && 1 === preg_match( '/value="manual"\s+checked/', $html ), 'Published mode is not displayed as a locked saved choice.' );
 		$assert( Publisher::uses_form( get_post( $id ) ), 'Published form post does not retain its editor.' );
 		$submit( $id, 'automatic' ); wp_update_post( array( 'ID' => $id, 'post_title' => 'Changed publisher fixture' ) );

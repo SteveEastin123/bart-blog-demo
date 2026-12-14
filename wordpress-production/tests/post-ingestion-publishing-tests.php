@@ -38,14 +38,16 @@ if ( ! defined( 'ABSPATH' ) ) { exit( 1 ); }
 			$assert_same( 400, $request( 'POST', 'invalid', $option )->get_status(), 'Invalid panel state was accepted.' );
 			$assert( Panels::expanded( $option ), 'Invalid state changed the panel.' );
 		}
-		$assert_same( 'manual', $request( 'GET' )->get_data()[Publishing::OPTION] ?? null, 'The REST installation default is not Manual.' );
+		$assert_same( 'automatic', $request( 'GET' )->get_data()[Publishing::OPTION] ?? null, 'The REST installation default is not Automatic.' );
+		$assert_same( 'automatic', Publishing::default_mode(), 'The installation default is not Automatic.' );
+		$assert_same( 'automatic', Publishing::mode( 0, true ), 'The fresh database read lost the unsaved installation default.' );
 		$assert_same( 'disabled', $request( 'GET' )->get_data()[Deletion::OPTION] ?? null, 'Deletion must default to Disabled in REST.' );
 		foreach ( array( 'enabled', 'enabled', 'disabled' ) as $mode ) {
 			$response = $request( 'POST', $mode, Deletion::OPTION );
 			$assert_same( 200, $response->get_status(), 'Authorized deletion setting save failed.' );
 			$assert_same( $mode, $response->get_data()[Deletion::OPTION] ?? null, 'Deletion response did not confirm the saved setting.' );
 			$assert_same( 'enabled' === $mode, Deletion::enabled(), 'Deletion setting did not persist.' );
-			$assert_same( 'manual', Publishing::default_mode(), 'Deletion setting changed the publishing preference.' );
+			$assert_same( 'automatic', Publishing::default_mode(), 'Deletion setting changed the publishing preference.' );
 		}
 		foreach ( array( 'invalid', array( 'enabled' ), true ) as $invalid ) {
 			$assert_same( 400, $request( 'POST', $invalid, Deletion::OPTION )->get_status(), 'Invalid deletion setting was accepted.' );
@@ -56,6 +58,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit( 1 ); }
 			$assert_same( 200, $response->get_status(), 'Authorized publishing mode save failed.' );
 			$assert_same( $mode, $response->get_data()[Publishing::OPTION] ?? null, 'Settings response did not confirm the saved mode.' );
 			$assert_same( $mode, Publishing::default_mode(), 'Publishing mode did not persist.' );
+			$assert_same( $mode, Publishing::mode( 0, true ), 'Fresh publishing read did not preserve the explicit site choice.' );
 			$assert( ! Deletion::enabled(), 'Publishing preference changed the deletion setting.' );
 		}
 		foreach ( array( 'inherit', 'invalid', array( 'automatic' ) ) as $invalid ) {

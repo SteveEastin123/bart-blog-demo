@@ -32,7 +32,7 @@ final class Post_Publisher_Audience {
 	}
 
 	/**
-	 * Shows the audience alongside the author, outside the metadata controls.
+	 * Shows the audience above the publish action, outside the metadata controls.
 	 *
 	 * @param WP_Post $post Native post.
 	 */

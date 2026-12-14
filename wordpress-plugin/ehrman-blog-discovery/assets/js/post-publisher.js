@@ -7,7 +7,7 @@
 	let saving = false;
 	let metadata = { dirty: false, busy: false };
 	const value = selector => document.querySelector( selector )?.value || '';
-	const previewChoice = () => JSON.stringify( [ value( '[name="ehrman_preview_mode"]:checked' ), value( '#ehrman-preview-words' ), !! document.querySelector( '[name="ehrman_preview_paragraph"]' )?.checked ] );
+	const previewChoice = () => JSON.stringify( [ value( '#ehrman-preview-words' ), !! document.querySelector( '[name="ehrman_preview_paragraph"]' )?.checked ] );
 	const contentEditor = () => window.tinymce?.get( 'content' );
 	function content() {
 		const editor = contentEditor();
@@ -36,14 +36,6 @@
 	}
 	function notify() {
 		const notice = document.getElementById( 'ehrman-publisher-needs-text' );
-		const preview = document.getElementById( 'ehrman-post-public-preview' );
-		if ( preview ) {
-			const mode = value( '[name="ehrman_preview_mode"]:checked' );
-			preview.querySelector( '[data-preview-custom]' ).hidden = mode !== 'custom';
-			preview.querySelectorAll( '[data-preview-custom] input' ).forEach( input => { input.disabled = mode !== 'custom'; } );
-			const unavailable = preview.querySelector( '[data-preview-availability]' );
-			if ( unavailable ) unavailable.hidden = mode === 'public';
-		}
 		if ( notice ) notice.hidden = ! needsText() || value( '[name="ehrman_metadata_mode"]:checked' ) !== 'automatic';
 		listeners.forEach( listener => listener() );
 	}
@@ -51,10 +43,8 @@
 		const body = document.getElementById( 'post-body' );
 		const mode = document.getElementById( 'ehrman-post-metadata-mode' );
 		if ( ! body || ! mode ) return;
-		const image = document.getElementById( 'postimagediv' );
-		if ( image ) mode.before( image );
 		const panels = Array.from( body.querySelectorAll( '.meta-box-sortables > .postbox' ) )
-			.filter( panel => ! [ 'submitdiv', 'ehrman-post-metadata', 'postimagediv' ].includes( panel.id ) );
+			.filter( panel => ! [ 'submitdiv', 'formatdiv', 'postimagediv', 'ehrman-post-metadata' ].includes( panel.id ) );
 		if ( ! panels.length ) return;
 		const section = document.createElement( 'details' );
 		section.id = 'ehrman-additional-settings';

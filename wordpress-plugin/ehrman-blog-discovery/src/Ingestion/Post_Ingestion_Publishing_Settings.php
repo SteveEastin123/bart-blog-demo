@@ -13,9 +13,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /** Keeps the automatic publishing choice separate from API and source settings. */
 final class Post_Ingestion_Publishing_Settings {
-	public const OPTION = 'ehrman_ingestion_default_mode';
-	public const GROUP  = 'ehrman_ingestion_publishing';
-	public const META   = '_ehrman_metadata_mode';
+	public const OPTION       = 'ehrman_ingestion_default_mode';
+	public const GROUP        = 'ehrman_ingestion_publishing';
+	public const META         = '_ehrman_metadata_mode';
+	public const DEFAULT_MODE = 'automatic';
 
 	/** Registers settings and the protected Gutenberg post attribute. */
 	public static function register(): void {
@@ -31,7 +32,7 @@ final class Post_Ingestion_Publishing_Settings {
 			self::OPTION,
 			array(
 				'type'              => 'string',
-				'default'           => 'manual',
+				'default'           => self::DEFAULT_MODE,
 				'sanitize_callback' => static fn( $value ): string => 'automatic' === $value ? 'automatic' : 'manual',
 				'show_in_rest'      => array(
 					'schema' => array(
@@ -64,9 +65,9 @@ final class Post_Ingestion_Publishing_Settings {
 		);
 	}
 
-	/** Returns the safe default for posts without an override. */
+	/** Defaults to Automatic only when no site preference has been saved. */
 	public static function default_mode(): string {
-		return 'automatic' === get_option( self::OPTION, 'manual' ) ? 'automatic' : 'manual';
+		return 'automatic' === get_option( self::OPTION, self::DEFAULT_MODE ) ? 'automatic' : 'manual';
 	}
 
 	/**
@@ -84,8 +85,12 @@ final class Post_Ingestion_Publishing_Settings {
 			return $mode;
 		}
 		if ( $fresh ) {
-			$wpdb = Database::client();
-			return 'automatic' === $wpdb->get_var( $wpdb->prepare( 'SELECT option_value FROM %i WHERE option_name=%s', $wpdb->options, self::OPTION ) ) ? 'automatic' : 'manual';
+			$wpdb  = Database::client();
+			$saved = $wpdb->get_var( $wpdb->prepare( 'SELECT option_value FROM %i WHERE option_name=%s', $wpdb->options, self::OPTION ) );
+			if ( null === $saved && '' === $wpdb->last_error ) {
+				return self::DEFAULT_MODE;
+			}
+			return 'automatic' === $saved ? 'automatic' : 'manual';
 		}
 		return self::default_mode();
 	}

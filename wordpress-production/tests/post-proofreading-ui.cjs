@@ -11,8 +11,9 @@ module.exports = async function checkProofreading({ page, cli, postId, output, c
   assert.equal(await field.inputValue(), 'in_progress');
   assert.deepEqual(await field.locator('option').allTextContents(), ['In Progress', 'Complete']);
   const panel = page.locator('#ehrman-post-proofreading');
-  const order = await page.evaluate(() => ['#postdivrich', '#ehrman-post-proofreading', '#ehrman-post-transcript'].map(selector => document.querySelector(selector).getBoundingClientRect().toJSON()));
-  assert(order[1].top >= order[0].bottom && order[1].bottom <= order[2].top, 'Proofreading is not immediately below Post.');
+  assert.equal(await page.locator('#submitdiv #minor-publishing-actions #ehrman-post-proofreading').count(), 1, 'Proofreading is missing near Save Draft.');
+  const order = await page.evaluate(() => ['#save-post', '#ehrman-proofreading-status', '#ehrman-post-metadata-mode'].map(selector => document.querySelector(selector).getBoundingClientRect().toJSON()));
+  assert(order[1].top >= order[0].bottom && order[1].bottom <= order[2].top, 'Proofreading is not between Save Draft and Metadata.');
   await field.selectOption('complete');
   assert(await page.evaluate(() => {
     const event = new Event('beforeunload', { cancelable: true }); window.dispatchEvent(event); return event.defaultPrevented;

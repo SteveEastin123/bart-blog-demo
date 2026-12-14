@@ -37,7 +37,7 @@ async function checkTogglePosition(page) {
 
 module.exports = async function checkPanels({ page, cli, postId, output, browser, context }) {
   const fixture = fs.readFileSync(path.join(__dirname, 'post-publisher-panels-fixture.php')).toString('base64');
-  const original = JSON.parse(cli(['eval', `echo wp_json_encode(array('comment'=>get_post(${postId})->comment_status,'ping'=>get_post(${postId})->ping_status,'image'=>get_post_thumbnail_id(${postId}),'default'=>get_option('default_comment_status')));`]));
+  const original = JSON.parse(cli(['eval', `echo wp_json_encode(array('comment'=>get_post(${postId})->comment_status,'ping'=>get_post(${postId})->ping_status,'image'=>get_post_thumbnail_id(${postId}),'format'=>get_post_format(${postId}),'default'=>get_option('default_comment_status')));`]));
   const section = page.locator('#ehrman-additional-settings');
   const open = async target => {
     const settings = target.locator('#ehrman-additional-settings');
@@ -50,6 +50,12 @@ module.exports = async function checkPanels({ page, cli, postId, output, browser
   const save = async target => {
     await Promise.all([target.waitForNavigation({ waitUntil: 'load' }), target.locator('#save-post').click()]);
   };
+  const checkFormat = async target => {
+    assert.equal(await target.locator('#formatdiv').count(), 1);
+    assert(await target.locator('#postbox-container-1 #formatdiv').isVisible());
+    const order = await target.evaluate(() => ['#submitdiv', '#formatdiv', '#postimagediv'].map(s => document.querySelector(s).getBoundingClientRect().toJSON()));
+    assert(order.every((box, index) => !index || box.top >= order[index - 1].bottom), 'Expected Publish, Format, then Featured Image.');
+  };
   let attachment = 0;
   cli(['eval', `wp_mkdir_p(WPMU_PLUGIN_DIR);if(file_exists(WPMU_PLUGIN_DIR.'/ehrman-panels-fixture.php'))throw new RuntimeException('Fixture already exists');file_put_contents(WPMU_PLUGIN_DIR.'/ehrman-panels-fixture.php',base64_decode('${fixture}'));`]);
   try {
@@ -57,11 +63,11 @@ module.exports = async function checkPanels({ page, cli, postId, output, browser
     await section.waitFor();
     assert.equal(await section.getAttribute('open'), null);
     assert.equal(await page.locator('#postimagediv').count(), 1, 'Exactly one native featured image is expected.');
-    assert.equal(await page.locator('#post-body-content > #postimagediv').count(), 1);
-    assert.equal(await section.locator('#submitdiv, #postimagediv, #ehrman-post-metadata').count(), 0);
+    assert.equal(await page.locator('#postbox-container-1 #postimagediv').count(), 1);
+    assert.equal(await section.locator('#submitdiv, #formatdiv, #postimagediv, #ehrman-post-metadata').count(), 0);
     assert.equal(await section.locator('#ehrman-extension-fixture').count(), 1, 'Third-party panel was not grouped intact.');
-    const order = await page.evaluate(() => ['#postdivrich', '#postimagediv', '#ehrman-post-metadata-mode', '#submitdiv', '#ehrman-post-metadata', '#ehrman-additional-settings'].map(s => document.querySelector(s).getBoundingClientRect().top));
-    assert(order.every((top, index) => !index || top >= order[index - 1]), 'Publisher panel ordering changed.');
+    await checkFormat(page);
+    await page.locator('#formatdiv').getByRole('radio', { name: 'Video', exact: true }).check();
     await checkTogglePosition(page);
     await open(page);
     assert.equal(await section.locator('#commentstatusdiv .handlediv').count(), 1, 'Native panel collapse control was lost.');
@@ -74,6 +80,7 @@ module.exports = async function checkPanels({ page, cli, postId, output, browser
     await page.locator('#extension-fixture-value').fill('Preserved extension setting');
     await section.locator(':scope > summary').click();
     await save(page);
+    assert.equal(cli(['eval', `echo get_post_format(${postId});`]), 'video', 'Moving Format broke its native save.');
     assert.equal(cli(['post', 'get', String(postId), '--field=comment_status']), original.comment === 'open' ? 'closed' : 'open');
     assert.equal(cli(['post', 'meta', 'get', String(postId), '_extension_fixture_value']), 'Preserved extension setting');
     assert.equal(cli(['option', 'get', 'default_comment_status']), original.default, 'Per-post editing changed site-wide comment rules.');
@@ -95,6 +102,7 @@ module.exports = async function checkPanels({ page, cli, postId, output, browser
     await page.locator('#postimagediv img').waitFor();
     for (const width of [1440, 390, 320]) {
       await page.setViewportSize({ width, height: 1100 });
+      await checkFormat(page);
       await open(page);
       assert(await page.locator('#comment_status').isVisible());
       assert(await page.locator('#extension-fixture-value').isVisible());
@@ -117,6 +125,8 @@ module.exports = async function checkPanels({ page, cli, postId, output, browser
     try {
       const plainPage = await plain.newPage();
       await plainPage.goto(page.url());
+      await checkFormat(plainPage);
+      assert(await plainPage.locator('#post-format-video').isChecked());
       assert.equal(await plainPage.locator('#comment_status').count(), 1, 'No-JS fallback lost native comment controls.');
       assert.equal(await plainPage.locator('#ehrman-extension-fixture').count(), 1);
       await plainPage.locator('#comment_status').setChecked(original.comment === 'open');
@@ -133,6 +143,7 @@ module.exports = async function checkPanels({ page, cli, postId, output, browser
     cli(['eval', `unlink(WPMU_PLUGIN_DIR.'/ehrman-panels-fixture.php');wp_update_post(array('ID'=>${postId},'comment_status'=>'${original.comment}','ping_status'=>'${original.ping}'));delete_post_meta(${postId},'_extension_fixture_value');`]);
     if (original.image) cli(['post', 'meta', 'update', String(postId), '_thumbnail_id', String(original.image)]);
     else cli(['eval', `delete_post_meta(${postId},'_thumbnail_id');`]);
+    cli(['eval', `set_post_format(${postId},${JSON.stringify(original.format)});`]);
     if (attachment) cli(['post', 'delete', String(attachment), '--force']);
     await page.reload();
   }

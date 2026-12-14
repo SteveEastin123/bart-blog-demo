@@ -24,10 +24,17 @@ use EhrmanBlogDiscovery\Post_Ingestion_Automation as Automation;
 	remove_action( 'wp_after_insert_post', array( Automation::class, 'after_save' ), 20 );
 	try {
 		wp_set_current_user( (int) $admins[0] );
+		$assert_same( 10, has_action( 'wp_ajax_ehrman_public_preview', array( Preview::class, 'editor_action' ) ), 'Editor action endpoint is missing.' );
+		$assert_same( false, has_action( 'wp_ajax_nopriv_ehrman_public_preview' ), 'Preview actions must not be public.' );
 		$exact = $apply( $source, 4, false );
 		$assert_same( 'One two three four', $plain( $prefix( $exact ) ), 'Exact cutoff included extra words.' );
 		$assert_same( $plain( $source ), $plain( $exact ), 'Metadata input lost protected text.' );
-		$assert( str_contains( $exact, '<strong>three four</strong>' ) && str_contains( $exact, '<strong> five</strong>' ), 'Inline formatting was cut incorrectly.' );
+		$assert_same( 2, substr_count( $exact, '<p>' ), 'Exact cutoff split an existing paragraph.' );
+		$assert( (bool) preg_match( '~ten\.<!-- ehrman-preview-closing-line --><br\s*/?>\n\[/mepr-show\]~', $exact ), 'Closing shortcode did not start its own line.' );
+		$old_inline = str_replace( "<!-- ehrman-preview-closing-line --><br>\n", '', $exact );
+		$assert_same( trim( wpautop( $source ) ), trim( Content::unwrap( $old_inline ) ), 'Old inline closing code can no longer be removed.' );
+		$assert_same( 1, substr_count( $exact, '<strong>' ), 'Exact cutoff split inline formatting.' );
+		$assert( str_contains( $exact, 'four' . Content::START . '[standardcta][mepr-show rules="674"] five' ), 'Opening codes are not together at the exact boundary.' );
 		$paragraph = $apply( '<div>' . $source . '</div>', 4, true );
 		$assert_same( 'One two three four five six.', $plain( $prefix( $paragraph ) ), 'Cutoff did not finish the containing paragraph.' );
 		$assert_same( 'hello world', $plain( $prefix( $apply( '<p>he<strong>ll</strong>o world again later.</p>', 2, false ) ) ), 'Inline markup changed the word count.' );
@@ -37,6 +44,15 @@ use EhrmanBlogDiscovery\Post_Ingestion_Automation as Automation;
 		$unwrapped = Content::unwrap( $exact );
 		$assert( ! is_wp_error( $unwrapped ) && ! Content::has_access( $unwrapped ), 'Owned wrapper removal failed.' );
 		$assert_same( $plain( $source ), $plain( $unwrapped ), 'Removing protection lost article text.' );
+		$assert_same( trim( wpautop( $source ) ), trim( $unwrapped ), 'Removing the inline wrapper changed article formatting.' );
+		$notes = '<p>' . str_repeat( 'Introduction ', 110 ) . '</p><p>' . str_repeat( 'Discussion ', 155 ) . '[Editor&#8217;s note: a <a href="https://example.test/">course</a>] [Explanation: more details] ' . str_repeat( 'discussion ', 60 ) . '</p><p>Private ending.</p>';
+		$removed = Content::unwrap( $apply( $notes, 100, true ) );
+		$longer = $apply( $removed, 300, true );
+		$assert( str_contains( $prefix( $longer ), 'course</a>]' ) && ! str_contains( $prefix( $longer ), 'Private ending' ), 'Reinserting at 300 words mistook editorial prose for a shortcode or exposed the ending.' );
+		foreach ( array( 'image' => '<img src="photo.jpg">', 'inactive shortcode' => '[oldmedia src="movie"]' ) as $kind => $item ) {
+			$with_media = str_replace( '[Explanation:', $item . ' [Explanation:', $notes );
+			$assert_same( 'preview_media', Content::apply( Content::unwrap( $apply( $with_media, 100, true ) ), 300, true, 674 )->get_error_code(), 'The longer cutoff must still refuse a real ' . $kind . '.' );
+		}
 		foreach ( array( '<p>Only two.</p>', '<p>One two three four five.</p>', '<p><img src="x.jpg">One two three four five.</p>', '[video src="x.mp4"]<p>One two three four five.</p>', '[mepr-show rules="999"]Hidden[/mepr-show]' ) as $invalid ) {
 			$assert( is_wp_error( Content::apply( $invalid, 3, true, 674 ) ), 'Unsafe or empty preview was accepted: ' . $invalid );
 		}
@@ -48,7 +64,40 @@ use EhrmanBlogDiscovery\Post_Ingestion_Automation as Automation;
 		add_shortcode( 'standardcta', static fn(): string => 'Join now' );
 		$assert_same( $plain( $source ), $plain( $exact ), 'Registered access shortcodes caused protected text to disappear from metadata.' );
 		$assert_same( 'Public Secret ending', $plain( 'Public [standardcta][mepr-show if="rule: 674"]Secret ending[/mepr-show]' ), 'Legacy access syntax lost protected text.' );
+		// Exercise the normal WordPress formatting/shortcode order with deterministic access stubs.
+		$render = static fn( string $html ): string => trim( Content::rendered_content( do_shortcode( shortcode_unautop( wpautop( $html ) ) ) ) );
+		$assert_same( 12, has_filter( 'the_content', array( Content::class, 'rendered_content' ) ), 'Preview formatting must run after WordPress shortcodes.' );
+		add_shortcode( 'standardcta', static fn(): string => '' );
+		add_shortcode( 'mepr-show', static fn( $attributes, $html ): string => $html );
+		foreach ( array(
+			$source,
+			'<blockquote>' . $source . '</blockquote><p>Final paragraph.</p>',
+			'<p>One two three four five.</p><ul><li>Six seven.</li><li>Eight nine.</li></ul>',
+			'<p>One two three four five.</p><figure><img src="example.jpg" alt="Protected image"></figure>',
+			'<p>One two three four five.</p><div><p>Last paragraph.</p></div>',
+			'<p>One two three four five.</p><table><tbody><tr><td>Protected table.</td></tr></tbody></table>',
+			'<p>One two three four five.</p><p>Last <a href="https://example.test/">linked words</a>.</p>',
+		) as $article ) {
+			foreach ( array( false, true ) as $finish ) {
+				$wrapped = $apply( $article, 3, $finish );
+				// Normalize equivalent HTML void-tag syntax, such as <img> versus <img/>.
+				$assert_same( force_balance_tags( $render( $article ) ), $render( $wrapped ), 'Authorized rendering changed paragraph flow or spacing.' );
+				$assert( ! str_contains( $wrapped, 'ehrman-access-code' ) && ! str_contains( $wrapped, 'color:' ), 'Editor highlighting leaked into saved content.' );
+			}
+		}
+		$legacy = '<p>One two.</p>' . "\n\n" . Content::START . "\n[standardcta]\n[mepr-show rules=\"674\"]\n<p>Three four.</p>\n[/mepr-show]\n" . Content::END;
+		$assert_same( '<p>One two.</p><p>Three four.</p>', preg_replace( '~>\s+<~', '><', $render( $legacy ) ), 'Legacy wrapper introduced empty paragraphs or line breaks.' );
+		$assert( ! is_wp_error( Content::unwrap( $legacy ) ), 'Existing wrapper format can no longer be removed.' );
+		add_shortcode( 'mepr-show', static fn(): string => '' );
+		foreach ( array( $source, '<blockquote>' . $source . '</blockquote><p>Final secret.</p>' ) as $article ) {
+			$rendered = $render( $apply( $article, 4, false ) );
+			$assert_same( 'One two three four', $plain( $rendered ), 'Unauthorized reader saw protected text.' );
+			$assert( ! str_contains( $rendered, '<br' ) && ! preg_match( '~<p>\s*</p>~', $rendered ), 'Denied inline content left empty spacing.' );
+			$assert_same( $rendered, force_balance_tags( $rendered ), 'Denied inline content left unbalanced tags.' );
+		}
+		$assert_same( '<p>Unrelated content.</p>', Content::rendered_content( '<p>Unrelated content.</p>' ), 'Unrelated articles were reformatted.' );
 		remove_shortcode( 'mepr-show' ); remove_shortcode( 'standardcta' );
+		$assert_same( $exact, Content::rendered_content( $exact ), 'Unavailable shortcodes were removed or access checks bypassed.' );
 
 		update_option( Defaults::OPTION, array( 'words' => 4, 'paragraph' => true ) );
 		$_POST = array();
@@ -58,28 +107,47 @@ use EhrmanBlogDiscovery\Post_Ingestion_Automation as Automation;
 		update_option( Defaults::OPTION, array( 'words' => 8, 'paragraph' => false ) );
 		$_POST = array( 'ehrman_publisher_nonce' => wp_create_nonce( 'ehrman-publisher-' . $id ), 'ehrman_preview_mode' => 'inherit', 'ehrman_metadata_mode' => 'manual' );
 		wp_update_post( array( 'ID' => $id, 'post_status' => 'draft', 'post_content' => $source ) );
-		$saved = get_post( $id )->post_content;
+		$assert_same( $source, get_post( $id )->post_content, 'Saving an older open form inserted preview codes automatically.' );
 		$assert_same( 4, Preview::choice( get_post( $id ) )['words'], 'New site defaults changed an existing post choice.' );
+		unset( $_POST['ehrman_preview_mode'] );
+		$_POST['ehrman_preview_words'] = '3'; $_POST['ehrman_preview_paragraph'] = '1';
+		foreach ( array( 'future', 'publish', 'draft' ) as $status ) {
+			wp_update_post( array( 'ID' => $id, 'post_status' => $status, 'post_content' => $source ) );
+			$assert_same( $source, get_post( $id )->post_content, 'Saving, scheduling or publishing inserted protection without a button.' );
+		}
+		$_POST['ehrman_preview_action'] = 'insert';
+		wp_update_post( array( 'ID' => $id, 'post_content' => $source ) );
+		unset( $_POST['ehrman_preview_action'] );
+		$saved = get_post( $id )->post_content;
 		$assert_same( 'One two three four five six.', $plain( $prefix( $saved ) ), 'Saved snapshot cutoff changed.' );
 		$edited = str_replace( 'One two', 'Extra introduction. One two', $saved );
+		$_POST['ehrman_preview_words'] = '2'; unset( $_POST['ehrman_preview_paragraph'] );
 		wp_update_post( array( 'ID' => $id, 'post_content' => $edited ) );
-		$assert_same( $edited, get_post( $id )->post_content, 'Routine editing repositioned an existing cutoff.' );
+		$assert_same( $edited, get_post( $id )->post_content, 'Changing controls and saving repositioned an existing cutoff.' );
 		$stored_choice = get_post_meta( $id, Preview::META, true );
 		delete_post_meta( $id, Preview::META );
-		$assert_same( 'inherit', Preview::choice( get_post( $id ) )['mode'], 'Missing settings would silently remove existing protection.' );
-		update_post_meta( $id, Preview::META, $stored_choice );
-		$_POST['save'] = 'ehrman-preview';
 		wp_update_post( array( 'ID' => $id, 'post_content' => $edited ) );
-		$assert_same( 1, substr_count( get_post( $id )->post_content, '[standardcta]' ), 'Explicit reapply duplicated wrappers.' );
-		unset( $_POST['save'] );
+		$assert_same( $edited, get_post( $id )->post_content, 'Missing preferences removed existing protection.' );
+		update_post_meta( $id, Preview::META, $stored_choice );
+		$_POST['ehrman_preview_action'] = 'update';
+		wp_update_post( array( 'ID' => $id, 'post_content' => $edited ) );
+		$assert_same( 1, substr_count( get_post( $id )->post_content, '[standardcta]' ), 'Explicit update duplicated wrappers.' );
+		$assert_same( 'Extra introduction', $plain( $prefix( get_post( $id )->post_content ) ), 'Update did not apply the new cutoff.' );
+		unset( $_POST['ehrman_preview_action'] );
 		wp_update_post( array( 'ID' => $id, 'post_status' => 'future', 'post_date' => gmdate( 'Y-m-d H:i:s', time() + DAY_IN_SECONDS ) ) );
 		$assert_same( 'draft', get_post_status( $id ), 'Missing MemberPress allowed a protected scheduled publication.' );
 		$assert( str_contains( get_post_meta( $id, Preview::ERROR_META, true ), 'not configured' ), 'Missing integration warning was not recorded.' );
-		$_POST['ehrman_preview_mode'] = 'public';
+		ob_start();
+		Preview::field( get_post( $id ) );
+		$panel = ob_get_clean();
+		$assert_same( 1, substr_count( $panel, esc_html( get_post_meta( $id, Preview::ERROR_META, true ) ) ), 'A blocked publication must show the protection warning exactly once.' );
+		$assert( str_contains( $panel, 'role="alert" data-preview-availability' ), 'The blocked publication warning must remain visible and track the current preview codes.' );
+		$_POST['ehrman_preview_action'] = 'remove';
 		wp_update_post( array( 'ID' => $id, 'post_status' => 'draft' ) );
-		$assert( ! Content::has_access( get_post( $id )->post_content ), 'Full article mode did not remove owned protection.' );
+		$assert( ! Content::has_access( get_post( $id )->post_content ), 'Remove did not remove owned protection.' );
 		$assert_same( '', get_post_meta( $id, Preview::ERROR_META, true ), 'Successful save retained an old error.' );
-		$_POST['ehrman_preview_mode'] = 'custom'; $_POST['ehrman_preview_words'] = '2';
+		$assert_same( $plain( $edited ), $plain( get_post( $id )->post_content ), 'Removing codes lost article text.' );
+		$_POST['ehrman_preview_action'] = 'insert'; $_POST['ehrman_preview_words'] = '2';
 		wp_update_post( array( 'ID' => $id, 'post_content' => $source ) );
 		$assert_same( 'One two', $plain( $prefix( get_post( $id )->post_content ) ), 'Custom exact cutoff failed.' );
 		$_POST['ehrman_publisher_nonce'] = 'invalid';
@@ -90,10 +158,18 @@ use EhrmanBlogDiscovery\Post_Ingestion_Automation as Automation;
 		$rule_filter = static fn(): int => $rule; add_filter( 'ehrman_discovery_public_preview_rule_id', $rule_filter );
 		add_shortcode( 'mepr-show', static fn(): string => '' ); add_shortcode( 'standardcta', static fn(): string => '' );
 		$assert_same( true, Preview::available(), 'Valid rule and access shortcodes were not accepted.' );
-		$_POST = array( 'ehrman_publisher_nonce' => wp_create_nonce( 'ehrman-publisher-' . $id ), 'ehrman_preview_mode' => 'custom', 'ehrman_preview_words' => '2', 'ehrman_metadata_mode' => 'manual' );
+		$_POST = array( 'ehrman_publisher_nonce' => wp_create_nonce( 'ehrman-publisher-' . $id ), 'ehrman_preview_action' => 'insert', 'ehrman_preview_words' => '2', 'ehrman_metadata_mode' => 'manual' );
 		wp_update_post( array( 'ID' => $id, 'post_content' => $source, 'post_status' => 'publish' ) );
 		$assert_same( 'publish', get_post_status( $id ), 'Configured protected publication failed.' );
 		$assert( str_contains( get_post( $id )->post_content, 'rules="' . $rule . '"' ), 'Wrong rule ID was inserted.' );
+		$updated = Preview::transform( get_post( $id )->post_content, 'update', 3, false );
+		$assert( ! is_wp_error( $updated ) && str_contains( $updated, 'rules="' . $rule . '"' ), 'Updating codes replaced the existing access rule.' );
+		foreach ( array( 'insert', 'update', 'remove' ) as $action ) {
+			$assert( is_wp_error( Preview::transform( '[standardcta][mepr-show if="rule: 674"]Manual protection[/mepr-show]', $action, 2, false ) ), 'An action changed manual protection.' );
+		}
+		$assert( is_wp_error( Preview::transform( $exact, 'insert', 2, false ) ), 'A repeated insert duplicated existing protection.' );
+		$assert( is_wp_error( Preview::transform( $source, 'remove', 2, false ) ), 'Remove accepted an unprotected article.' );
+		$assert( is_wp_error( Preview::transform( str_replace( '[/mepr-show]', '', $exact ), 'remove', 2, false ) ), 'Remove accepted damaged protection.' );
 		$_POST = array();
 		$request = new WP_REST_Request( 'POST', '/wp/v2/settings' );
 		$request->set_param( Defaults::OPTION, array( 'words' => 0, 'paragraph' => true ) );
@@ -101,7 +177,7 @@ use EhrmanBlogDiscovery\Post_Ingestion_Automation as Automation;
 		wp_set_current_user( 0 );
 		$request->set_param( Defaults::OPTION, array( 'words' => 100, 'paragraph' => true ) );
 		$assert( rest_do_request( $request )->get_status() >= 400, 'Anonymous users can change preview defaults.' );
-		echo "Public previews: exact/paragraph boundaries, formatting, media, frozen defaults, overrides, duplicate prevention, access guard and full metadata input: OK\n";
+		echo "Public previews: explicit insert/update/remove, no implicit save/publication changes, boundaries, formatting, media, defaults, access guard and full metadata input: OK\n";
 	} finally {
 		$_POST = array(); wp_set_current_user( (int) $admins[0] );
 		foreach ( $ids as $id ) wp_delete_post( $id, true );
@@ -110,5 +186,55 @@ use EhrmanBlogDiscovery\Post_Ingestion_Automation as Automation;
 		false === $old_defaults ? delete_option( Defaults::OPTION ) : update_option( Defaults::OPTION, $old_defaults );
 		add_action( 'wp_after_insert_post', array( Automation::class, 'after_save' ), 20, 4 );
 		$_POST = $old_post; wp_set_current_user( $old_user );
+	}
+} )();
+
+// Editor actions authorize the current post, transform only submitted text and never save it.
+( static function () use ( $assert, $assert_same ): void {
+	$old_user = get_current_user_id(); $old_post = $_POST; $old_request = $_REQUEST;
+	$ids = array(); $editor_id = 0;
+	$die = static fn() => static function ( $message = '' ): void { echo $message; throw new RuntimeException( 'preview-editor-response' ); };
+	$call = static function ( int $id, array $values = array(), bool $nonce = true ) {
+		$_POST = array_merge( array( 'post_id' => $id, 'preview_action' => 'insert', 'content' => '<p>One two three four five.</p><p>Last paragraph.</p>', 'ehrman_preview_words' => '2', 'ehrman_preview_paragraph' => '0' ), $values );
+		$_REQUEST = array( '_ajax_nonce' => $nonce ? wp_create_nonce( 'ehrman-publisher-' . $id ) : 'invalid' );
+		ob_start();
+		try { Preview::editor_action(); }
+		catch ( RuntimeException $error ) { if ( 'preview-editor-response' !== $error->getMessage() ) throw $error; }
+		finally { $json = ob_get_clean(); }
+		return json_decode( $json, true, 512, JSON_THROW_ON_ERROR );
+	};
+	add_filter( 'wp_doing_ajax', '__return_true' ); add_filter( 'wp_die_ajax_handler', $die );
+	try {
+		$admins = get_users( array( 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ) );
+		wp_set_current_user( (int) $admins[0] ); $_POST = array();
+		$id = wp_insert_post( array( 'post_type' => 'post', 'post_status' => 'draft', 'post_title' => 'Preview editor fixture', 'post_content' => 'Saved article unchanged.' ) ); $ids[] = $id;
+		update_post_meta( $id, '_ehrman_form_editor', '1' );
+		$before = get_post( $id )->post_content;
+		$result = $call( $id );
+		$assert_same( true, $result['success'], 'Authorized editor insertion failed.' );
+		$assert( Content::managed( $result['data']['content'] ), 'Editor insertion did not return owned codes.' );
+		$assert_same( $before, get_post( $id )->post_content, 'Editor action saved the post prematurely.' );
+		$assert_same( false, $call( $id, array( 'ehrman_preview_words' => '0' ) )['success'], 'Editor accepted an invalid word count.' );
+		$assert_same( false, $call( $id, array( 'preview_action' => 'unexpected' ) )['success'], 'Unknown action was accepted.' );
+		$removed = $call( $id, array( 'preview_action' => 'remove', 'content' => $result['data']['content'], 'ehrman_preview_words' => '0' ) );
+		$assert_same( true, $removed['success'], 'Removing owned codes incorrectly required a new word count.' );
+		$assert( ! Content::has_access( $removed['data']['content'] ), 'Editor remove retained protection codes.' );
+		$assert_same( -1, $call( $id, array(), false ), 'Editor accepted an invalid nonce.' );
+		$assert_same( false, $call( 0 )['success'], 'Missing post accepted.' );
+		$_POST = array();
+		$page = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'draft', 'post_title' => 'Preview scope fixture' ) ); $ids[] = $page;
+		$assert_same( false, $call( $page )['success'], 'Preview endpoint escaped the post scope.' );
+		$editor_id = wp_insert_user( array( 'user_login' => 'preview-editor-' . wp_generate_uuid4(), 'user_pass' => wp_generate_password(), 'role' => 'editor' ) );
+		$assert( ! is_wp_error( $editor_id ), 'Could not create authorization fixture.' );
+		wp_set_current_user( $editor_id );
+		$assert_same( false, $call( $id )['success'], 'Non-publisher editor action accepted.' );
+		wp_set_current_user( 0 );
+		$assert_same( false, $call( $id )['success'], 'Anonymous editor action accepted.' );
+		echo "Public preview editor: post-scoped nonce, permissions, validation, explicit transforms and no database writes: OK\n";
+	} finally {
+		remove_filter( 'wp_doing_ajax', '__return_true' ); remove_filter( 'wp_die_ajax_handler', $die );
+		$_POST = array(); wp_set_current_user( $old_user ); foreach ( $ids as $id ) wp_delete_post( $id, true );
+		if ( is_int( $editor_id ) && $editor_id > 0 ) wp_delete_user( $editor_id );
+		$_POST = $old_post; $_REQUEST = $old_request;
 	}
 } )();
