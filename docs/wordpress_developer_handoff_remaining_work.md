@@ -221,3 +221,20 @@ insertion control, but deferred automatic transcript retrieval/transcription.
 - The nine video bodies/embeds are not present in the text-only local migration
   fixture. Treat them as an explicit media-fidelity limitation, not a failed
   native-ID import or proof that their live WordPress content is empty.
+
+## Open Decisions: Add Post
+
+Recorded December 14, 2026. These findings are tracked for discussion only.
+No fixes have been approved or scheduled, and these are not handoff requirements.
+
+1. **Preview protection at publication.** The Add Post form checks MemberPress
+   when publishing or scheduling a protected post. Quick Edit does not run that
+   check, and WordPress does not repeat it when a scheduled post goes live.
+   Open question: should publication wait if protection is unavailable at that point?
+2. **Text after the closing preview code.** A paragraph added after the closing
+   code is outside the protected portion. Open question: should the editor warn
+   before publishing, or leave placement entirely to the publisher?
+3. **Gold or Platinum tag save failure.** WordPress saves the post before the
+   plugin applies the selected audience tag. If that write fails, the publisher
+   sees an error, but the post may already be live with the wrong audience.
+   Open question: should publication wait until the tag is confirmed?
