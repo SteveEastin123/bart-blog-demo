@@ -38,6 +38,9 @@ $reset_context  = array(
 	// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The shared partial escapes metric values and labels.
 	echo Template::render( 'admin/analytics/metrics.php', array( 'metrics' => $view['metrics'] ) );
 	?>
+<?php if ( $view['unknown'] > 0 ) : ?>
+	<div class="notice notice-warning inline"><p><?php echo esc_html__( 'Some Ask AI reviews have unknown costs. Totals and averages exclude those charges and are incomplete.', 'ehrman-blog-discovery' ); ?></p></div>
+<?php endif; ?>
 	<p><?php echo esc_html( $view['cost_details'] ); ?></p>
 	<p><?php echo esc_html__( 'Costs are estimates based on API-reported usage and recorded pricing. Confirm billed amounts in the OpenAI usage dashboard. Index preparation is reported separately.', 'ehrman-blog-discovery' ); ?></p>
 	<h2><?php echo esc_html__( 'Questions', 'ehrman-blog-discovery' ); ?></h2>

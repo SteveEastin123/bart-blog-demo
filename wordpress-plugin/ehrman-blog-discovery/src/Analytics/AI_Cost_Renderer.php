@@ -97,7 +97,7 @@ final class AI_Cost_Renderer {
 	 * Renders a read-only cost dashboard.
 	 *
 	 * @param string               $tab     Overview or metadata.
-	 * @param array<string,string> $filters Sanitized dates and post-title search.
+	 * @param array<string,string> $filters Sanitized dates.
 	 * @param int                  $page    Metadata page number.
 	 */
 	public function render( string $tab, array $filters, int $page ): void {

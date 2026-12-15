@@ -15,7 +15,7 @@ $view     = $ehrman_blog_discovery_context;
 $metadata = 'post-metadata' === $view['tab'];
 $summary  = $view['summary'];
 $overview = $view['overview'];
-$unknown  = $metadata ? $summary['unknown'] : $overview['metadata']['unknown'];
+$unknown  = $metadata ? $summary['unknown'] : $overview['metadata']['unknown'] + $overview['search']['unknown'];
 ?>
 <div class="wrap">
 	<h1><?php echo esc_html__( 'AI Analytics', 'ehrman-blog-discovery' ); ?></h1>

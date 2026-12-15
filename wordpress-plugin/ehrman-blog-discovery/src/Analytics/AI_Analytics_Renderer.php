@@ -24,16 +24,19 @@ final class AI_Analytics_Renderer {
 	 * @param bool                 $was_reset Whether analytics were just reset.
 	 */
 	public function render( array $filters, int $page, bool $was_reset ): void {
-		$report_builder       = new AI_Analytics_Report();
-		$report               = AI_Requests::analytics( $filters, $page, self::PAGE_SIZE );
-		$all_report           = AI_Requests::analytics( $filters, 1, 0 );
-		$request_ids          = array_fill_keys( array_map( static fn( array $row ): string => Database::text( $row['request_id'] ?? '' ), $all_report['rows'] ), true );
-		$refinements          = $report_builder->filtered_refinements( AI_Refinements::recent( 0 ), $request_ids );
-		$rows                 = $report_builder->question_rows( $report['rows'], $refinements );
-		$summary              = $report_builder->summary( $all_report['rows'], $refinements );
+		$report_builder = new AI_Analytics_Report();
+		// Read each history once. Only the question table is paginated, never the totals.
+		$all_requests         = AI_Requests::rows();
+		$all_refinements      = AI_Refinements::recent( 0 );
+		$requests             = AI_Requests::filtered_rows( $all_requests, $filters );
+		$request_ids          = array_fill_keys( array_map( static fn( array $row ): string => Database::text( $row['request_id'] ?? '' ), $requests ), true );
+		$refinements          = $report_builder->filtered_refinements( $all_refinements, $request_ids );
+		$page_requests        = array_slice( $requests, ( max( 1, $page ) - 1 ) * self::PAGE_SIZE, self::PAGE_SIZE );
+		$rows                 = $report_builder->question_rows( $page_requests, $refinements );
+		$summary              = $report_builder->summary( $requests, $refinements );
 		$semantic_index_usage = AI_Usage::semantic_index_report();
-		$periods              = $report_builder->periods();
-		$total_pages          = max( 1, (int) ceil( $report['total'] / self::PAGE_SIZE ) );
+		$periods              = $report_builder->periods( $all_requests, $all_refinements );
+		$total_pages          = max( 1, (int) ceil( count( $requests ) / self::PAGE_SIZE ) );
 		$export_url           = wp_nonce_url(
 			add_query_arg( array_merge( array( 'action' => 'ehrman_ai_analytics_csv' ), $filters ), admin_url( 'admin-post.php' ) ),
 			'ehrman_ai_analytics_csv'
@@ -53,6 +56,7 @@ final class AI_Analytics_Renderer {
 					admin_url( 'admin.php' )
 				),
 				'export_url'         => $export_url,
+				'unknown'            => $summary['unknown'],
 				'metrics'            => array(
 					array( __( 'Total estimated cost', 'ehrman-blog-discovery' ), self::usd( $summary['total_cost'] ) ),
 					array( __( 'Average cost per question', 'ehrman-blog-discovery' ), self::cents( $summary['average_question'] ) ),
@@ -98,8 +102,8 @@ final class AI_Analytics_Renderer {
 				'questions'       => number_format_i18n( (int) $period['questions'] ),
 				'reviews'         => number_format_i18n( (int) $period['refinements'] ),
 				'uncached_stages' => number_format_i18n( (int) $period['uncached_stages'] ),
-				'total_cost'      => self::usd( (float) $period['total_cost'] ),
-				'average_cost'    => self::cents( (float) $period['average_question'] ),
+				'total_cost'      => self::usd( (float) $period['total_cost'] ) . ( $period['unknown'] ? __( ' (incomplete)', 'ehrman-blog-discovery' ) : '' ),
+				'average_cost'    => $period['unknown'] ? __( 'Incomplete', 'ehrman-blog-discovery' ) : self::cents( (float) $period['average_question'] ),
 			);
 		}
 		return $rows;
@@ -121,12 +125,12 @@ final class AI_Analytics_Renderer {
 			'question'     => Database::text( $row['question'] ?? '' ),
 			'failed'       => 1 !== Database::integer( $row['request_succeeded'] ?? 0 ),
 			'error'        => Database::text( $row['error_code'] ?? '' ),
-			'total_cost'   => self::cents( $initial_cost + $refinement_cost ),
+			'total_cost'   => ! empty( $usage['unknown'] ) ? __( 'Cost unknown', 'ehrman-blog-discovery' ) : self::cents( $initial_cost + $refinement_cost ),
 			'cost_details' => sprintf(
 				/* translators: 1: initial-call cost, 2: AI-review cost. */
 				__( 'Embedding: %1$s; AI review: %2$s', 'ehrman-blog-discovery' ),
 				self::cents( $initial_cost ),
-				self::cents( $refinement_cost )
+				! empty( $usage['unknown'] ) ? __( 'Cost unknown', 'ehrman-blog-discovery' ) : self::cents( $refinement_cost )
 			),
 			'results'      => 1 === Database::integer( $row['result_recorded'] ?? 0 ) ? number_format_i18n( Database::integer( $row['result_count'] ?? 0 ) ) : __( 'Not recorded', 'ehrman-blog-discovery' ),
 			'source'       => self::source_details( $row ),
@@ -153,7 +157,7 @@ final class AI_Analytics_Renderer {
 			'posts'    => self::retained_post_text( $row ),
 			'source'   => self::source_details( $row ),
 			'tokens'   => self::token_details( $row ),
-			'cost'     => self::cents( (float) Database::text( $row['estimated_cost_usd'] ?? 0 ) ),
+			'cost'     => ! empty( $row['unknown_costs'] ) ? __( 'Cost unknown', 'ehrman-blog-discovery' ) : self::cents( (float) Database::text( $row['estimated_cost_usd'] ?? 0 ) ),
 			'status'   => $status,
 		);
 	}

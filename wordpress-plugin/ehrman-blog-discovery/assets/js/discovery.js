@@ -667,7 +667,16 @@
   function suggestionList(input) {
     return input?.parentElement?.querySelector(".ebd-suggestions") || null;
   }
+  function cancelSuggestions(input) {
+    window.clearTimeout(input.ebdSuggestionTimer);
+    input.ebdAbortController?.abort();
+    input.ebdAbortController = null;
+  }
   function closeSuggestions(input) {
+    if (!input) {
+      return;
+    }
+    cancelSuggestions(input);
     const list = suggestionList(input);
     if (!list) {
       return;
@@ -729,9 +738,7 @@
       closeSuggestions(input);
       return [];
     }
-    if (input.ebdAbortController) {
-      input.ebdAbortController.abort();
-    }
+    cancelSuggestions(input);
     const controller = new AbortController();
     input.ebdAbortController = controller;
     const url = new URL(config.suggestionsUrl, window.location.origin);
@@ -752,14 +759,14 @@
         throw new Error("Suggestion request failed");
       }
       const suggestions = await response.json();
-      if (input.ebdAbortController !== controller) {
+      if (input.ebdAbortController !== controller || input.value.trim() !== query) {
         return [];
       }
       const ordered = orderedSuggestions(input, Array.isArray(suggestions) ? suggestions : []);
       renderSuggestions(input, ordered);
       return ordered;
     } catch (error) {
-      if (error.name !== "AbortError") {
+      if (input.ebdAbortController === controller && error.name !== "AbortError") {
         closeSuggestions(input);
       }
       return [];
@@ -1104,10 +1111,9 @@
     if (!input) {
       return;
     }
-    let timer = null;
     input.addEventListener("input", () => {
-      window.clearTimeout(timer);
-      timer = window.setTimeout(() => loadSuggestions(input), 100);
+      closeSuggestions(input);
+      input.ebdSuggestionTimer = window.setTimeout(() => loadSuggestions(input), 100);
     });
     input.addEventListener("focus", () => {
       if (input.value.trim() || values(form, input).length || activeCategory(form) || form.dataset.topic) {

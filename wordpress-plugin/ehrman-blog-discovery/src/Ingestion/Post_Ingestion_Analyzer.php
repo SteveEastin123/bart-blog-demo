@@ -88,7 +88,7 @@ final class Post_Ingestion_Analyzer {
 			if ( null === $body || $status < 200 || $status >= 300 ) {
 				$failed_metrics          = $this->response_metrics( $body ?? array() );
 				$failed_metrics['model'] = Database::text( $body['model'] ?? Post_Ingestion_Settings::model_id() );
-				AI_Metadata_Usage::record( $failed_metrics, $usage_context, 'metadata_generation', false, 'response_error', isset( $usage['input_tokens'], $usage['output_tokens'] ) && AI_Metadata_Usage::has_pricing( $failed_metrics['model'] ) );
+				AI_Metadata_Usage::record( $failed_metrics, $usage_context, 'metadata_generation', false, 'response_error', isset( $usage['input_tokens'], $usage['output_tokens'] ) && AI_Pricing::has_pricing( $failed_metrics['model'] ) );
 				return new WP_Error( 'ehrman_ingestion_response_error', __( 'The ingestion analysis service returned an error.', 'ehrman-blog-discovery' ) );
 			}
 			$metrics                = $this->response_metrics( $body );
@@ -99,7 +99,7 @@ final class Post_Ingestion_Analyzer {
 				: null;
 			$event_metrics          = $metrics;
 			$event_metrics['model'] = Database::text( $body['model'] ?? Post_Ingestion_Settings::model_id() );
-			AI_Metadata_Usage::record( $event_metrics, $usage_context, 'metadata_generation', is_array( $proposal ), is_array( $proposal ) ? '' : 'invalid_output', isset( $usage['input_tokens'], $usage['output_tokens'] ) && AI_Metadata_Usage::has_pricing( $event_metrics['model'] ) );
+			AI_Metadata_Usage::record( $event_metrics, $usage_context, 'metadata_generation', is_array( $proposal ), is_array( $proposal ) ? '' : 'invalid_output', isset( $usage['input_tokens'], $usage['output_tokens'] ) && AI_Pricing::has_pricing( $event_metrics['model'] ) );
 			if ( is_array( $proposal ) ) {
 				return array(
 					'proposal' => $proposal,
@@ -279,7 +279,7 @@ final class Post_Ingestion_Analyzer {
 		$output_tokens  = max( 0, Database::integer( $usage['output_tokens'] ?? null ) );
 		$reasoning      = min( $output_tokens, max( 0, Database::integer( $output_details['reasoning_tokens'] ?? null ) ) );
 		$model          = Database::text( $body['model'] ?? Post_Ingestion_Settings::model_id() );
-		$cost           = AI_Metadata_Usage::estimate_cost( $model, $input_tokens, $cached_tokens, $output_tokens, $write_tokens, $long_writes );
+		$cost           = AI_Pricing::estimate_cost( $model, $input_tokens, $cached_tokens, $output_tokens, $write_tokens, $long_writes );
 		return array(
 			'response_id'         => sanitize_text_field( Database::text( $body['id'] ?? null ) ),
 			'input_tokens'        => max( 0, $input_tokens ),

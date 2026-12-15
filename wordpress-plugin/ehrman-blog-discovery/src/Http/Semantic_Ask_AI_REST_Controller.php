@@ -71,7 +71,6 @@ final class Semantic_Ask_AI_REST_Controller {
 			Semantic_Search_Service::pipeline_version()
 		);
 		$broader       = $candidates['posts'];
-		$broader_count = count( $broader );
 		$refinement_id = AI_Requests::request_id();
 		$refinement    = $this->reviewer->review( $question, $broader, $refinement_id );
 		$broader       = Post_Visibility::filter_posts( $broader );

@@ -7,8 +7,6 @@
 
 namespace EhrmanBlogDiscovery;
 
-use DateTimeImmutable;
-use DateTimeZone;
 use RuntimeException;
 use Throwable;
 
@@ -97,13 +95,13 @@ final class Import_Database_Writer {
 
 		$category_slugs = array();
 		foreach ( $data['categories'] as $category ) {
-			$name = $this->clean( $category['name'] );
+			$name = Import_Values::clean( $category['name'] );
 			$this->insert_record(
 				$tables['categories'],
 				array(
 					'name'        => $name,
 					'slug'        => $this->unique_slug( $name, $category_slugs ),
-					'description' => $this->clean( $category['description'] ),
+					'description' => Import_Values::clean( $category['description'] ),
 				),
 				array( '%s', '%s', '%s' ),
 				"category {$name}"
@@ -117,14 +115,14 @@ final class Import_Database_Writer {
 
 		$used_slugs = array();
 		foreach ( $data['subject_areas'] as $position => $subject_area ) {
-			$name = $this->clean( $subject_area['name'] );
+			$name = Import_Values::clean( $subject_area['name'] );
 			$this->insert_record(
 				$tables['subject_areas'],
 				array(
 					'browse_path_id' => $path_id,
 					'name'           => $name,
 					'slug'           => $this->unique_slug( $name, $used_slugs ),
-					'description'    => $this->clean( $subject_area['description'] ),
+					'description'    => Import_Values::clean( $subject_area['description'] ),
 					'position'       => $position + 1,
 				),
 				array( '%d', '%s', '%s', '%s', '%d' ),
@@ -143,14 +141,14 @@ final class Import_Database_Writer {
 		$topic_slugs   = array();
 		$topic_aliases = array();
 		foreach ( $data['topics'] as $topic ) {
-			$name                   = $this->clean( $topic['name'] );
+			$name                   = Import_Values::clean( $topic['name'] );
 			$topic_aliases[ $name ] = $this->string_list( $topic['aliases'] ?? array() );
 			$this->insert_record(
 				$tables['topics'],
 				array(
 					'name'               => $name,
 					'slug'               => $this->unique_slug( $name, $topic_slugs ),
-					'description'        => $this->clean( $topic['description'] ),
+					'description'        => Import_Values::clean( $topic['description'] ),
 					'display_in_browser' => isset( $topic['displayInBrowser'] ) && false === $topic['displayInBrowser'] ? 0 : 1,
 				),
 				array( '%s', '%s', '%s', '%d' ),
@@ -158,7 +156,7 @@ final class Import_Database_Writer {
 			);
 			$topic_ids[ $name ] = (int) $wpdb->insert_id;
 			foreach ( $topic_aliases[ $name ] as $alias ) {
-				$normalized_alias = $this->normalize( $alias );
+				$normalized_alias = Import_Values::normalize( $alias );
 				if ( '' !== $normalized_alias ) {
 					$topic_alias_rows[] = array( $topic_ids[ $name ], $alias, $normalized_alias );
 				}
@@ -166,7 +164,7 @@ final class Import_Database_Writer {
 		}
 
 		foreach ( $data['topics'] as $topic ) {
-			$topic_name = $this->clean( $topic['name'] );
+			$topic_name = Import_Values::clean( $topic['name'] );
 			foreach ( $this->string_list( $topic['categories'] ) as $category_name ) {
 				$topic_category_rows[] = array(
 					$topic_ids[ $topic_name ],
@@ -179,7 +177,7 @@ final class Import_Database_Writer {
 		$keyword_labels = array();
 		foreach ( $data['posts'] as $post ) {
 			foreach ( $this->string_list( $post['secondaryKeywords'] ) as $keyword ) {
-				$normalized = $this->normalize( $keyword );
+				$normalized = Import_Values::normalize( $keyword );
 				if ( ! isset( $keyword_labels[ $normalized ] ) ) {
 					$keyword_labels[ $normalized ] = $keyword;
 				}
@@ -199,42 +197,42 @@ final class Import_Database_Writer {
 		}
 
 		foreach ( $data['posts'] as $post ) {
-			$date = $this->parse_date( $this->clean( $post['dateText'] ) );
+			$date = Import_Values::parse_date( Import_Values::clean( $post['dateText'] ) );
 			if ( null === $date ) {
 				throw new RuntimeException( 'A publication date became invalid after validation.' );
 			}
-			$url = $this->clean( $post['url'] );
+			$url = Import_Values::clean( $post['url'] );
 			$this->insert_record(
 				$tables['external_posts'],
 				array(
-					'source_wp_id'   => (int) $this->clean( $post['wpId'] ),
-					'title'          => $this->clean( $post['title'] ),
+					'source_wp_id'   => (int) Import_Values::clean( $post['wpId'] ),
+					'title'          => Import_Values::clean( $post['title'] ),
 					'url'            => $url,
 					'url_hash'       => hash( 'sha256', $url, true ),
-					'author'         => $this->clean( $post['author'] ),
+					'author'         => Import_Values::clean( $post['author'] ),
 					'date_text'      => $date['display'],
 					'published_at'   => $date['published'],
-					'description'    => $this->clean( $post['description'] ),
-					'search_summary' => $this->clean( $post['searchSummary'] ?? '' ),
+					'description'    => Import_Values::clean( $post['description'] ),
+					'search_summary' => Import_Values::clean( $post['searchSummary'] ?? '' ),
 				),
 				array( '%d', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s' ),
-				'post ' . $this->clean( $post['wpId'] )
+				'post ' . Import_Values::clean( $post['wpId'] )
 			);
 			$post_id = (int) $wpdb->insert_id;
 
 			foreach ( $this->string_list( $post['topics'] ) as $topic_name ) {
-				$normalized         = $this->normalize( $topic_name );
+				$normalized         = Import_Values::normalize( $topic_name );
 				$post_topic_rows[]  = array( $post_id, $topic_ids[ $topic_name ] );
 				$search_term_rows[] = array( $post_id, $topic_name, $normalized, 'topic', 6 );
 				foreach ( $topic_aliases[ $topic_name ] ?? array() as $alias ) {
-					$normalized_alias = $this->normalize( $alias );
+					$normalized_alias = Import_Values::normalize( $alias );
 					if ( '' !== $normalized_alias ) {
 						$search_term_rows[] = array( $post_id, $topic_name, $normalized_alias, 'alias', 6 );
 					}
 				}
 			}
 			foreach ( $this->string_list( $post['secondaryKeywords'] ) as $keyword ) {
-				$normalized          = $this->normalize( $keyword );
+				$normalized          = Import_Values::normalize( $keyword );
 				$post_keyword_rows[] = array( $post_id, $keyword_ids[ $normalized ] );
 				$search_term_rows[]  = array( $post_id, $keyword, $normalized, 'secondary', 3 );
 			}
@@ -421,32 +419,10 @@ final class Import_Database_Writer {
 
 		return array_values(
 			array_filter(
-				array_map( fn( $item ): string => $this->clean( $item ), $value ),
+				array_map( Import_Values::clean( ... ), $value ),
 				static fn( string $item ): bool => '' !== $item
 			)
 		);
-	}
-
-	/**
-	 * Converts a scalar-like value to a trimmed string.
-	 *
-	 * @param mixed $value Value to clean.
-	 * @return string Cleaned value.
-	 */
-	private function clean( $value ): string {
-		return is_scalar( $value ) ? trim( (string) $value ) : '';
-	}
-
-	/**
-	 * Normalizes text for case-insensitive matching and uniqueness checks.
-	 *
-	 * @param mixed $value Value to normalize.
-	 * @return string Normalized text.
-	 */
-	private function normalize( $value ): string {
-		$text = strtolower( str_replace( '&', ' and ', $this->clean( $value ) ) );
-		$text = trim( (string) preg_replace( '/[^a-z0-9]+/', ' ', $text ) );
-		return (string) preg_replace( '/\s+/', ' ', $text );
 	}
 
 	/**
@@ -457,7 +433,7 @@ final class Import_Database_Writer {
 	 * @return string Unique slug.
 	 */
 	private function unique_slug( string $name, array &$used ): string {
-		$base   = $this->slugify( $name );
+		$base   = Import_Values::slugify( $name );
 		$slug   = $base;
 		$suffix = 2;
 		while ( isset( $used[ $slug ] ) ) {
@@ -466,40 +442,5 @@ final class Import_Database_Writer {
 		}
 		$used[ $slug ] = true;
 		return $slug;
-	}
-
-	/**
-	 * Converts a name to a stable import slug.
-	 *
-	 * @param string $name Name to slugify.
-	 * @return string Stable slug.
-	 */
-	private function slugify( string $name ): string {
-		$normalized = $this->normalize( $name );
-		return '' === $normalized ? 'item' : str_replace( ' ', '-', $normalized );
-	}
-
-	/**
-	 * Parses a publication date into display and database formats.
-	 *
-	 * @param string $text Source date text.
-	 * @return array{display:string,published:string}|null Parsed date, or null.
-	 */
-	private function parse_date( string $text ): ?array {
-		try {
-			$date = new DateTimeImmutable( $text, new DateTimeZone( 'UTC' ) );
-		} catch ( \Exception $error ) {
-			return null;
-		}
-
-		$issues = DateTimeImmutable::getLastErrors();
-		if ( is_array( $issues ) && ( $issues['warning_count'] > 0 || $issues['error_count'] > 0 ) ) {
-			return null;
-		}
-
-		return array(
-			'display'   => str_contains( $text, 'T' ) ? $date->format( 'F j, Y' ) : $text,
-			'published' => $date->format( 'Y-m-d' ) . ' 00:00:00',
-		);
 	}
 }

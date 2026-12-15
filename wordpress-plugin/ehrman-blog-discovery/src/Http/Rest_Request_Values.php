@@ -23,7 +23,7 @@ final class Rest_Request_Values {
 		return function_exists( 'mb_substr' ) ? mb_substr( $text, 0, 800 ) : substr( $text, 0, 800 );
 	}
 
-	/** Returns a non-identifying request-address value for short-lived rate limiting. */
+	/** Returns the sanitized client address. The rate limiter hashes it before storage. */
 	public static function request_address(): string {
 		$address = isset( $_SERVER['REMOTE_ADDR'] ) && is_scalar( $_SERVER['REMOTE_ADDR'] )
 			? sanitize_text_field( wp_unslash( (string) $_SERVER['REMOTE_ADDR'] ) )

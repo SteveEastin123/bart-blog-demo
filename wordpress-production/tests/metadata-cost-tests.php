@@ -4,6 +4,7 @@
 use EhrmanBlogDiscovery\AI_Cost_Report;
 use EhrmanBlogDiscovery\AI_Cost_Renderer;
 use EhrmanBlogDiscovery\AI_Metadata_Usage;
+use EhrmanBlogDiscovery\AI_Pricing;
 use EhrmanBlogDiscovery\AI_Analytics_Request;
 use EhrmanBlogDiscovery\AI_Analytics_Exporter;
 use EhrmanBlogDiscovery\AI_Analytics_Reset_Handler;
@@ -16,10 +17,10 @@ use EhrmanBlogDiscovery\Post_Ingestion_Analyzer;
 
 ( static function () use ( $wpdb, $tables, $assert, $assert_same ) {
 	foreach ( array( 'gpt-6.2-sol', 'gpt-6.2', 'gpt-6.2-sol-2026-11-19', 'gpt-5.6-sol', 'gpt-5.6' ) as $model ) {
-		$assert( AI_Metadata_Usage::has_pricing( $model ), 'Known metadata model has no pricing: ' . $model );
+		$assert( AI_Pricing::has_pricing( $model ), 'Known metadata model has no pricing: ' . $model );
 	}
-	$assert( ! AI_Metadata_Usage::has_pricing( 'gpt-6.2-sol-unknown' ), 'An unknown model was assigned known pricing.' );
-	$assert_same( 0.0, AI_Metadata_Usage::estimate_cost( 'unknown', 100, 0, 20 ), 'Unknown pricing invented a charge.' );
+	$assert( ! AI_Pricing::has_pricing( 'gpt-6.2-sol-unknown' ), 'An unknown model was assigned known pricing.' );
+	$assert_same( 0.0, AI_Pricing::estimate_cost( 'unknown', 100, 0, 20 ), 'Unknown pricing invented a charge.' );
 	foreach ( array(
 		array( 100000, 0, 1000, 0, 0, 0.21 ),
 		array( 100000, 100000, 0, 0, 0, 0.01 ),
@@ -31,10 +32,10 @@ use EhrmanBlogDiscovery\Post_Ingestion_Analyzer;
 		array( 100, 150, 0, 150, 200, 0.00001 ),
 		array( -100, -50, -20, -30, -10, 0.0 ),
 	) as $case ) {
-		$actual = AI_Metadata_Usage::estimate_cost( 'gpt-6.2-sol', $case[0], $case[1], $case[2], $case[3], $case[4] );
+		$actual = AI_Pricing::estimate_cost( 'gpt-6.2-sol', $case[0], $case[1], $case[2], $case[3], $case[4] );
 		$assert( abs( $actual - $case[5] ) < 0.000000001, 'GPT-6.2 pricing failed: ' . wp_json_encode( $case ) );
 	}
-	$assert( abs( AI_Metadata_Usage::estimate_cost( 'gpt-5.6-sol', 100000, 50000, 1000, 30000, 10000 ) - 0.32 ) < 0.000000001, 'GPT-5.6 fallback rates changed.' );
+	$assert( abs( AI_Pricing::estimate_cost( 'gpt-5.6-sol', 100000, 50000, 1000, 30000, 10000 ) - 0.32 ) < 0.000000001, 'GPT-5.6 fallback rates changed.' );
 	$metrics_method = new ReflectionMethod( Post_Ingestion_Analyzer::class, 'response_metrics' );
 	$pricing_metrics = $metrics_method->invoke( new Post_Ingestion_Analyzer(), array(
 		'id' => 'fixture-gpt62', 'model' => 'gpt-6.2-sol',
@@ -88,7 +89,7 @@ use EhrmanBlogDiscovery\Post_Ingestion_Analyzer;
 		array( 'input_tokens' => 50, 'total_tokens' => 0 ),
 		array(),
 	) ), 'Token totals double-counted cached/reasoning subsets or lost legacy totals.' );
-	$filters = array( 'search' => $marker, 'date_from' => '', 'date_to' => '', 'zero_results' => '' );
+	$filters = array( 'date_from' => '', 'date_to' => '', 'zero_results' => '' );
 	$baseline = $report->overview( $filters );
 	$store = new Post_Ingestion_Repository();
 	$calls = 0;
@@ -209,7 +210,7 @@ use EhrmanBlogDiscovery\Post_Ingestion_Analyzer;
 		$assert_same( 2, $xpath->query( '//table[@data-ebd-metadata-runs]//details//li[strong="Post vector" and contains(., "$0.00000100")]' )->length, 'Vector detail costs lost their precision or were removed with the cards.' );
 		$assert( strpos( $html, 'Totals and averages are incomplete' ) < strpos( $html, 'data-ebd-metadata-runs' ), 'Unknown-cost warning is hidden below the detail table.' );
 		$assert( str_contains( $html, 'data-ebd-metadata-tokens' ) && str_contains( $html, '400 in; 0 cached; 0 written; 60 out; 0 reasoning' ), 'Expandable token summary is missing or incorrect.' );
-		$empty_html = $render( array_merge( $filters, array( 'search' => $marker . '-no-match' ) ) );
+		$empty_html = $render( array_merge( $filters, array( 'date_to' => '2000-01-01' ) ) );
 		$assert_same( array( '$0.0000', '0.000' . html_entity_decode( '&cent;', ENT_QUOTES, 'UTF-8' ), '0' ), array_values( $cards( $empty_html ) ), 'Empty metadata filters did not return three zero cards.' );
 		$assert( str_contains( $empty_html, 'No metadata runs match these filters.' ), 'Empty-state detail table was lost.' );
 
@@ -252,11 +253,11 @@ use EhrmanBlogDiscovery\Post_Ingestion_Analyzer;
 		foreach ( array( '2026-11-01 03:59:59', '2026-11-01 04:00:00', '2026-11-02 04:59:59', '2026-11-02 05:00:00' ) as $date ) {
 			AI_Metadata_Usage::record( array( 'model' => 'gpt-5.6-sol', 'estimated_cost_usd' => 0.01 ), array_merge( $boundary, array( 'created_at' => $date ) ), 'metadata_generation', true, '', true );
 		}
-		$assert_same( 2, count( $report->metadata( array( 'date_from' => '2026-11-01', 'date_to' => '2026-11-01', 'search' => $marker . '-boundary' ) ) ), 'Eastern date filtering mishandled DST midnight.' );
-		$filtered_cards = $cards( $render( array_merge( $filters, array( 'date_from' => '2026-11-01', 'date_to' => '2026-11-01', 'search' => $marker . '-boundary' ) ) ) );
-		$assert_same( '$0.0200', $filtered_cards['Total estimated cost'], 'Card totals ignored the date or post-title filter.' );
+		$assert_same( 2, count( $report->metadata( array( 'date_from' => '2026-11-01', 'date_to' => '2026-11-01' ) ) ), 'Eastern date filtering mishandled DST midnight.' );
+		$filtered_cards = $cards( $render( array_merge( $filters, array( 'date_from' => '2026-11-01', 'date_to' => '2026-11-01' ) ) ) );
+		$assert_same( '$0.0200', $filtered_cards['Total estimated cost'], 'Card totals ignored the date filter.' );
 		$assert_same( '1', $filtered_cards['Generation runs'], 'Filtered attempts were counted as separate runs.' );
-		$assert_same( array(), $report->metadata( array( 'search' => "%' OR 1=1 --" ) ), 'Title filtering was not escaped.' );
+		$assert_same( $report->metadata( $filters ), $report->metadata( array( 'search' => 'not-a-post' ) ), 'Retired title filter still limits metadata costs.' );
 
 		$stream = fopen( 'php://temp', 'w+' );
 		( new AI_Analytics_Exporter() )->write_metadata( $stream, $filters );

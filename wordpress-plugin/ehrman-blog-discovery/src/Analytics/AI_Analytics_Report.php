@@ -41,6 +41,7 @@ final class AI_Analytics_Report {
 		);
 
 		return array(
+			'unknown'             => $this->row_integer_sum( $events, 'unknown_costs' ),
 			'questions'           => $questions,
 			'refinements'         => $refinement_count,
 			'uncached_stages'     => $uncached_stages,
@@ -64,24 +65,18 @@ final class AI_Analytics_Report {
 	/**
 	 * Returns cost summaries for today, this month, and all retained data.
 	 *
+	 * @param list<array<string,mixed>> $requests    All retained questions, before dashboard filters.
+	 * @param list<array<string,mixed>> $refinements All retained reviews.
 	 * @return array<string,array<string,int|float>> Cost summaries by period.
 	 */
-	public function periods(): array {
-		$filters     = array(
-			'date_from'    => '',
-			'date_to'      => '',
-			'search'       => '',
-			'zero_results' => '',
-		);
-		$requests    = AI_Requests::analytics( $filters, 1, 0 )['rows'];
-		$refinements = AI_Refinements::recent( 0 );
-		$now         = new \DateTimeImmutable( 'now', new \DateTimeZone( self::DISPLAY_TIMEZONE ) );
-		$periods     = array(
+	public function periods( array $requests, array $refinements ): array {
+		$now     = new \DateTimeImmutable( 'now', new \DateTimeZone( self::DISPLAY_TIMEZONE ) );
+		$periods = array(
 			__( 'Today', 'ehrman-blog-discovery' )        => $this->utc_datetime( $now->setTime( 0, 0 ) ),
 			__( 'This month', 'ehrman-blog-discovery' )   => $this->utc_datetime( $now->modify( 'first day of this month' )->setTime( 0, 0 ) ),
 			__( 'All retained', 'ehrman-blog-discovery' ) => '',
 		);
-		$rows        = array();
+		$rows    = array();
 		foreach ( $periods as $label => $start ) {
 			$request_period = array_values( array_filter( $requests, static fn( array $row ): bool => '' === $start || Database::text( $row['created_at'] ?? '' ) >= $start ) );
 			$request_ids    = array_fill_keys( array_map( static fn( array $row ): string => Database::text( $row['request_id'] ?? '' ), $request_period ), true );

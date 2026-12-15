@@ -7,8 +7,6 @@
 
 namespace EhrmanBlogDiscovery;
 
-use DateTimeImmutable;
-use DateTimeZone;
 use RuntimeException;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -46,7 +44,7 @@ final class Import_Data_Validator {
 				$errors[] = "Category record {$index} is not an object.";
 				continue;
 			}
-			$name = $this->clean( $category['name'] ?? '' );
+			$name = Import_Values::clean( $category['name'] ?? '' );
 			$this->require_string_field( $category, 'description', "category {$name}", $errors );
 			$order                    = $this->validate_string_list( $category['topicOrder'] ?? null, "category {$name} topicOrder", $errors );
 			$category_orders[ $name ] = array_flip( $order );
@@ -59,7 +57,7 @@ final class Import_Data_Validator {
 
 		$canonical_topic_labels = array();
 		foreach ( array_keys( $topic_names ) as $topic_name ) {
-			$canonical_topic_labels[ $this->normalize( $topic_name ) ] = $topic_name;
+			$canonical_topic_labels[ Import_Values::normalize( $topic_name ) ] = $topic_name;
 		}
 		$topic_alias_owners = array();
 		foreach ( $data['topics'] as $index => $topic ) {
@@ -67,14 +65,14 @@ final class Import_Data_Validator {
 				$errors[] = "Topic record {$index} is not an object.";
 				continue;
 			}
-			$name = $this->clean( $topic['name'] ?? '' );
+			$name = Import_Values::clean( $topic['name'] ?? '' );
 			$this->require_string_field( $topic, 'description', "topic {$name}", $errors );
 			if ( isset( $topic['displayInBrowser'] ) && ! is_bool( $topic['displayInBrowser'] ) ) {
 				$errors[] = "Topic {$name} has a non-boolean displayInBrowser value.";
 			}
 			$aliases = $this->validate_string_list( $topic['aliases'] ?? array(), "topic {$name} aliases", $errors, true );
 			foreach ( $aliases as $alias ) {
-				$normalized_alias = $this->normalize( $alias );
+				$normalized_alias = Import_Values::normalize( $alias );
 				if ( '' === $normalized_alias || $this->length( $alias ) > 191 || $this->length( $normalized_alias ) > 191 ) {
 					$errors[] = "Topic {$name} contains an invalid alias {$alias}.";
 					continue;
@@ -115,7 +113,7 @@ final class Import_Data_Validator {
 				$errors[] = "Browse Topics repeats subject area {$name}.";
 			}
 			$subject_names[ $name ] = true;
-			$slug                   = $this->slugify( $name );
+			$slug                   = Import_Values::slugify( $name );
 			if ( isset( $subject_slugs[ $slug ] ) ) {
 				$errors[] = "Browse Topics has a subject-area slug collision for {$name}.";
 			}
@@ -171,7 +169,7 @@ final class Import_Data_Validator {
 			if ( $this->length( $author ) > 191 ) {
 				$errors[] = "{$context} author exceeds 191 characters.";
 			}
-			if ( $this->length( $date_text ) > 64 || null === $this->parse_date( $date_text ) ) {
+			if ( $this->length( $date_text ) > 64 || null === Import_Values::parse_date( $date_text ) ) {
 				$errors[] = "{$context} has an invalid publication date {$date_text}.";
 			}
 
@@ -184,7 +182,7 @@ final class Import_Data_Validator {
 
 			$keywords = $this->validate_string_list( $post['secondaryKeywords'] ?? null, "{$context} secondaryKeywords", $errors, true );
 			foreach ( $keywords as $keyword ) {
-				$normalized = $this->normalize( $keyword );
+				$normalized = Import_Values::normalize( $keyword );
 				if ( '' === $normalized || $this->length( $keyword ) > 191 || $this->length( $normalized ) > 191 ) {
 					$errors[] = "{$context} contains an invalid secondary keyword {$keyword}.";
 				}
@@ -220,7 +218,7 @@ final class Import_Data_Validator {
 				$errors[] = "Duplicate {$type} name {$name}.";
 			}
 			$names[ $name ] = $record;
-			if ( $this->length( $name ) > 191 || $this->length( $this->normalize( $name ) ) > 191 ) {
+			if ( $this->length( $name ) > 191 || $this->length( Import_Values::normalize( $name ) ) > 191 ) {
 				$errors[] = ucfirst( $type ) . " name {$name} exceeds the supported length.";
 			}
 		}
@@ -255,7 +253,7 @@ final class Import_Data_Validator {
 	private function assert_unique_slugs( array $names, string $type, array &$errors ): void {
 		$slugs = array();
 		foreach ( $names as $name ) {
-			$slug = $this->slugify( $name );
+			$slug = Import_Values::slugify( $name );
 			if ( '' === $slug ) {
 				$errors[] = ucfirst( $type ) . " {$name} produces an empty slug.";
 			} elseif ( isset( $slugs[ $slug ] ) ) {
@@ -287,7 +285,7 @@ final class Import_Data_Validator {
 				continue;
 			}
 			$item = trim( $raw_value );
-			$key  = $use_normalized_key ? $this->normalize( $item ) : strtolower( $item );
+			$key  = $use_normalized_key ? Import_Values::normalize( $item ) : strtolower( $item );
 			if ( isset( $seen[ $key ] ) ) {
 				$errors[] = "{$context} repeats {$item}.";
 				continue;
@@ -310,7 +308,7 @@ final class Import_Data_Validator {
 			$errors[] = "{$context} must be a string.";
 			return '';
 		}
-		$clean = $this->clean( $value );
+		$clean = Import_Values::clean( $value );
 		if ( '' === $clean ) {
 			$errors[] = "{$context} is required.";
 		}
@@ -329,58 +327,6 @@ final class Import_Data_Validator {
 		if ( ! array_key_exists( $field, $record ) || ! is_string( $record[ $field ] ) ) {
 			$errors[] = "The {$field} field for {$context} must be a string.";
 		}
-	}
-
-	/**
-	 * Clean a source value.
-	 *
-	 * @param mixed $value Value to clean.
-	 */
-	private function clean( $value ): string {
-		return is_scalar( $value ) ? trim( (string) $value ) : '';
-	}
-
-	/**
-	 * Normalize a source value for comparison.
-	 *
-	 * @param mixed $value Value to normalize.
-	 */
-	private function normalize( $value ): string {
-		$text = strtolower( str_replace( '&', ' and ', $this->clean( $value ) ) );
-		$text = trim( (string) preg_replace( '/[^a-z0-9]+/', ' ', $text ) );
-		return (string) preg_replace( '/\s+/', ' ', $text );
-	}
-
-	/**
-	 * Convert a name to a source-data slug.
-	 *
-	 * @param string $name Name to slugify.
-	 */
-	private function slugify( string $name ): string {
-		$normalized = $this->normalize( $name );
-		return '' === $normalized ? 'item' : str_replace( ' ', '-', $normalized );
-	}
-
-	/**
-	 * Parse a source date.
-	 *
-	 * @param string $text Source date text.
-	 * @return array{display:string,published:string}|null Parsed date, or null.
-	 */
-	private function parse_date( string $text ): ?array {
-		try {
-			$date = new DateTimeImmutable( $text, new DateTimeZone( 'UTC' ) );
-		} catch ( \Exception $error ) {
-			return null;
-		}
-		$issues = DateTimeImmutable::getLastErrors();
-		if ( is_array( $issues ) && ( $issues['warning_count'] > 0 || $issues['error_count'] > 0 ) ) {
-			return null;
-		}
-		return array(
-			'display'   => str_contains( $text, 'T' ) ? $date->format( 'F j, Y' ) : $text,
-			'published' => $date->format( 'Y-m-d' ) . ' 00:00:00',
-		);
 	}
 
 	/**

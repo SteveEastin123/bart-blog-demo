@@ -125,6 +125,8 @@ final class Search_Suggestion_Service {
 			array_push( $params, ...$selected_normalized );
 		}
 
+		// A category opened without a query shows all its terms. With selected terms,
+		// fetch extra candidates before recalculating distinct post counts and returning the top 48.
 		$limit = '' !== $category_slug && '' === $query_normalized && empty( $selected ) && '' === $topic_slug
 			? ''
 			: ( ! empty( $selected ) ? ' LIMIT 192' : ' LIMIT 48' );

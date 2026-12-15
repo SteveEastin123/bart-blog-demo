@@ -76,7 +76,7 @@ final class AI_Refinements {
 		$scope     = AI_Analytics_Scope::where();
 		$limit_sql = $limit > 0 ? ' LIMIT ' . max( 1, $limit ) : '';
 		$sql       = Database::client()->prepare(
-			'SELECT r.*,u.response_id,u.service_tier,u.pricing_version,'
+			'SELECT r.*,u.response_id,u.service_tier,u.pricing_version,u.unknown_costs,'
 			. 'COALESCE(u.input_tokens,r.input_tokens) input_tokens,'
 			. 'COALESCE(u.cached_input_tokens,r.cached_input_tokens) cached_input_tokens,'
 			. 'COALESCE(u.cache_write_tokens,0) cache_write_tokens,'
@@ -86,6 +86,8 @@ final class AI_Refinements {
 			. 'COALESCE(u.estimated_cost_usd,r.estimated_cost_usd) estimated_cost_usd '
 			. 'FROM %i r LEFT JOIN ('
 			. 'SELECT request_id,MAX(response_id) response_id,MAX(service_tier) service_tier,'
+			// Only new explicit unknowns count: older usage rows predate cost_known.
+			. 'SUM(pricing_version=%s) unknown_costs,'
 			. 'MAX(pricing_version) pricing_version,SUM(input_tokens) input_tokens,'
 			. 'SUM(cached_input_tokens) cached_input_tokens,SUM(cache_write_tokens) cache_write_tokens,'
 			. 'SUM(output_tokens) output_tokens,SUM(reasoning_tokens) reasoning_tokens,'
@@ -94,10 +96,11 @@ final class AI_Refinements {
 			. ') u ON u.request_id=r.refinement_id WHERE r.request_id IN ('
 			. "SELECT r.request_id FROM %i r WHERE {$scope}) ORDER BY r.id DESC",
 			$tables['ai_refinements'],
+			AI_Pricing::UNKNOWN,
 			$tables['ai_usage'],
 			$tables['ai_requests']
 		);
-		$sql      .= $limit_sql;
+		$sql .= $limit_sql;
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Identifiers and scope are internal; the optional limit is an integer.
 		return Database::associative_rows( Database::client()->get_results( $sql, ARRAY_A ) );
 	}

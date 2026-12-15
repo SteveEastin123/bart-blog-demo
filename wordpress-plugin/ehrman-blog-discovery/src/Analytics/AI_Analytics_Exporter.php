@@ -40,7 +40,7 @@ final class AI_Analytics_Exporter {
 	 * Writes per-attempt metadata costs, retaining unknown and historical markers.
 	 *
 	 * @param resource             $output  Writable CSV stream.
-	 * @param array<string,string> $filters Sanitized dates and post-title filter.
+	 * @param array<string,string> $filters Sanitized dates.
 	 */
 	public function write_metadata( $output, array $filters ): void {
 		$this->write_row( $output, array( 'Date (Eastern)', 'Run ID', 'Post ID', 'Post title', 'Stage', 'Model', 'Status', 'Estimated cost USD', 'Cost known', 'Input tokens', 'Cached input tokens', 'Output tokens', 'Historical snapshot', 'Pricing version' ) );
@@ -115,9 +115,9 @@ final class AI_Analytics_Exporter {
 					Database::text( $row['request_id'] ?? '' ),
 					Database::text( $row['question'] ?? '' ),
 					1 === Database::integer( $row['result_recorded'] ?? 0 ) ? Database::integer( $row['result_count'] ?? 0 ) : '',
-					Database::text( $usage['total_cost'] ?? 0 ),
+					! empty( $usage['unknown'] ) ? '' : Database::text( $usage['total_cost'] ?? 0 ),
 					Database::text( $usage['initial_cost'] ?? 0 ),
-					Database::text( $usage['refinement_cost'] ?? 0 ),
+					! empty( $usage['unknown'] ) ? '' : Database::text( $usage['refinement_cost'] ?? 0 ),
 					Database::integer( $usage['total_tokens'] ?? 0 ),
 					Database::integer( $usage['input_tokens'] ?? 0 ),
 					Database::integer( $usage['cached_input_tokens'] ?? 0 ),

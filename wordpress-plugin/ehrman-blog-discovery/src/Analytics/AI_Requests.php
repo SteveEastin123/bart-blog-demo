@@ -95,11 +95,8 @@ final class AI_Requests {
 	 * @return array{rows:list<array<string,mixed>>,total:int}
 	 */
 	public static function analytics( array $filters, int $page = 1, int $per_page = 50 ): array {
-		$filters['date_from_utc'] = self::eastern_boundary( $filters['date_from'] ?? '', false );
-		$filters['date_to_utc']   = self::eastern_boundary( $filters['date_to'] ?? '', true );
-		$rows                     = self::rows();
-		$filtered                 = array_values( array_filter( $rows, static fn( array $row ): bool => self::matches( $row, $filters ) ) );
-		$total                    = count( $filtered );
+		$filtered = self::filtered_rows( self::rows(), $filters );
+		$total    = count( $filtered );
 		if ( 0 < $per_page ) {
 			$filtered = array_slice( $filtered, ( max( 1, $page ) - 1 ) * $per_page, $per_page );
 		}
@@ -110,11 +107,24 @@ final class AI_Requests {
 	}
 
 	/**
+	 * Filters an existing snapshot so the dashboard can reuse it for its unfiltered period totals.
+	 *
+	 * @param list<array<string,mixed>> $rows Retained questions.
+	 * @param array<string,string>      $filters Administrator filters.
+	 * @return list<array<string,mixed>> Matching questions.
+	 */
+	public static function filtered_rows( array $rows, array $filters ): array {
+		$filters['date_from_utc'] = self::eastern_boundary( $filters['date_from'] ?? '', false );
+		$filters['date_to_utc']   = self::eastern_boundary( $filters['date_to'] ?? '', true );
+		return array_values( array_filter( $rows, static fn( array $row ): bool => self::matches( $row, $filters ) ) );
+	}
+
+	/**
 	 * Loads active-method requests with embedding usage, before display pagination.
 	 *
 	 * @return list<array<string,mixed>> Request rows.
 	 */
-	private static function rows(): array {
+	public static function rows(): array {
 		$wpdb   = Database::client();
 		$tables = Database::tables();
 		$usage  = "SELECT request_id,MAX(response_id) response_id,MAX(model) usage_model,MAX(service_tier) service_tier,MAX(pricing_version) pricing_version,SUM(input_tokens) input_tokens,SUM(cached_input_tokens) cached_input_tokens,SUM(cache_write_tokens) cache_write_tokens,SUM(output_tokens) output_tokens,SUM(reasoning_tokens) reasoning_tokens,SUM(total_tokens) total_tokens,SUM(estimated_cost_usd) estimated_cost_usd FROM {$tables['ai_usage']} WHERE request_id<>'' GROUP BY request_id";
@@ -141,9 +151,7 @@ final class AI_Requests {
 		if ( '' !== ( $filters['date_to_utc'] ?? '' ) && $created > $filters['date_to_utc'] ) {
 			return false;
 		}
-		$needle   = Search_Service::normalize( $filters['search'] ?? '' );
-		$haystack = Search_Service::normalize( Database::text( $row['question'] ?? '' ) );
-		return '' === $needle || str_contains( $haystack, $needle );
+		return true;
 	}
 
 	/**

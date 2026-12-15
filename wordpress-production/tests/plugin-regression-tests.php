@@ -46,6 +46,15 @@ $assert_same = static function ( $expected, $actual, string $message ) use ( $as
 $wpdb   = Database::client();
 $tables = Database::tables();
 
+/* Validation and persistence share stable source names, slugs and UTC publication dates. */
+$assert_same( '', EhrmanBlogDiscovery\Import_Values::clean( array() ), 'Non-scalar import values must not become text.' );
+$assert_same( 'Paul & Luke', EhrmanBlogDiscovery\Import_Values::clean( ' Paul & Luke ' ), 'Import trimming changed.' );
+$assert_same( 'paul and luke', EhrmanBlogDiscovery\Import_Values::normalize( ' Paul & Luke! ' ), 'Import name normalization changed.' );
+$assert_same( 'paul-and-luke', EhrmanBlogDiscovery\Import_Values::slugify( 'Paul & Luke!' ), 'Import slug changed.' );
+$assert_same( 'item', EhrmanBlogDiscovery\Import_Values::slugify( '!!!' ), 'Empty import slug fallback changed.' );
+$assert_same( null, EhrmanBlogDiscovery\Import_Values::parse_date( '2026-02-29' ), 'Invalid source date accepted.' );
+$assert_same( array( 'display' => 'February 29, 2024', 'published' => '2024-02-29 00:00:00' ), EhrmanBlogDiscovery\Import_Values::parse_date( '2024-02-29T12:00:00Z' ), 'UTC import date changed.' );
+
 /* Retiring the browser importer must retain read-only status and CLI installation. */
 $assert_same( false, has_action( 'admin_post_ehrman_discovery_import' ), 'The retired browser import action is registered.' );
 $assert_same( false, has_action( 'admin_post_nopriv_ehrman_discovery_import' ), 'The retired import action is available anonymously.' );
@@ -205,7 +214,7 @@ try {
 	$assert( ! array_key_exists( 'feedback', $analytics_filters ), 'The retired analytics feedback filter was retained.' );
 	$assert_same( '', $analytics_filters['date_from'], 'An invalid analytics start date was retained.' );
 	$assert_same( '2026-09-18', $analytics_filters['date_to'], 'A valid analytics end date was discarded.' );
-	$assert_same( '', $analytics_filters['search'], 'The retired analytics text filter was retained.' );
+	$assert( ! array_key_exists( 'search', $analytics_filters ), 'The retired analytics text filter was retained.' );
 	$assert_same( '1', $analytics_filters['zero_results'], 'The analytics zero-results filter was discarded.' );
 } finally {
 	$_GET = $original_get;
@@ -888,10 +897,7 @@ $review_candidates = array(
 		'summary' => 'Provides useful related context.',
 	),
 );
-$review_cache_key  = 'ebd_ai_refine_' . hash(
-	'sha256',
-	Search_Service::normalize( $review_question ) . '|' . (string) wp_json_encode( $review_candidates ) . '|' . $review_model . '|' . AI_Candidate_Reviewer::prompt_version() . '|' . AI_Usage::cache_version()
-);
+$review_cache_key = EhrmanBlogDiscovery\AI_Search_Cache::review_key( $review_question, (string) wp_json_encode( $review_candidates ), $review_model );
 set_transient(
 	$review_cache_key,
 	array(
@@ -962,8 +968,23 @@ $assert_same( 1, $analytics['cache_hits'], 'Analytics cache hits were counted in
 $assert_same( 360, $analytics['total_tokens'], 'Analytics tokens were totaled incorrectly.' );
 
 require __DIR__ . '/ask-ai-cleanup-tests.php';
-require __DIR__ . '/analytics-dashboard-tests.php';
-require __DIR__ . '/metadata-cost-tests.php';
+// Keep history and reset tests independent of existing site data and retired text filters.
+$analytics_tables = array();
+try {
+	foreach ( array( 'ai_requests', 'ai_refinements', 'ai_usage', 'ingestion_drafts' ) as $name ) {
+		$table = $tables[ $name ];
+		$schema = $wpdb->get_row( "SHOW CREATE TABLE $table", ARRAY_N );
+		$assert( is_array( $schema ), "Missing test schema: $name." );
+		$assert( false !== $wpdb->query( str_replace( 'CREATE TABLE', 'CREATE TEMPORARY TABLE', $schema[1] ) ), "Failed to isolate $name." );
+		$analytics_tables[] = $table;
+	}
+	require __DIR__ . '/analytics-dashboard-tests.php';
+	require __DIR__ . '/metadata-cost-tests.php';
+} finally {
+	foreach ( $analytics_tables as $table ) {
+		$wpdb->query( "DROP TEMPORARY TABLE IF EXISTS $table" );
+	}
+}
 require __DIR__ . '/post-ingestion-page-tests.php';
 require __DIR__ . '/post-ingestion-worklist-tests.php';
 require __DIR__ . '/post-ingestion-lifecycle-tests.php';

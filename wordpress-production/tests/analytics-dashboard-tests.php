@@ -10,20 +10,20 @@ use EhrmanBlogDiscovery\AI_Analytics_Reset_Handler;
 use EhrmanBlogDiscovery\AI_Cost_Renderer;
 use EhrmanBlogDiscovery\AI_Refinements;
 use EhrmanBlogDiscovery\AI_Requests;
+use EhrmanBlogDiscovery\AI_Usage;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit( 1 );
 }
 
 $marker = 'analytics-regression-' . wp_generate_uuid4();
-$filters = array( 'search' => $marker, 'date_from' => '', 'date_to' => '', 'zero_results' => '' );
+$filters = array( 'date_from' => '', 'date_to' => '', 'zero_results' => '' );
 $legacy_feedback_table = $wpdb->prefix . 'ehrman_ai_feedback';
 $has_legacy_feedback = EhrmanBlogDiscovery\Database::table_exists( $legacy_feedback_table );
 $builder = new AI_Analytics_Report();
 $exporter = new AI_Analytics_Exporter();
 $saved_get = $_GET;
 $saved_user = get_current_user_id();
-$baseline_periods = $builder->periods();
 $dashboard_dom = static function ( string $markup ): DOMXPath {
 	$document = new DOMDocument();
 	$previous_errors = libxml_use_internal_errors( true );
@@ -128,8 +128,42 @@ try {
 	$assert_same( 3, $page_two['total'], 'Pagination changed the total count.' );
 	$assert_same( 1, count( $page_two['rows'] ), 'Pagination returned the wrong row count.' );
 	$assert_same( array(), array_intersect( array_column( $page_one['rows'], 'request_id' ), array_column( $page_two['rows'], 'request_id' ) ), 'Question pages overlap.' );
-	$periods = $builder->periods();
-	$assert( abs( $periods['All retained']['total_cost'] - $baseline_periods['All retained']['total_cost'] - 0.012 ) < 0.0000001, 'Period totals include archived or index costs.' );
+	$periods = $builder->periods( AI_Requests::rows(), AI_Refinements::recent( 0 ) );
+	$assert( abs( $periods['All retained']['total_cost'] - 0.012 ) < 0.0000001, 'Period totals include archived or index costs.' );
+
+	$wpdb->query( 'SAVEPOINT analytics_pricing' );
+	try {
+		$tokens = array( 'input_tokens' => 1000, 'input_tokens_details' => array( 'cached_tokens' => 200 ), 'output_tokens' => 100 );
+		foreach ( array( 'gpt-5.4-mini' => 0.001065, 'gpt-5.4-mini-2026-03-17' => 0.001065, 'gpt-6.2-sol' => 0.00262, 'gpt-5.6-sol' => 0.00528 ) as $model => $expected ) {
+			$metrics = AI_Usage::response_metrics( array( 'model' => $model, 'usage' => $tokens ) );
+			$assert( abs( $metrics['estimated_cost_usd'] - $expected ) < 0.000000001, "Review pricing is wrong for $model." );
+		}
+		$wpdb->delete( $tables['ai_usage'], array( 'request_id' => $review_ids['paid'] ) );
+		AI_Usage::record_response( array( 'model' => 'unpriced-test', 'usage' => $tokens ), true, '', $review_ids['paid'] );
+		$unknown = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE request_id=%s', $tables['ai_usage'], $review_ids['paid'] ), ARRAY_A );
+		$assert_same( 0, (int) $unknown['cost_known'], 'An unrecognized review model was priced.' );
+		$assert_same( 0.0, (float) $unknown['estimated_cost_usd'], 'Unrecognized model was charged at default rates.' );
+		$assert_same( 1000, (int) $unknown['input_tokens'], 'Missing pricing erased usage.' );
+		$assert( str_contains( $render_dashboard( $filters ), 'Cost unknown' ), 'Unknown review cost appears free.' );
+		$assert_same( 1, ( new EhrmanBlogDiscovery\AI_Cost_Report() )->overview( $filters )['search']['unknown'], 'Overview did not flag unknown pricing.' );
+		$out = fopen( 'php://temp', 'w+' );
+		$exporter->write_questions( $out, $filters );
+		rewind( $out );
+		$headings = fgetcsv( $out, null, ',', '"', '' );
+		$unknown_row = null;
+		while ( false !== ( $values = fgetcsv( $out, null, ',', '"', '' ) ) ) {
+			$record = array_combine( $headings, $values );
+			if ( $requests['paid'] === $record['Request ID'] ) {
+				$unknown_row = $record;
+			}
+		}
+		fclose( $out );
+		$assert_same( '', $unknown_row['Total cost USD'] ?? null, 'CSV reported a partial total as a known cost.' );
+		$assert_same( '', $unknown_row['AI review cost USD'], 'CSV showed an unpriced review as free.' );
+		$assert_same( 0.001, (float) $unknown_row['Embedding cost USD'], 'CSV lost the known embedding cost.' );
+	} finally {
+		$wpdb->query( 'ROLLBACK TO SAVEPOINT analytics_pricing' );
+	}
 
 	foreach ( array( 'ask-ai', 'ask-ai-2', 'combined', 'comparison' ) as $view ) {
 		$_GET = array( 'view' => $view, 'interface' => 'taxonomy', 'feedback' => 'no', 'date_from' => '2026-02-30', 'search' => $marker );
@@ -137,8 +171,8 @@ try {
 		$assert( ! isset( $parsed['view'] ) && ! isset( $parsed['interface'] ), 'Legacy URL still selects a method.' );
 		$assert( ! isset( $parsed['feedback'] ), 'Legacy URL still selects a feedback filter.' );
 		$assert_same( '', $parsed['date_from'], 'Invalid calendar date was accepted.' );
-		$assert_same( '', $parsed['search'], 'Retired text filter still restricts bookmarked analytics URLs.' );
-		$assert_same( 3, AI_Requests::analytics( array_merge( $parsed, array( 'search' => $marker ) ) )['total'], 'Legacy analytics URL does not resolve to the unified dashboard.' );
+		$assert( ! isset( $parsed['search'] ), 'Retired text filter still restricts bookmarked analytics URLs.' );
+		$assert_same( 3, AI_Requests::analytics( $parsed )['total'], 'Legacy analytics URL does not resolve to the unified dashboard.' );
 	}
 	foreach ( array( 'overview', 'ask-ai', 'post-metadata' ) as $tab ) {
 		$_GET = array( 'tab' => $tab );
@@ -146,7 +180,7 @@ try {
 		$assert_same( '', $parsed['date_from'], 'Default From date must include all retained history.' );
 		$assert_same( '', $parsed['date_to'], 'Default To date must include all retained history.' );
 		$_GET['search'] = $marker;
-		$assert_same( '', ( new AI_Analytics_Request() )->filters()['search'], 'Retired text filter remains active on ' . $tab );
+		$assert( ! isset( ( new AI_Analytics_Request() )->filters()['search'] ), 'Retired text filter remains active on ' . $tab );
 		$assert_same( array( 'All retained' ), array_column( array_filter( AI_Cost_Renderer::period_links( $tab, $parsed ), static fn( $period ) => $period['active'] ), 'label' ), 'All retained is not selected by default.' );
 	}
 	foreach ( array( 'today', 'month', 'all', 'invalid', array( 'today' ) ) as $period ) {
@@ -183,9 +217,22 @@ try {
 		}
 	}
 
-	ob_start();
-	( new AI_Analytics_Renderer() )->render( $filters, 1, false );
-	$html = ob_get_clean();
+	$reads = array( 'ai_requests' => 0, 'ai_refinements' => 0 );
+	$observe = static function ( $sql ) use ( &$reads, $tables ) {
+		foreach ( $reads as $name => $count ) {
+			if ( str_contains( str_replace( '`', '', $sql ), "FROM {$tables[$name]} r LEFT JOIN" ) ) {
+				++$reads[ $name ];
+			}
+		}
+		return $sql;
+	};
+	add_filter( 'query', $observe );
+	try {
+		$html = $render_dashboard( $filters );
+	} finally {
+		remove_filter( 'query', $observe );
+	}
+	$assert_same( array( 'ai_requests' => 1, 'ai_refinements' => 1 ), $reads, 'Dashboard loaded a history more than once.' );
 	$assert( ! str_contains( $html, 'Reports include the active title-and-summary search only.' ), 'Removed Ask AI explanatory paragraph is still displayed.' );
 	$assert( str_contains( $html, 'AI Analytics' ) && str_contains( $html, 'Post Metadata' ) && ! str_contains( $html, 'Ask AI 2' ), 'Dashboard tabs do not separate costs by activity.' );
 	$assert( ! str_contains( $html, 'Topics and keywords' ) && ! str_contains( $html, 'Side-by-side' ), 'Comparison content remains.' );
@@ -239,7 +286,7 @@ try {
 	$nonce = $dashboard->evaluate( 'string(' . $reset_form . '/input[@name="_wpnonce"]/@value)' );
 	$assert( false !== wp_verify_nonce( $nonce, 'ehrman_ai_analytics_reset' ), 'Reset form nonce is missing or invalid.' );
 	$assert( str_contains( $dashboard->evaluate( 'string(' . $reset_form . '/@onsubmit)' ), 'window.confirm(' ), 'Reset confirmation was removed.' );
-	$empty_filters = array_merge( $filters, array( 'search' => $marker . ' "><img src=x onerror=alert(1)>', 'zero_results' => '1', 'date_from' => '2026-10-01', 'date_to' => '2026-10-20' ) );
+	$empty_filters = array_merge( $filters, array( 'zero_results' => '1', 'date_from' => '2026-10-01', 'date_to' => '2026-10-17' ) );
 	$empty_html = $render_dashboard( $empty_filters, 1, true );
 	$empty_dom = $dashboard_dom( $empty_html );
 	$assert( str_contains( $empty_html, 'No requests match these filters.' ) && str_contains( $empty_html, 'No AI reviews match these filters.' ), 'Empty template states are missing.' );
@@ -248,8 +295,7 @@ try {
 	$assert_same( '6', $empty_dom->evaluate( 'string(' . $question_table . '/tbody/tr/td/@colspan)' ), 'Empty question table has an incorrect column span.' );
 	$assert_same( 1, $empty_dom->query( '//input[@name="zero_results"][@checked]' )->length, 'Zero-results selection changed.' );
 	$assert_same( '2026-10-01', $empty_dom->evaluate( 'string(//input[@name="date_from"]/@value)' ), 'From date changed.' );
-	$assert_same( '2026-10-20', $empty_dom->evaluate( 'string(//input[@name="date_to"]/@value)' ), 'To date changed.' );
-	$assert_same( 0, $empty_dom->query( '//img|//script' )->length, 'Search filter markup was not escaped.' );
+	$assert_same( '2026-10-17', $empty_dom->evaluate( 'string(//input[@name="date_to"]/@value)' ), 'To date changed.' );
 
 	// Exercise escaping at the real renderer/template boundary without retaining fixture changes.
 	$wpdb->query( 'SAVEPOINT analytics_template_escape' );
@@ -325,7 +371,7 @@ try {
 	$assert_same( '2', trim( $volume_dom->evaluate( 'string(//div[@class="tablenav-pages"]//span[@aria-current="page"])' ) ), 'Dashboard pagination current page changed.' );
 	foreach ( $volume_dom->query( '//div[@class="tablenav-pages"]//a' ) as $link ) {
 		parse_str( (string) wp_parse_url( $link->getAttribute( 'href' ), PHP_URL_QUERY ), $page_query );
-		$assert_same( $marker, $page_query['search'] ?? '', 'Pagination lost the search filter.' );
+		$assert( ! isset( $page_query['search'] ), 'Pagination restored the retired question filter.' );
 		$assert_same( 'ehrman-ai-analytics', $page_query['page'] ?? '', 'Pagination changed the administration page.' );
 	}
 

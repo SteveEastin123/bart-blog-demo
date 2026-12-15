@@ -2,6 +2,7 @@
 /** Ask AI cleanup regressions; HTTP is intercepted and all test records are removed. */
 
 use EhrmanBlogDiscovery\AI_Candidate_Reviewer;
+use EhrmanBlogDiscovery\AI_Search_Cache;
 use EhrmanBlogDiscovery\AI_Settings;
 use EhrmanBlogDiscovery\AI_Usage;
 use EhrmanBlogDiscovery\Embedding_Service;
@@ -49,6 +50,10 @@ try {
 	false === $saved_key ? putenv( 'OPENAI_API_KEY' ) : putenv( 'OPENAI_API_KEY=' . $saved_key );
 }
 
+foreach ( array( array( 'What does λόγος mean?', 'What does νόμος mean?' ), array( 'John 3:16', 'John 3-16' ) ) as [ $left, $right ] ) {
+	$assert( AI_Search_Cache::vector_key( $left ) !== AI_Search_Cache::vector_key( $right ), 'Different questions shared an embedding key.' );
+	$assert( AI_Search_Cache::review_key( $left, '[]', 'test' ) !== AI_Search_Cache::review_key( $right, '[]', 'test' ), 'Different questions shared a review key.' );
+}
 $cleanup_questions = array();
 $cleanup_caches    = array();
 $cleanup_calls     = 0;
@@ -66,7 +71,7 @@ $cleanup_http      = static function ( $preempt, $args, $url ) use ( &$cleanup_c
 	$posts = json_decode( $parts[1], true );
 	$assert_same( $cleanup_expected, $posts, 'Review did not receive the original ordered candidate titles/summaries.' );
 	$question = substr( $parts[0], strlen( "Reader question:\n" ) );
-	$cleanup_caches[] = 'ebd_ai_refine_' . hash( 'sha256', Search_Service::normalize( $question ) . '|' . wp_json_encode( $posts ) . '|' . AI_Settings::model_id() . '|' . AI_Candidate_Reviewer::prompt_version() . '|' . AI_Usage::cache_version() );
+	$cleanup_caches[] = AI_Search_Cache::review_key( $question, wp_json_encode( $posts ), AI_Settings::model_id() );
 	if ( 'error' === $cleanup_mode ) {
 		return new WP_Error( 'test_unavailable', 'Simulated provider outage.' );
 	}
@@ -87,7 +92,7 @@ try {
 	foreach ( array( 'success', 'empty', 'error', 'invalid' ) as $cleanup_mode ) {
 		$question = 'Cleanup regression ' . $cleanup_mode . ' ' . wp_generate_uuid4();
 		$cleanup_questions[] = $question;
-		$key = 'ebd_semantic_query_' . hash( 'sha256', Search_Service::normalize( $question ) . '|' . Embedding_Service::model_id() . '|' . Embedding_Service::dimensions() . '|' . AI_Usage::cache_version() );
+		$key = AI_Search_Cache::vector_key( $question );
 		$vector = array_fill( 0, Embedding_Service::dimensions(), 0.0 );
 		$vector[0] = 1.0;
 		set_transient( $key, $vector, MINUTE_IN_SECONDS );
@@ -125,7 +130,7 @@ try {
 	// An unusable cached vector exercises retrieval failure without an embedding API call.
 	$question = 'Cleanup invalid vector ' . wp_generate_uuid4();
 	$cleanup_questions[] = $question;
-	$key = 'ebd_semantic_query_' . hash( 'sha256', Search_Service::normalize( $question ) . '|' . Embedding_Service::model_id() . '|' . Embedding_Service::dimensions() . '|' . AI_Usage::cache_version() );
+	$key = AI_Search_Cache::vector_key( $question );
 	set_transient( $key, array_fill( 0, Embedding_Service::dimensions(), 0.0 ), MINUTE_IN_SECONDS );
 	$cleanup_caches[] = $key;
 	$request = new WP_REST_Request( 'POST', '/ehrman-discovery/v1/semantic-search' );

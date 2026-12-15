@@ -1,6 +1,6 @@
 <?php
 /**
- * Native WordPress post lifecycle cleanup for editor-created metadata.
+ * Native WordPress post lifecycle cleanup for editor-created and linked imported metadata.
  *
  * @package EhrmanBlogDiscovery
  */
@@ -86,24 +86,32 @@ final class Post_Ingestion_Lifecycle {
 	 * @param int $post_id Deleted local WordPress ID.
 	 */
 	public static function cleanup_deleted( int $post_id ): void {
-		$wpdb = Database::client();
-		// Read the database directly: deleted_post fires before WordPress clears its post cache.
-		if ( null !== $wpdb->get_var( $wpdb->prepare( 'SELECT ID FROM %i WHERE ID=%d', $wpdb->posts, $post_id ) ) ) {
-			return;
-		}
-		$tables    = Database::tables();
-		$draft_ids = $wpdb->get_col( $wpdb->prepare( 'SELECT id FROM %i WHERE wordpress_post_id=%d', $tables['ingestion_drafts'], $post_id ) );
-		$owned     = $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM %i WHERE wordpress_post_id=%d LIMIT 1', $tables['external_posts'], $post_id ) );
-		if ( empty( $draft_ids ) && null === $owned ) {
-			return;
-		}
-		foreach ( $draft_ids as $draft_id ) {
-			Post_Ingestion_Queue::cancel( Database::integer( $draft_id ) );
-		}
+		$wpdb        = Database::client();
+		$tables      = Database::tables();
 		$failures    = Database::associative_row( get_option( self::FAILURES_OPTION, array() ) ) ?? array();
 		$failure_key = 'post-' . $post_id;
+		$transaction = false;
 		try {
+			// deleted_post runs before the post cache is cleared. A failed read is not proof of deletion.
+			$native = $wpdb->get_var( $wpdb->prepare( 'SELECT ID FROM %i WHERE ID=%d', $wpdb->posts, $post_id ) );
+			self::check_lookup();
+			if ( null !== $native ) {
+				self::clear_retry( $post_id, $failures );
+				return;
+			}
+			$draft_ids = $wpdb->get_col( $wpdb->prepare( 'SELECT id FROM %i WHERE wordpress_post_id=%d', $tables['ingestion_drafts'], $post_id ) );
+			self::check_lookup();
+			$owned = $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM %i WHERE wordpress_post_id=%d LIMIT 1', $tables['external_posts'], $post_id ) );
+			self::check_lookup();
+			if ( empty( $draft_ids ) && null === $owned ) {
+				self::clear_retry( $post_id, $failures );
+				return;
+			}
+			foreach ( $draft_ids as $draft_id ) {
+				Post_Ingestion_Queue::cancel( Database::integer( $draft_id ) );
+			}
 			self::execute( 'START TRANSACTION' );
+			$transaction = true;
 			foreach ( array( 'post_topics', 'post_keywords', 'post_search_terms' ) as $key ) {
 				self::execute( $wpdb->prepare( 'DELETE related FROM %i related JOIN %i owned ON owned.id=related.post_id WHERE owned.wordpress_post_id=%d', $tables[ $key ], $tables['external_posts'], $post_id ) );
 			}
@@ -111,23 +119,51 @@ final class Post_Ingestion_Lifecycle {
 			self::execute( $wpdb->prepare( 'DELETE FROM %i WHERE wordpress_post_id=%d', $tables['external_posts'], $post_id ) );
 			self::execute( $wpdb->prepare( 'DELETE FROM %i WHERE wordpress_post_id=%d', $tables['ingestion_drafts'], $post_id ) );
 			self::execute( 'COMMIT' );
-			unset( $failures[ $failure_key ] );
-			wp_clear_scheduled_hook( self::RETRY_HOOK, array( $post_id ) );
+			$transaction = false;
+			self::clear_retry( $post_id, $failures );
 		} catch ( Throwable $error ) {
-			$wpdb->query( 'ROLLBACK' );
+			if ( $transaction ) {
+				$wpdb->query( 'ROLLBACK' );
+			}
 			$failures[ $failure_key ] = true;
+			update_option( self::FAILURES_OPTION, $failures, false );
 			if ( ! wp_next_scheduled( self::RETRY_HOOK, array( $post_id ) ) ) {
 				wp_schedule_single_event( time() + 5 * MINUTE_IN_SECONDS, self::RETRY_HOOK, array( $post_id ) );
 			}
 		}
-		update_option( self::FAILURES_OPTION, $failures, false );
 		AI_Usage::invalidate_search_caches();
+	}
+
+	/**
+	 * Check immediately, before another query overwrites the last error.
+	 *
+	 * @throws RuntimeException When a cleanup lookup failed.
+	 */
+	private static function check_lookup(): void {
+		if ( '' !== Database::client()->last_error ) {
+			throw new RuntimeException( 'Post metadata cleanup lookup failed.' );
+		}
+	}
+
+	/**
+	 * A retry can also resolve when a post exists again or cleanup already finished.
+	 *
+	 * @param int                 $post_id  Local WordPress ID.
+	 * @param array<string,mixed> $failures Pending cleanup failures.
+	 */
+	private static function clear_retry( int $post_id, array $failures ): void {
+		$key = 'post-' . $post_id;
+		if ( isset( $failures[ $key ] ) ) {
+			unset( $failures[ $key ] );
+			update_option( self::FAILURES_OPTION, $failures, false );
+		}
+		wp_clear_scheduled_hook( self::RETRY_HOOK, array( $post_id ) );
 	}
 
 	/** Warns administrators when cleanup needs a database retry. */
 	public static function cleanup_notice(): void {
 		if ( current_user_can( 'manage_options' ) && get_option( self::FAILURES_OPTION, array() ) ) {
-			echo '<div class="notice notice-warning"><p>' . esc_html__( 'Post metadata cleanup could not finish for a deleted post. The post is hidden from search and cleanup will retry automatically. If this persists, ask the site administrator to check the database and scheduled jobs.', 'ehrman-blog-discovery' ) . '</p></div>';
+			echo '<div class="notice notice-warning"><p>' . esc_html__( 'Post metadata cleanup could not finish and will retry automatically. If this persists, ask the site administrator to check the database and scheduled jobs.', 'ehrman-blog-discovery' ) . '</p></div>';
 		}
 	}
 

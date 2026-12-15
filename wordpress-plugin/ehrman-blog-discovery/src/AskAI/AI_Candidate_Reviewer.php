@@ -78,10 +78,7 @@ final class AI_Candidate_Reviewer {
 			return new WP_Error( 'ehrman_ai_refine_empty', __( 'There are no search results to refine.', 'ehrman-blog-discovery' ), array( 'status' => 400 ) );
 		}
 
-		$cache_key = 'ebd_ai_refine_' . hash(
-			'sha256',
-			Search_Service::normalize( $question ) . '|' . (string) wp_json_encode( $candidates ) . '|' . $this->model . '|' . self::prompt_version() . '|' . AI_Usage::cache_version()
-		);
+		$cache_key = AI_Search_Cache::review_key( $question, (string) wp_json_encode( $candidates ), $this->model );
 		$cached    = get_transient( $cache_key );
 		if ( is_array( $cached ) && is_array( $cached['post_ids'] ?? null ) ) {
 			$post_ids = Database::strings( $cached['post_ids'] );
@@ -127,6 +124,8 @@ final class AI_Candidate_Reviewer {
 		 *
 		 * @var array<string,mixed> $body
 		 */
+		// Some responses omit the resolved snapshot. Fall back to the requested model, not the default.
+		$body['model'] ??= $this->model;
 		if ( $status < 200 || $status >= 300 ) {
 			AI_Usage::record_response( $body, false, 'refine_response_error', $request_id );
 			return new WP_Error( 'ehrman_ai_refine_error', __( 'The search results could not be refined. Please try again.', 'ehrman-blog-discovery' ), array( 'status' => 502 ) );

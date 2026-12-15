@@ -148,6 +148,8 @@
 			}
 		}, [ fields, busyAction, automaticBusy ] );
 
+		// Keep unsaved edits tied to their original revision. A newer server revision
+		// triggers the changed-review warning instead of silently replacing the form.
 		useEffect( function() {
 			if ( ! dirty.current ) {
 				setFields( draft ? {
@@ -211,6 +213,7 @@
 				setLoading( true );
 				setActionError( '' );
 			}
+			// Polls and publisher actions share the counter: only the newest response may update the panel.
 			const ticket = ++requestId.current;
 			return apiFetch( { path: config.restBase + editor.postId } )
 				.then( function( response ) {

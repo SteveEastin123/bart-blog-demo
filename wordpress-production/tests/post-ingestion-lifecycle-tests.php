@@ -118,6 +118,28 @@ if ( ! defined( 'ABSPATH' ) ) { exit( 1 ); }
 		$assert_same( 'complete', $approved['embedding_status'], 'Mock vector did not complete.' );
 		$vector = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE source_wp_id=%d', $tables['post_embeddings'], $id ), ARRAY_A );
 		$assert( ! empty( $vector ), 'Approved post vector missing.' );
+		// A failed existence check must never delete a live fixture. The other two
+		// checks use an absent ID so an empty result cannot mask a failed lookup.
+		foreach ( array( $wpdb->posts => $id, $tables['ingestion_drafts'] => $id + 1, $tables['external_posts'] => $id + 1 ) as $table => $probe ) {
+			$fail_read = static function ( $sql ) use ( $table, $probe ) {
+				return str_starts_with( $sql, 'SELECT ' ) && str_contains( $sql, "FROM `$table` WHERE " ) && str_contains( $sql, "=$probe" )
+					? 'SELECT ebd_simulated_cleanup_read_error' : $sql;
+			};
+			$previous = $wpdb->suppress_errors();
+			add_filter( 'query', $fail_read );
+			try {
+				Post_Ingestion_Lifecycle::cleanup_deleted( $probe );
+			} finally {
+				remove_filter( 'query', $fail_read );
+				$wpdb->suppress_errors( $previous );
+			}
+			$hook = 'ehrman_ingestion_cleanup_deleted_post';
+			$assert( (bool) wp_next_scheduled( $hook, array( $probe ) ), "No retry after failed $table lookup." );
+			$assert( ! empty( get_option( 'ehrman_ingestion_cleanup_failures' )[ 'post-' . $probe ] ), 'Missing cleanup warning.' );
+			Post_Ingestion_Lifecycle::cleanup_deleted( $probe );
+			$assert( ! wp_next_scheduled( $hook, array( $probe ) ) && empty( get_option( 'ehrman_ingestion_cleanup_failures' )[ 'post-' . $probe ] ), 'Resolved cleanup kept a warning or retry.' );
+			$assert_same( $vector, $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE source_wp_id=%d', $tables['post_embeddings'], $id ), ARRAY_A ), 'A lookup failure deleted live metadata.' );
+		}
 		$assert_same( $base_topic_count + 1, count( $search->topic_post_ids( (int) $topic['id'] ) ), 'Published post was not counted.' );
 		$autocomplete_published = $capture_autocomplete();
 		$assert( ! empty( $autocomplete_published['unscoped'] ), 'Autocomplete fixture produced no suggestions.' );

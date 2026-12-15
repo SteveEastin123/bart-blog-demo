@@ -15,9 +15,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class AI_Usage {
 	private const CACHE_VERSION_OPTION = 'ehrman_discovery_ai_cache_version';
 	private const PRICING_VERSION      = '2026-08-21';
-	private const INPUT_RATE           = 0.75;
-	private const CACHED_RATE          = 0.075;
-	private const OUTPUT_RATE          = 4.50;
 	private const EMBEDDING_RATE       = 0.02;
 
 	/** Returns the namespace version shared by all AI search caches. */
@@ -50,8 +47,14 @@ final class AI_Usage {
 	 */
 	public static function record_response( array $response_body, bool $succeeded, string $error_code = '', string $request_id = '' ): void {
 		$metrics = self::response_metrics( $response_body );
-
-		self::insert( $metrics, false, $succeeded, $error_code, $request_id, array( 'cost_known' => isset( $response_body['usage'] ) ? 1 : 0 ) );
+		$rates   = AI_Pricing::pricing( $metrics['model'] );
+		$usage   = Database::associative_row( $response_body['usage'] ?? null ) ?? array();
+		$known   = null !== $rates && isset( $usage['input_tokens'], $usage['output_tokens'] );
+		$context = array(
+			'cost_known'      => $known ? 1 : 0,
+			'pricing_version' => $known ? $rates['version'] : AI_Pricing::UNKNOWN,
+		);
+		self::insert( $metrics, false, $succeeded, $error_code, $request_id, $context );
 	}
 
 	/**
@@ -98,12 +101,16 @@ final class AI_Usage {
 		$output_details = is_array( $usage['output_tokens_details'] ?? null ) ? $usage['output_tokens_details'] : array();
 		$input_tokens   = self::nonnegative_integer( $usage['input_tokens'] ?? 0 );
 		$cached_tokens  = min( $input_tokens, self::nonnegative_integer( $input_details['cached_tokens'] ?? 0 ) );
-		$write_tokens   = min( $input_tokens, self::nonnegative_integer( $input_details['cache_write_tokens'] ?? 0 ) );
+		$write_tokens   = min( $input_tokens - $cached_tokens, self::nonnegative_integer( $input_details['cache_write_tokens'] ?? 0 ) );
+		$write_details  = Database::associative_row( $input_details['cache_write_tokens_details'] ?? null ) ?? array();
+		$long_writes    = self::nonnegative_integer( $write_details['ttl_12h_tokens'] ?? 0 );
 		$output_tokens  = self::nonnegative_integer( $usage['output_tokens'] ?? 0 );
 		$reasoning      = min( $output_tokens, self::nonnegative_integer( $output_details['reasoning_tokens'] ?? 0 ) );
 		$total_tokens   = self::nonnegative_integer( $usage['total_tokens'] ?? ( $input_tokens + $output_tokens ) );
 		$model          = self::response_text( $response_body, 'model', 100 );
-		$estimated_cost = self::estimate_cost( $input_tokens, $cached_tokens, $output_tokens );
+		$estimated_cost = isset( $usage['input_tokens'], $usage['output_tokens'] )
+			? AI_Pricing::estimate_cost( $model, $input_tokens, $cached_tokens, $output_tokens, $write_tokens, $long_writes )
+			: 0.0;
 
 		return array(
 			'response_id'         => self::response_text( $response_body, 'id', 191 ),
@@ -157,18 +164,6 @@ final class AI_Usage {
 			'input_tokens' => Database::integer( $row['input_tokens'] ?? 0 ),
 			'total_cost'   => (float) Database::text( $row['total_cost'] ?? 0 ),
 		);
-	}
-
-	/**
-	 * Estimates the API cost from reported token usage.
-	 *
-	 * @param int $input_tokens  Total input tokens.
-	 * @param int $cached_tokens Cached input tokens.
-	 * @param int $output_tokens Output tokens.
-	 */
-	private static function estimate_cost( int $input_tokens, int $cached_tokens, int $output_tokens ): float {
-		$uncached_tokens = max( 0, $input_tokens - $cached_tokens );
-		return ( ( $uncached_tokens * self::INPUT_RATE ) + ( $cached_tokens * self::CACHED_RATE ) + ( $output_tokens * self::OUTPUT_RATE ) ) / 1000000;
 	}
 
 	/**

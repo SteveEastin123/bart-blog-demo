@@ -16,7 +16,7 @@ final class AI_Cost_Report {
 	/**
 	 * Reads metadata-generation calls within an Eastern-time date range.
 	 *
-	 * @param array<string,string> $filters Validated date/title filters.
+	 * @param array<string,string> $filters Validated date filters.
 	 * @return list<array<string,mixed>> Usage rows.
 	 */
 	public function metadata( array $filters ): array {
@@ -122,7 +122,6 @@ final class AI_Cost_Report {
 	 * @return array{search:array<string,int|float>,metadata:array<string,int|float>,total:float} Ongoing activity totals.
 	 */
 	public function overview( array $filters ): array {
-		$filters['search']       = '';
 		$filters['zero_results'] = '';
 		$builder                 = new AI_Analytics_Report();
 		$requests                = AI_Requests::analytics( $filters, 1, 0 )['rows'];
@@ -137,7 +136,7 @@ final class AI_Cost_Report {
 	}
 
 	/**
-	 * Queries only the requested purpose, with bound dates and escaped title matching.
+	 * Queries only the requested purpose, with bound dates.
 	 *
 	 * @param array<string,string> $filters Validated filters.
 	 * @param bool                 $index   Whether to select bulk embeddings.
@@ -157,9 +156,6 @@ final class AI_Cost_Report {
 				$utc    = $date->setTimezone( new \DateTimeZone( 'UTC' ) )->format( 'Y-m-d H:i:s' );
 				$where .= 'date_from' === $key ? $wpdb->prepare( ' AND created_at >= %s', $utc ) : $wpdb->prepare( ' AND created_at < %s', $utc );
 			}
-		}
-		if ( ! $index && '' !== ( $filters['search'] ?? '' ) ) {
-			$where .= $wpdb->prepare( ' AND post_title LIKE %s', '%' . $wpdb->esc_like( $filters['search'] ) . '%' );
 		}
 		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Internal table and fixed predicate; all filter values are prepared above.
 		return Database::associative_rows( $wpdb->get_results( "SELECT * FROM {$table} WHERE {$where} ORDER BY created_at DESC,id DESC", ARRAY_A ) );

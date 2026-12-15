@@ -5,7 +5,7 @@ define('DISABLE_WP_CRON', true);
 define('WP_HTTP_BLOCK_EXTERNAL', true);
 require '/var/www/html/wp-load.php';
 
-use EhrmanBlogDiscovery\AI_Usage;
+use EhrmanBlogDiscovery\AI_Search_Cache;
 use EhrmanBlogDiscovery\Browse_Service;
 use EhrmanBlogDiscovery\Database;
 use EhrmanBlogDiscovery\Embedding_Service;
@@ -63,7 +63,7 @@ try {
     }
     foreach ($fixtures as $index => $fixture) {
         $question = sanitize_text_field($fixture['title']);
-        $key = 'ebd_semantic_query_' . hash('sha256', Search_Service::normalize($question) . '|' . Embedding_Service::model_id() . '|' . Embedding_Service::dimensions() . '|' . AI_Usage::cache_version());
+        $key = AI_Search_Cache::vector_key($question);
         $vector = array_values(unpack('g*', $fixture['embedding']));
         if (count($vector) !== Embedding_Service::dimensions()) {
             throw new RuntimeException('Invalid semantic fixture dimensions.');
