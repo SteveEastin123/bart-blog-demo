@@ -31,7 +31,12 @@ $return_url      = add_query_arg(
 	<div class="notice notice-error inline" data-ebd-generation-error role="alert" hidden><p></p></div>
 	<p><a href="<?php echo esc_url( $return_url ); ?>" data-ebd-generation-return><?php echo esc_html__( 'Return to Post Metadata', 'ehrman-blog-discovery' ); ?></a></p>
 	<noscript>
-		<style>.ehrman-ingestion__waiting, [data-ebd-generation-detail] { display: none; }</style>
+		<style>
+			.ehrman-ingestion__waiting,
+			[data-ebd-generation-detail] {
+				display: none;
+			}
+		</style>
 		<p><?php echo esc_html__( 'JavaScript is disabled. Continue to generate metadata and wait for the review page to load.', 'ehrman-blog-discovery' ); ?></p>
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 			<input type="hidden" name="action" value="<?php echo esc_attr( $fallback_action ); ?>">

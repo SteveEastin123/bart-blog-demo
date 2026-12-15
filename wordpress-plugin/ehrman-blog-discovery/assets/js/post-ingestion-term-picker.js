@@ -1,14 +1,14 @@
-( function ( wp, vocabulary ) {
+( function( wp, vocabulary ) {
 	'use strict';
 	const __ = wp.i18n.__;
 	let sequence = 0;
-	const normalize = value => value.normalize( 'NFD' ).replace( /[\u0300-\u036f]/g, '' ).toLocaleLowerCase().trim();
+	const normalize = ( value ) => value.normalize( 'NFD' ).replace( /[\u0300-\u036f]/g, '' ).toLocaleLowerCase().trim();
 
 	// One keyboard-accessible picker is shared by the Tools form and Gutenberg panel.
-	window.EhrmanMetadataTermPicker = function ( host, settings ) {
+	window.EhrmanMetadataTermPicker = function( host, settings ) {
 		const topic = settings.kind === 'topic';
 		const id = 'ehrman-term-picker-' + ++sequence;
-		const options = ( vocabulary[ settings.kind ] || [] ).map( option => ( {
+		const options = ( vocabulary[ settings.kind ] || [] ).map( ( option ) => ( {
 			label: option.label,
 			search: [ option.label, ...( option.aliases || [] ) ].map( normalize ),
 		} ) ).sort( ( a, b ) => a.label.localeCompare( b.label ) );
@@ -42,8 +42,9 @@
 		function highlight( index ) {
 			active = index;
 			Array.from( list.children ).forEach( ( item, i ) => item.setAttribute( 'aria-selected', String( i === active ) ) );
-			if ( active < 0 ) input.removeAttribute( 'aria-activedescendant' );
-			else {
+			if ( active < 0 ) {
+				input.removeAttribute( 'aria-activedescendant' );
+			} else {
 				input.setAttribute( 'aria-activedescendant', list.children[ active ].id );
 				list.children[ active ].scrollIntoView( { block: 'nearest' } );
 			}
@@ -52,14 +53,14 @@
 		function refresh() {
 			const query = normalize( input.value );
 			const selected = new Set( settings.selected().map( normalize ) );
-			matches = field.hidden || input.disabled ? [] : options.filter( option => ! selected.has( normalize( option.label ) ) && ( ! query || option.search.some( text => text.includes( query ) ) ) );
+			matches = field.hidden || input.disabled ? [] : options.filter( ( option ) => ! selected.has( normalize( option.label ) ) && ( ! query || option.search.some( ( text ) => text.includes( query ) ) ) );
 			list.replaceChildren();
 			matches.forEach( ( option, index ) => {
 				const item = document.createElement( 'li' );
 				item.id = id + '-' + index;
 				item.setAttribute( 'role', 'option' );
 				item.textContent = option.label;
-				item.addEventListener( 'mousedown', event => event.preventDefault() );
+				item.addEventListener( 'mousedown', ( event ) => event.preventDefault() );
 				item.addEventListener( 'click', () => choose( index ) );
 				list.append( item );
 			} );
@@ -73,7 +74,9 @@
 		}
 
 		function choose( index ) {
-			if ( input.disabled || ! matches[ index ] ) return;
+			if ( input.disabled || ! matches[ index ] ) {
+				return;
+			}
 			settings.onSelect( matches[ index ].label );
 			close( true );
 		}
@@ -83,28 +86,57 @@
 			add.hidden = false;
 			input.value = '';
 			refresh();
-			if ( focus ) add.focus();
+			if ( focus ) {
+				add.focus();
+			}
 		}
+
 		function outside( event ) {
-			if ( ! field.hidden && ! host.contains( event.target ) ) close( false );
+			if ( ! field.hidden && ! host.contains( event.target ) ) {
+				close( false );
+			}
 		}
-		add.addEventListener( 'click', () => { add.hidden = true; field.hidden = false; input.focus(); } );
+
+		add.addEventListener( 'click', () => {
+			add.hidden = true;
+			field.hidden = false;
+			input.focus();
+		} );
 		input.addEventListener( 'focus', refresh );
 		input.addEventListener( 'input', refresh );
-		input.addEventListener( 'keydown', event => {
-			if ( event.key === 'Escape' ) { event.preventDefault(); event.stopPropagation(); close( true ); }
-			if ( event.key === 'Enter' ) { event.preventDefault(); choose( active ); }
+		input.addEventListener( 'keydown', ( event ) => {
+			if ( event.key === 'Escape' ) {
+				event.preventDefault();
+				event.stopPropagation();
+				close( true );
+			}
+			if ( event.key === 'Enter' ) {
+				event.preventDefault();
+				choose( active );
+			}
 			if ( [ 'ArrowDown', 'ArrowUp' ].includes( event.key ) ) {
 				event.preventDefault();
-				if ( matches.length ) highlight( active < 0 ? ( event.key === 'ArrowDown' ? 0 : matches.length - 1 ) : ( active + ( event.key === 'ArrowDown' ? 1 : -1 ) + matches.length ) % matches.length );
+				if ( matches.length ) {
+					highlight( active < 0 ? ( event.key === 'ArrowDown' ? 0 : matches.length - 1 ) : ( active + ( event.key === 'ArrowDown' ? 1 : -1 ) + matches.length ) % matches.length );
+				}
 			}
 		} );
 		document.addEventListener( 'pointerdown', outside );
 		document.addEventListener( 'focusin', outside );
 		return {
 			refresh,
-			setDisabled( disabled ) { add.disabled = disabled; input.disabled = disabled; if ( disabled ) close( false ); },
-			destroy() { document.removeEventListener( 'pointerdown', outside ); document.removeEventListener( 'focusin', outside ); host.replaceChildren(); },
+			setDisabled( disabled ) {
+				add.disabled = disabled;
+				input.disabled = disabled;
+				if ( disabled ) {
+					close( false );
+				}
+			},
+			destroy() {
+				document.removeEventListener( 'pointerdown', outside );
+				document.removeEventListener( 'focusin', outside );
+				host.replaceChildren();
+			},
 		};
 	};
 }( window.wp, window.EhrmanMetadataVocabulary || {} ) );

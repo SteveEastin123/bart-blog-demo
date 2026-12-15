@@ -1,19 +1,26 @@
-( function () {
+( function() {
 	'use strict';
 	const form = document.querySelector( '[data-ebd-metadata-review]' );
-	if ( ! form ) return;
+	if ( ! form ) {
+		return;
+	}
 	const warning = form.querySelector( '[data-ebd-topic-warning]' );
-	const actions = Array.from( form.querySelectorAll( '[name="ingestion_intent"]' ), button => ( { button, disabled: button.disabled } ) );
+	const actions = Array.from( form.querySelectorAll( '[name="ingestion_intent"]' ), ( button ) => ( { button, disabled: button.disabled } ) );
+
 	function validateTopics() {
 		const empty = form.dataset.requiresTopics === '1' && ! form.querySelector( '[data-ebd-selections="topic"] [data-ebd-selected] li' );
 		warning.hidden = ! empty;
-		actions.forEach( action => { action.button.disabled = action.disabled || empty; } );
+		actions.forEach( ( action ) => {
+			action.button.disabled = action.disabled || empty;
+		} );
 		return ! empty;
 	}
+
 	function bindToggle( button ) {
 		button.hidden = false;
 		button.addEventListener( 'click', () => toggleTerm( button, true ) );
 	}
+
 	function toggleTerm( button, focus ) {
 		const term = button.closest( 'li' );
 		const group = button.closest( '[data-ebd-selections]' );
@@ -21,7 +28,7 @@
 		const removed = group.querySelector( '[data-ebd-removed]' );
 		const removing = ! term.classList.contains( 'is-removed' );
 		const destination = removing ? removed.querySelector( 'ul' ) : selected;
-		const next = Array.from( destination.children ).find( item => Number( item.dataset.ebdOrder ) > Number( term.dataset.ebdOrder ) );
+		const next = Array.from( destination.children ).find( ( item ) => Number( item.dataset.ebdOrder ) > Number( term.dataset.ebdOrder ) );
 		destination.insertBefore( term, next || null );
 		term.classList.toggle( 'is-removed', removing );
 		term.querySelector( 'input' ).disabled = term.dataset.ebdAdded ? removing : ! removing;
@@ -31,19 +38,24 @@
 		removed.hidden = ! removed.querySelector( 'li' );
 		validateTopics();
 		group.termPicker.refresh();
-		if ( focus ) button.focus();
+		if ( focus ) {
+			button.focus();
+		}
 	}
-	form.querySelectorAll( '[data-ebd-selections]' ).forEach( group => {
+
+	form.querySelectorAll( '[data-ebd-selections]' ).forEach( ( group ) => {
 		const kind = group.dataset.ebdSelections;
 		const selected = group.querySelector( '[data-ebd-selected]' );
 		group.querySelectorAll( '[data-ebd-term-toggle]' ).forEach( bindToggle );
 		group.termPicker = window.EhrmanMetadataTermPicker( group.querySelector( '[data-ebd-term-picker]' ), {
 			kind,
-			selected: () => Array.from( form.querySelectorAll( '[data-ebd-selected] input' ), input => input.value ),
-			onSelect: label => {
-				const existing = Array.from( group.querySelectorAll( 'li' ) ).find( item => item.querySelector( 'input' )?.value === label );
+			selected: () => Array.from( form.querySelectorAll( '[data-ebd-selected] input' ), ( input ) => input.value ),
+			onSelect: ( label ) => {
+				const existing = Array.from( group.querySelectorAll( 'li' ) ).find( ( item ) => item.querySelector( 'input' )?.value === label );
 				if ( existing ) {
-					if ( existing.classList.contains( 'is-removed' ) ) toggleTerm( existing.querySelector( 'button' ), false );
+					if ( existing.classList.contains( 'is-removed' ) ) {
+						toggleTerm( existing.querySelector( 'button' ), false );
+					}
 					return;
 				}
 				const term = document.createElement( 'li' );
@@ -76,6 +88,10 @@
 			},
 		} );
 	} );
-	form.addEventListener( 'submit', event => { if ( ! validateTopics() ) event.preventDefault(); } );
+	form.addEventListener( 'submit', ( event ) => {
+		if ( ! validateTopics() ) {
+			event.preventDefault();
+		}
+	} );
 	validateTopics();
 }() );

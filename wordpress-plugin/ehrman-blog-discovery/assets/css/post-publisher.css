@@ -1,6 +1,7 @@
 .ehrman-post-publisher #poststuff {
 	padding-top: 16px;
 }
+
 .ehrman-post-publisher #titlediv,
 .ehrman-post-publisher #ehrman-post-author,
 .ehrman-post-publisher #ehrman-post-public-preview {
@@ -9,9 +10,11 @@
 	padding: 16px;
 	margin-bottom: 20px;
 }
+
 .ehrman-post-publisher #submitdiv :is(#ehrman-post-audience, #ehrman-post-proofreading, #ehrman-post-metadata-mode) {
 	padding: 12px 16px;
 }
+
 .ehrman-post-publisher #submitdiv :is(#ehrman-post-audience legend, #ehrman-post-proofreading label, .ehrman-mode-label) {
 	color: #1d2327;
 	font-family: inherit;
@@ -19,35 +22,59 @@
 	font-weight: 600;
 	line-height: 1.4;
 }
+
 .ehrman-post-publisher #submitdiv .ehrman-publisher-audience {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 8px 12px;
 }
+
 .ehrman-post-publisher #submitdiv .ehrman-publisher-audience legend {
 	width: 100%;
 }
+
 .ehrman-post-publisher #submitdiv .ehrman-publisher-audience label {
 	margin: 0;
 }
+
 .ehrman-post-publisher #ehrman-post-metadata-mode summary {
 	cursor: pointer;
 	list-style: none;
 }
-.ehrman-post-publisher #ehrman-post-metadata-mode summary::-webkit-details-marker { display: none; }
+
+.ehrman-post-publisher #ehrman-post-metadata-mode summary::-webkit-details-marker {
+	display: none;
+}
+
 .ehrman-post-publisher #ehrman-post-metadata-mode summary:focus-visible {
 	outline: 2px solid #2271b1;
 	outline-offset: 2px;
 }
-.ehrman-mode-edit { color: #2271b1; text-decoration: underline; margin-inline-start: 4px; }
-.ehrman-publisher-mode:not([hidden]) { margin-top: 10px; }
+
+.ehrman-mode-edit {
+	color: #2271b1;
+	text-decoration: underline;
+	margin-inline-start: 4px;
+}
+
+.ehrman-publisher-mode:not([hidden]) {
+	margin-top: 10px;
+}
+
 /* Reflect the live radio choice even without JavaScript or a saved draft. */
-#ehrman-post-metadata-mode .ehrman-mode-value { display: none; }
+#ehrman-post-metadata-mode .ehrman-mode-value {
+	display: none;
+}
+
 #ehrman-post-metadata-mode:has(input[value="manual"]:checked) [data-mode="manual"],
-#ehrman-post-metadata-mode:has(input[value="automatic"]:checked) [data-mode="automatic"] { display: inline; }
+#ehrman-post-metadata-mode:has(input[value="automatic"]:checked) [data-mode="automatic"] {
+	display: inline;
+}
+
 .ehrman-post-publisher #postimagediv .inside {
 	padding: 12px 16px 16px;
 }
+
 .ehrman-post-publisher #postimagediv img {
 	max-width: min(240px, 100%);
 	max-height: 180px;
@@ -55,10 +82,12 @@
 	height: auto;
 	object-fit: contain;
 }
+
 .ehrman-post-publisher #ehrman-additional-settings {
 	clear: both;
 	margin: 0 0 20px;
 }
+
 .ehrman-post-publisher #ehrman-additional-settings > summary {
 	padding: 12px 0;
 	margin-bottom: 12px;
@@ -68,10 +97,12 @@
 	line-height: 1.4;
 	cursor: pointer;
 }
+
 .ehrman-post-publisher #ehrman-additional-settings > summary:focus-visible {
 	outline: 2px solid #2271b1;
 	outline-offset: 2px;
 }
+
 /* These panels retain native collapse controls, but are no longer sortable. */
 .ehrman-post-publisher #ehrman-additional-settings .handle-order-higher,
 .ehrman-post-publisher #ehrman-additional-settings .handle-order-lower,
@@ -81,30 +112,36 @@
 .ehrman-post-publisher #postimagediv .handle-order-lower {
 	display: none;
 }
+
 .ehrman-post-publisher #ehrman-additional-settings .hndle,
 .ehrman-post-publisher #formatdiv .hndle,
 .ehrman-post-publisher #postimagediv .hndle {
 	cursor: default;
 }
+
 .ehrman-post-publisher #ehrman-post-transcript {
 	margin-top: 20px;
 	padding: 16px;
 	border: 1px solid #c3c4c7;
 	background: #fff;
 }
+
 .ehrman-post-publisher #ehrman-post-transcript > summary {
 	font-size: 14px;
 	font-weight: 600;
 	line-height: 1.4;
 	cursor: pointer;
 }
+
 .ehrman-post-publisher #ehrman-post-transcript[open] > summary {
 	margin-bottom: 12px;
 }
+
 .ehrman-post-publisher #ehrman-post-transcript > summary:focus-visible {
 	outline: 2px solid #2271b1;
 	outline-offset: 2px;
 }
+
 .ehrman-post-publisher #ehrman-transcript {
 	box-sizing: border-box;
 	width: 100%;
@@ -113,16 +150,19 @@
 	line-height: 1.5;
 	padding: 10px 12px;
 }
+
 .ehrman-post-publisher #ehrman-publisher-needs-text {
 	border-left: 4px solid #dba617;
 	padding: 8px 12px;
 }
+
 .ehrman-post-publisher #titlediv #title {
 	font-size: 22px;
 	padding: 10px 12px;
 	height: auto;
 	margin: 0;
 }
+
 /* Keep the native title and author labels visible above their fields. */
 .ehrman-post-publisher #titlediv #title-prompt-text,
 .ehrman-post-publisher #ehrman-post-author label,
@@ -141,27 +181,33 @@
 	font-weight: 600;
 	line-height: 1.4;
 }
+
 .ehrman-post-publisher #titlediv #edit-slug-box {
 	min-height: 0;
 	padding: 0;
 	margin: 0;
 }
+
 .ehrman-post-publisher #titlediv #edit-slug-box:has(a) {
 	margin-top: 12px;
 }
+
 .ehrman-post-publisher #poststuff h2 {
 	font-size: 14px;
 	font-weight: 600;
 	line-height: 1.4;
 	padding: 12px 16px;
 }
+
 .ehrman-post-publisher #poststuff h2.ehrman-post-heading {
 	padding: 0;
 	margin: 0 0 10px;
 }
+
 .ehrman-post-publisher #postdivrich {
 	margin-bottom: 0;
 }
+
 .ehrman-post-publisher #wp-content-editor-tools {
 	display: flex;
 	align-items: center;
@@ -169,6 +215,7 @@
 	padding-top: 0;
 	flex-wrap: wrap;
 }
+
 .ehrman-video-dialog {
 	box-sizing: border-box;
 	width: min(680px, calc(100% - 32px));
@@ -179,52 +226,93 @@
 	color: #1d2327;
 	background: #fff;
 }
-.ehrman-video-dialog::backdrop { background: rgb(0 0 0 / 50%); }
-.ehrman-video-dialog h2 { margin: 0 0 20px; font-size: 18px; }
-.ehrman-video-dialog label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 8px; }
-.ehrman-video-dialog textarea { box-sizing: border-box; width: 100%; font: inherit; font-size: 14px; }
-.ehrman-video-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
-.ehrman-video-dialog [role="status"]:empty { display: none; }
+
+.ehrman-video-dialog::backdrop {
+	background: rgb(0 0 0 / 50%);
+}
+
+.ehrman-video-dialog h2 {
+	margin: 0 0 20px;
+	font-size: 18px;
+}
+
+.ehrman-video-dialog label {
+	display: block;
+	font-size: 14px;
+	font-weight: 600;
+	margin-bottom: 8px;
+}
+
+.ehrman-video-dialog textarea {
+	box-sizing: border-box;
+	width: 100%;
+	font: inherit;
+	font-size: 14px;
+}
+
+.ehrman-video-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-top: 16px;
+}
+
+.ehrman-video-dialog [role="status"]:empty {
+	display: none;
+}
+
 .ehrman-post-publisher #wp-content-editor-tools::after {
 	display: none;
 }
+
 .ehrman-post-publisher #wp-content-editor-tools h2.ehrman-post-heading {
 	margin: 0;
 }
+
 .ehrman-post-publisher #wp-content-editor-tools .wp-editor-tabs {
 	float: none;
 	flex-shrink: 0;
 	margin-inline-start: auto;
 }
+
 .ehrman-post-publisher #wp-content-media-buttons .button {
 	margin: 0;
 }
+
 @media (max-width: 480px) {
+
 	.ehrman-post-publisher #wp-content-editor-tools {
 		gap: 8px;
 	}
 }
+
 .ehrman-post-publisher #ehrman-post-metadata .inside {
 	margin: 0;
 	padding: 12px 16px 16px;
 }
+
 .ehrman-post-publisher #minor-publishing-actions {
 	padding: 16px 16px 0;
 }
+
 .ehrman-post-publisher .misc-pub-section {
 	padding: 8px 16px;
 }
+
 .ehrman-post-publisher #major-publishing-actions {
 	padding: 12px 16px;
 }
+
 .ehrman-post-publisher .ehrman-ingestion-editor__actions .components-button {
 	min-height: 40px;
 	padding: 8px 16px;
 }
+
 .ehrman-post-publisher .components-button.ehrman-ingestion-editor__history {
 	display: table;
 	margin: 16px 0 0;
 }
+
 .ehrman-publisher-mode,
 .ehrman-publisher-preview,
 .ehrman-publisher-audience {
@@ -232,6 +320,7 @@
 	padding: 0;
 	border: 0;
 }
+
 .ehrman-publisher-mode legend,
 .ehrman-publisher-preview legend,
 .ehrman-publisher-audience legend {
@@ -241,6 +330,7 @@
 	padding: 0;
 	margin-bottom: 10px;
 }
+
 .ehrman-publisher-mode label,
 .ehrman-publisher-preview label,
 .ehrman-publisher-audience label {
@@ -251,16 +341,19 @@
 	margin: 0 0 8px;
 	flex-wrap: wrap;
 }
+
 .ehrman-publisher-mode label:last-child,
 .ehrman-publisher-audience label:last-child {
 	margin-bottom: 0;
 }
+
 .ehrman-publisher-mode input[type="radio"],
 .ehrman-publisher-preview input[type="checkbox"],
 .ehrman-publisher-audience input[type="radio"] {
 	margin: 0;
 	flex-shrink: 0;
 }
+
 .ehrman-post-publisher #ehrman-post-author select,
 .ehrman-post-publisher #ehrman-post-proofreading select {
 	width: 100%;
@@ -270,6 +363,7 @@
 	font-size: 14px;
 	min-height: 40px;
 }
+
 .ehrman-post-publisher .ehrman-ingestion-editor textarea {
 	width: 100%;
 	font-family: inherit;
@@ -277,28 +371,56 @@
 	line-height: 1.5;
 	padding: 10px 12px;
 }
+
 .ehrman-post-publisher .ehrman-ingestion-editor__fields > .components-base-control {
 	margin-bottom: 18px;
 }
+
 .ehrman-post-publisher .ehrman-ingestion-editor .components-base-control__label {
 	font-size: 13px;
 	font-weight: 600;
 	text-transform: none;
 	letter-spacing: 0;
 }
-.ehrman-post-publisher #ehrman-post-public-preview { margin-top: 20px; }
-.ehrman-publisher-preview input[type="number"] { width: 100px; max-width: 100%; margin-bottom: 12px; }
-.ehrman-preview-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-.ehrman-post-publisher #ehrman-post-public-preview [hidden] { display: none; }
-/* Preserve a useful writing width before WordPress's narrower mobile breakpoint. */
+
+.ehrman-post-publisher #ehrman-post-public-preview {
+	margin-top: 20px;
+}
+
+.ehrman-publisher-preview input[type="number"] {
+	width: 100px;
+	max-width: 100%;
+	margin-bottom: 12px;
+}
+
+.ehrman-preview-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-top: 12px;
+}
+
+.ehrman-post-publisher #ehrman-post-public-preview [hidden] {
+	display: none;
+}
+
+/*
+ * Preserve a useful writing width before WordPress's narrower
+ * mobile breakpoint.
+ */
 @media (max-width: 1100px) {
-	.ehrman-post-publisher #poststuff #post-body.columns-2 { margin-right: 0; }
+
+	.ehrman-post-publisher #poststuff #post-body.columns-2 {
+		margin-right: 0;
+	}
+
 	.ehrman-post-publisher #post-body.columns-2 #postbox-container-1 {
 		float: none;
 		clear: both;
 		width: 100%;
 		margin: 0;
 	}
+
 	.ehrman-post-publisher #poststuff #post-body.columns-2 #side-sortables {
 		width: auto;
 	}

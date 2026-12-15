@@ -21,7 +21,9 @@
     return tooltip;
   }
   function showTooltip(element, text, placement = "auto", horizontalElement = element) {
-    if (!text) return;
+    if (!text) {
+      return;
+    }
     const node = getTooltip();
     node.textContent = text;
     node.hidden = false;
@@ -65,7 +67,9 @@
     node.style.top = "".concat(top, "px");
   }
   function hideTooltip() {
-    if (!tooltip) return;
+    if (!tooltip) {
+      return;
+    }
     tooltip.hidden = true;
     tooltip.textContent = "";
   }

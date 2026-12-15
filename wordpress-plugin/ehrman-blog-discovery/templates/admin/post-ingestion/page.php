@@ -50,25 +50,117 @@ $view = $ehrman_blog_discovery_context;
 	<?php endif; ?>
 </div>
 <style>
-	.ehrman-ingestion .form-table th { width: 180px; }
-	.ehrman-ingestion .regular-text { width: min(100%, 680px); }
-	.ehrman-ingestion textarea.large-text { max-width: 920px; }
-	.ehrman-ingestion__meta { max-width: 920px; }
-	.ehrman-ingestion__actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 18px 0; }
-	.ehrman-ingestion__actions form { margin: 0; }
-	.ehrman-ingestion__new { border-left: 4px solid #d63638; padding-left: 12px; }
-	.ehrman-ingestion__status { display: inline-block; font-weight: 600; text-transform: capitalize; }
-	.ehrman-ingestion__rationales { margin: 0; max-width: 920px; }
-	.ehrman-ingestion__rationales li { margin-bottom: 8px; }
-	.ehrman-ingestion__filters { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin: 18px 0; }
-	.ehrman-ingestion__filters label, .ehrman-ingestion__filter { display: flex; flex-direction: column; gap: 4px; max-width: 100%; }
-	.ehrman-ingestion__filters input, .ehrman-ingestion__filters select { max-width: 100%; }
-	.ehrman-ingestion__table { overflow-x: auto; }
-	.ehrman-ingestion__table table { min-width: 620px; }
-	.ehrman-ingestion__table td { vertical-align: middle; overflow-wrap: anywhere; }
-	.ehrman-ingestion__pagination { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 16px 0; }
-	.ehrman-ingestion__progress { max-width: 760px; margin-top: 24px; overflow-wrap: anywhere; }
-	.ehrman-ingestion__progress h2 { line-height: 1.4; }
-	.ehrman-ingestion__waiting { display: flex; align-items: center; gap: 8px; min-height: 32px; margin-top: 20px; }
-	.ehrman-ingestion__waiting .spinner { float: none; flex: 0 0 20px; margin: 0; }
+	.ehrman-ingestion .form-table th {
+		width: 180px;
+	}
+
+	.ehrman-ingestion .regular-text {
+		width: min(100%, 680px);
+	}
+
+	.ehrman-ingestion textarea.large-text {
+		max-width: 920px;
+	}
+
+	.ehrman-ingestion__meta {
+		max-width: 920px;
+	}
+
+	.ehrman-ingestion__actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 10px;
+		align-items: center;
+		margin: 18px 0;
+	}
+
+	.ehrman-ingestion__actions form {
+		margin: 0;
+	}
+
+	.ehrman-ingestion__new {
+		border-left: 4px solid #d63638;
+		padding-left: 12px;
+	}
+
+	.ehrman-ingestion__status {
+		display: inline-block;
+		font-weight: 600;
+		text-transform: capitalize;
+	}
+
+	.ehrman-ingestion__rationales {
+		margin: 0;
+		max-width: 920px;
+	}
+
+	.ehrman-ingestion__rationales li {
+		margin-bottom: 8px;
+	}
+
+	.ehrman-ingestion__filters {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 12px;
+		align-items: end;
+		margin: 18px 0;
+	}
+
+	.ehrman-ingestion__filters label,
+	.ehrman-ingestion__filter {
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+		max-width: 100%;
+	}
+
+	.ehrman-ingestion__filters input,
+	.ehrman-ingestion__filters select {
+		max-width: 100%;
+	}
+
+	.ehrman-ingestion__table {
+		overflow-x: auto;
+	}
+
+	.ehrman-ingestion__table table {
+		min-width: 620px;
+	}
+
+	.ehrman-ingestion__table td {
+		vertical-align: middle;
+		overflow-wrap: anywhere;
+	}
+
+	.ehrman-ingestion__pagination {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 12px;
+		margin: 16px 0;
+	}
+
+	.ehrman-ingestion__progress {
+		max-width: 760px;
+		margin-top: 24px;
+		overflow-wrap: anywhere;
+	}
+
+	.ehrman-ingestion__progress h2 {
+		line-height: 1.4;
+	}
+
+	.ehrman-ingestion__waiting {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		min-height: 32px;
+		margin-top: 20px;
+	}
+
+	.ehrman-ingestion__waiting .spinner {
+		float: none;
+		flex: 0 0 20px;
+		margin: 0;
+	}
 </style>

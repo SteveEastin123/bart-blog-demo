@@ -1,4 +1,4 @@
-( function () {
+( function() {
 	'use strict';
 
 	const config = window.EhrmanAdminSettings;
@@ -25,7 +25,7 @@
 		const radios = Array.from( fieldset.querySelectorAll( 'input[type="radio"]' ) );
 		const status = panel.querySelector( '[data-ebd-setting-status]' );
 		const errorNotice = panel.querySelector( '[data-ebd-setting-error]' );
-		let savedMode = radios.find( radio => radio.checked ).value;
+		let savedMode = radios.find( ( radio ) => radio.checked ).value;
 		let saving = false;
 
 		function modeFrom( result ) {
@@ -77,9 +77,9 @@
 			}
 		}
 
-		radios.forEach( radio => radio.addEventListener( 'change', save ) );
+		radios.forEach( ( radio ) => radio.addEventListener( 'change', save ) );
 		fieldset.disabled = false;
-		window.addEventListener( 'beforeunload', function ( event ) {
+		window.addEventListener( 'beforeunload', function( event ) {
 			if ( saving ) {
 				event.preventDefault();
 				event.returnValue = '';
@@ -97,31 +97,50 @@
 		const error = preview.querySelector( '[data-ebd-setting-error]' );
 		let saved = { words: Number( words.value ), paragraph: paragraph.checked };
 		let saving = false;
-		const read = response => {
+		const read = ( response ) => {
 			const result = response?.[ config.previewOption ];
-			if ( ! Number.isInteger( result?.words ) || result.words < 1 || result.words > 5000 || typeof result.paragraph !== 'boolean' ) throw new Error( 'Invalid preview settings.' );
+			if ( ! Number.isInteger( result?.words ) || result.words < 1 || result.words > 5000 || typeof result.paragraph !== 'boolean' ) {
+				throw new Error( 'Invalid preview settings.' );
+			}
 			return result;
 		};
 		fields.disabled = false;
 		fields.addEventListener( 'change', async () => {
-			if ( saving || ! words.reportValidity() ) return;
+			if ( saving || ! words.reportValidity() ) {
+				return;
+			}
 			const requested = { words: Number( words.value ), paragraph: paragraph.checked };
-			saving = true; fields.disabled = true; fields.setAttribute( 'aria-busy', 'true' ); error.hidden = true;
+			saving = true;
+			fields.disabled = true;
+			fields.setAttribute( 'aria-busy', 'true' );
+			error.hidden = true;
 			status.textContent = __( 'Saving...', 'ehrman-blog-discovery' );
 			let confirmed = false;
 			try {
-				saved = read( await request( 'POST', { [ config.previewOption ]: requested } ) ); confirmed = true;
+				saved = read( await request( 'POST', { [ config.previewOption ]: requested } ) );
+				confirmed = true;
 			} catch ( failure ) {
-				try { saved = read( await request( 'GET' ) ); confirmed = true; } catch ( recoveryFailure ) { /* Keep the last confirmed values. */ }
+				try {
+					saved = read( await request( 'GET' ) );
+					confirmed = true;
+				} catch ( recoveryFailure ) { /* Keep the last confirmed values. */ }
 			} finally {
-				words.value = saved.words; paragraph.checked = saved.paragraph;
+				words.value = saved.words;
+				paragraph.checked = saved.paragraph;
 				const success = confirmed && saved.words === requested.words && saved.paragraph === requested.paragraph;
 				status.textContent = success ? __( 'Saved', 'ehrman-blog-discovery' ) : '';
 				error.hidden = success;
 				error.querySelector( 'p' ).textContent = __( 'The change could not be confirmed. Reload this page to check the saved defaults.', 'ehrman-blog-discovery' );
-				fields.disabled = false; fields.setAttribute( 'aria-busy', 'false' ); saving = false;
+				fields.disabled = false;
+				fields.setAttribute( 'aria-busy', 'false' );
+				saving = false;
 			}
 		} );
-		window.addEventListener( 'beforeunload', event => { if ( saving ) { event.preventDefault(); event.returnValue = ''; } } );
+		window.addEventListener( 'beforeunload', ( event ) => {
+			if ( saving ) {
+				event.preventDefault();
+				event.returnValue = '';
+			}
+		} );
 	}
-} )();
+}() );

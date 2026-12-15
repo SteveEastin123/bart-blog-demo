@@ -1,4 +1,4 @@
-( function () {
+( function() {
 	'use strict';
 
 	const panel = document.querySelector( '[data-ebd-metadata-progress]' );
@@ -14,7 +14,7 @@
 	const waitDeadline = Date.now() + 10 * 60 * 1000;
 	let waiting = true;
 
-	window.addEventListener( 'beforeunload', function ( event ) {
+	window.addEventListener( 'beforeunload', function( event ) {
 		if ( waiting ) {
 			event.preventDefault();
 			event.returnValue = '';
@@ -42,7 +42,9 @@
 				throw new Error( __( 'Metadata generation has not finished. Check this post in Post Metadata for its current status.', 'ehrman-blog-discovery' ) );
 			}
 			detail.textContent = __( 'Metadata is still being generated. This page will open the review automatically when it is ready.', 'ehrman-blog-discovery' );
-			await new Promise( function ( resolve ) { window.setTimeout( resolve, 3000 ); } );
+			await new Promise( function( resolve ) {
+				window.setTimeout( resolve, 3000 );
+			} );
 			const current = await request( 'GET' );
 			draft = current && current.draft;
 			if ( ! draft || Number( draft.id ) !== id ) {
@@ -95,5 +97,7 @@
 	}
 
 	// Allow the progress screen to paint before starting the foreground server request.
-	window.requestAnimationFrame( function () { window.setTimeout( generate, 0 ); } );
+	window.requestAnimationFrame( function() {
+		window.setTimeout( generate, 0 );
+	} );
 }() );

@@ -1,21 +1,31 @@
-( function ( window, document ) {
+( function( window, document ) {
 	'use strict';
+
 	function attach( editor ) {
-		if ( editor.id !== 'content' ) return;
+		if ( editor.id !== 'content' ) {
+			return;
+		}
+
 		function highlight() {
 			const body = editor.getBody();
-			if ( ! body ) return;
+			if ( ! body ) {
+				return;
+			}
 			editor.undoManager.ignore( () => {
 				const doc = editor.getDoc();
 				const walker = doc.createTreeWalker( body, window.NodeFilter.SHOW_TEXT );
 				const nodes = [];
 				while ( walker.nextNode() ) {
 					const node = walker.currentNode;
-					if ( ! node.parentElement.closest( '.ehrman-access-code, pre, code, script, style, .wpview' ) ) nodes.push( node );
+					if ( ! node.parentElement.closest( '.ehrman-access-code, pre, code, script, style, .wpview' ) ) {
+						nodes.push( node );
+					}
 				}
 				for ( const node of nodes ) {
 					const matches = Array.from( node.data.matchAll( /\[(?:standardcta|\/mepr-show|mepr-show\b[^\]\r\n]*)\]/g ) );
-					if ( ! matches.length ) continue;
+					if ( ! matches.length ) {
+						continue;
+					}
 					const fragment = doc.createDocumentFragment();
 					let offset = 0;
 					for ( const match of matches ) {
@@ -34,14 +44,24 @@
 				}
 			} );
 		}
+
 		editor.on( 'init SetContent', highlight );
-		if ( editor.initialized ) highlight();
+		if ( editor.initialized ) {
+			highlight();
+		}
 	}
+
 	function start() {
 		const editor = window.tinymce?.get( 'content' );
-		if ( editor ) attach( editor );
-		window.tinymce?.on( 'AddEditor', event => attach( event.editor ) );
+		if ( editor ) {
+			attach( editor );
+		}
+		window.tinymce?.on( 'AddEditor', ( event ) => attach( event.editor ) );
 	}
-	if ( document.readyState === 'loading' ) document.addEventListener( 'DOMContentLoaded', start );
-	else start();
+
+	if ( document.readyState === 'loading' ) {
+		document.addEventListener( 'DOMContentLoaded', start );
+	} else {
+		start();
+	}
 }( window, document ) );

@@ -22,8 +22,12 @@
     form.querySelectorAll(".ebd-keyword-chip").forEach((chip) => {
       const input = chip.querySelector('input[name="ebd_keyword[]"]');
       const modeInput = chip.querySelector('input[name="ebd_term_mode[]"]');
-      if (!input) return;
-      if (input === exceptInput) return;
+      if (!input) {
+        return;
+      }
+      if (input === exceptInput) {
+        return;
+      }
       const value = input.value.trim();
       const key = normalized(value);
       if (key && !seen.has(key)) {
@@ -37,11 +41,15 @@
     return ["topic", "topic-keyword", "keyword"].includes(value) ? value : "keyword";
   }
   function suggestionMode(suggestion) {
-    if (suggestion?.mode) return termMode(suggestion.mode);
+    if (suggestion?.mode) {
+      return termMode(suggestion.mode);
+    }
     return suggestion?.isTopic ? "topic" : "keyword";
   }
   function modeLabel(mode) {
-    if (mode === "topic") return strings.topic || "Topic";
+    if (mode === "topic") {
+      return strings.topic || "Topic";
+    }
     return strings.keyword || "Keyword";
   }
   function modeRank(mode, order = "topics-first") {
@@ -66,9 +74,15 @@
     const sort = form.querySelector('input[name="ebd_sort"]:checked')?.value || "ranked";
     url.searchParams.set("sort", sort);
     const category = activeCategory(form);
-    if (category) url.searchParams.set("category", category);
-    if (form.dataset.topic) url.searchParams.set("topic", form.dataset.topic);
-    if (page > 1) url.searchParams.set("page", String(page));
+    if (category) {
+      url.searchParams.set("category", category);
+    }
+    if (form.dataset.topic) {
+      url.searchParams.set("topic", form.dataset.topic);
+    }
+    if (page > 1) {
+      url.searchParams.set("page", String(page));
+    }
     return url;
   }
   function browserUrl(form, page = 1) {
@@ -84,16 +98,24 @@
       url.searchParams.append("ebd_term_mode[]", entry.mode);
     });
     const sort = form.querySelector('input[name="ebd_sort"]:checked')?.value || "ranked";
-    if (sort !== "ranked") url.searchParams.set("ebd_sort", sort);
+    if (sort !== "ranked") {
+      url.searchParams.set("ebd_sort", sort);
+    }
     const categoryInput = form.querySelector("[data-ebd-category]");
     if (categoryInput) {
       url.searchParams.delete("ebd_category");
-      if (categoryInput.value) url.searchParams.set("ebd_category", categoryInput.value);
+      if (categoryInput.value) {
+        url.searchParams.set("ebd_category", categoryInput.value);
+      }
     }
     const question = form.querySelector('[name="ebd_question"]')?.value || "";
     const requestId = form.querySelector('input[name="ebd_ai_request"]')?.value || "";
-    if (question) url.searchParams.set("ebd_question", question);
-    if (requestId) url.searchParams.set("ebd_ai_request", requestId);
+    if (question) {
+      url.searchParams.set("ebd_question", question);
+    }
+    if (requestId) {
+      url.searchParams.set("ebd_ai_request", requestId);
+    }
     if (page > 1) {
       url.searchParams.set("ebd_page", String(page));
       url.hash = "ebd-results";
@@ -119,7 +141,9 @@
     return tooltip;
   }
   function showTooltip(element, text, placement = "auto", horizontalElement = element) {
-    if (!text) return;
+    if (!text) {
+      return;
+    }
     const node = getTooltip();
     node.textContent = text;
     node.hidden = false;
@@ -163,13 +187,17 @@
     node.style.top = "".concat(top, "px");
   }
   function hideTooltip() {
-    if (!tooltip) return;
+    if (!tooltip) {
+      return;
+    }
     tooltip.hidden = true;
     tooltip.textContent = "";
   }
   function setupTitleTooltips(root) {
     root.querySelectorAll(".ebd-item-title,.ebd-post-title").forEach((title) => {
-      if (title.dataset.ebdTooltipReady) return;
+      if (title.dataset.ebdTooltipReady) {
+        return;
+      }
       title.dataset.ebdTooltipReady = "true";
       const isNavigation = title.classList.contains("ebd-navigation-link");
       const anchor = isNavigation ? title.querySelector(".ebd-navigation-name > span:last-child") || title : title;
@@ -214,7 +242,9 @@
     root.querySelectorAll(".ebd-item-description,.ebd-post-description").forEach((description) => {
       description.hidden = mode !== "always";
     });
-    if (mode !== "hover") hideTooltip();
+    if (mode !== "hover") {
+      hideTooltip();
+    }
   }
   function setupDescriptionMode(control) {
     const root = control.closest(".ebd-discovery") || document;
@@ -224,9 +254,13 @@
       mode = "hidden";
     }
     const selected = control.querySelector('input[value="'.concat(mode, '"]'));
-    if (selected) selected.checked = true;
+    if (selected) {
+      selected.checked = true;
+    }
     control.addEventListener("change", (event) => {
-      if (!event.target.matches('input[type="radio"]')) return;
+      if (!event.target.matches('input[type="radio"]')) {
+        return;
+      }
       rememberDescriptionMode(control, event.target.value);
       applyDescriptionMode(root);
     });
@@ -241,7 +275,9 @@
     const perPage = Math.max(0, Number(result.per_page || 0));
     const totalPages = Math.max(0, Number(result.total_pages || 0));
     const visible = Array.isArray(result.posts) ? result.posts.length : 0;
-    if (totalPages <= 1 || perPage <= 0) return "".concat(count, " ").concat(postWord(count));
+    if (totalPages <= 1 || perPage <= 0) {
+      return "".concat(count, " ").concat(postWord(count));
+    }
     const start = (page - 1) * perPage + 1;
     const end = Math.min(count, start + visible - 1);
     return "".concat(strings.showing || "Showing", " ").concat(start, "-").concat(end, " ").concat(strings.of || "of", " ").concat(count, " ").concat(strings.posts || "posts");
@@ -251,7 +287,9 @@
     const entries = [];
     let previous = 0;
     pages.forEach((page) => {
-      if (previous && page > previous + 1) entries.push(null);
+      if (previous && page > previous + 1) {
+        entries.push(null);
+      }
       entries.push(page);
       previous = page;
     });
@@ -267,7 +305,9 @@
   function renderPagination(container, result, form) {
     const current = Math.max(1, Number(result.page || 1));
     const total = Math.max(0, Number(result.total_pages || 0));
-    if (!form || total <= 1) return;
+    if (!form || total <= 1) {
+      return;
+    }
     const nav = document.createElement("nav");
     nav.className = "ebd-pagination";
     nav.setAttribute("aria-label", "Search results pages");
@@ -318,7 +358,9 @@
     if (form.matches("[data-ebd-semantic-form]")) {
       nav.addEventListener("click", (event) => {
         const link = event.target.closest(".ebd-pagination-link[href]");
-        if (!link || !form.ebdBroaderResult || !form.ebdShowingBroader) return;
+        if (!link || !form.ebdBroaderResult || !form.ebdShowingBroader) {
+          return;
+        }
         event.preventDefault();
         event.stopPropagation();
         const page = Number(new URL(link.href).searchParams.get("ebd_page") || 1);
@@ -378,7 +420,9 @@
     } else if (count <= 3 && terms.length > 1) {
       guidance.textContent = strings.fewResults || "Only a few posts match all the selected terms. Remove a term to broaden the results.";
     }
-    if (guidance.textContent) container.append(guidance);
+    if (guidance.textContent) {
+      container.append(guidance);
+    }
     const question = form.querySelector('[name="ebd_question"]')?.value || "";
     const requestId = form.querySelector('input[name="ebd_ai_request"]')?.value || "";
     if (question && requestId && (terms.length || result.semantic)) {
@@ -396,7 +440,9 @@
       return;
     }
     const grouped = result.refined && (result.sort || "ranked") === "ranked" && renderRelevanceGroups(container, result.posts, context);
-    if (!grouped) container.append(postList(result.posts, context));
+    if (!grouped) {
+      container.append(postList(result.posts, context));
+    }
     if (result.posts.length >= BACK_TO_TOP_THRESHOLD) {
       const wrapper = document.createElement("p");
       const button = document.createElement("button");
@@ -444,10 +490,14 @@
       ["background", strings.supporting || "Supporting background"]
     ];
     const validTiers = new Set(definitions.map(([tier]) => tier));
-    if (!posts.length || !posts.every((post) => validTiers.has(post.relevance_tier))) return false;
+    if (!posts.length || !posts.every((post) => validTiers.has(post.relevance_tier))) {
+      return false;
+    }
     definitions.forEach(([tier, label]) => {
       const matches = posts.filter((post) => post.relevance_tier === tier);
-      if (!matches.length) return;
+      if (!matches.length) {
+        return;
+      }
       const section = document.createElement("section");
       const heading = document.createElement("h3");
       const count = document.createElement("span");
@@ -482,7 +532,9 @@
     return wrapper;
   }
   function sortedRefinedResult(result, sort) {
-    if (!result || sort === "ranked") return result;
+    if (!result || sort === "ranked") {
+      return result;
+    }
     const posts = [...result.posts || []].sort((left, right) => {
       const comparison = String(left.published_at || "").localeCompare(String(right.published_at || ""));
       return sort === "oldest" ? comparison : -comparison;
@@ -490,7 +542,9 @@
     return { ...result, posts, sort };
   }
   function semanticPageResult(result, page = 1, sort = "ranked") {
-    if (!result) return result;
+    if (!result) {
+      return result;
+    }
     const rankedPosts = Array.isArray(result.ranked_posts) ? result.ranked_posts : [...result.posts || []];
     const ordered = [...rankedPosts];
     if (sort !== "ranked") {
@@ -536,10 +590,14 @@
   }
   function searchCategorySummary(form) {
     const fixed = form.querySelector(".ebd-fixed-scope");
-    if (fixed) return String(fixed.textContent || "").trim().replace(/\s+/g, " ");
+    if (fixed) {
+      return String(fixed.textContent || "").trim().replace(/\s+/g, " ");
+    }
     const category = activeCategory(form);
     const name = form.querySelector("[data-ebd-category-name]");
-    if (!category || !name) return "";
+    if (!category || !name) {
+      return "";
+    }
     return "Category: ".concat(String(name.textContent || "").trim());
   }
   function searchSortSummary(form) {
@@ -552,24 +610,38 @@
     const parts = [];
     const category = searchCategorySummary(form);
     const terms = values(form, searchInput(form));
-    if (category) parts.push(category);
-    if (terms.length) parts.push(terms.join(" + "));
+    if (category) {
+      parts.push(category);
+    }
+    if (terms.length) {
+      parts.push(terms.join(" + "));
+    }
     parts.push(searchSortSummary(form));
-    if (summary) summary.textContent = parts.join(" | ");
-    if (collapse) collapse.hidden = !searchHasState(form);
+    if (summary) {
+      summary.textContent = parts.join(" | ");
+    }
+    if (collapse) {
+      collapse.hidden = !searchHasState(form);
+    }
   }
   function setSearchControlsCollapsed(form, collapsed, remember = true) {
     const controls = form.querySelector("[data-ebd-search-expanded]");
     const compact = form.querySelector("[data-ebd-search-compact]");
     const edit = form.querySelector("[data-ebd-search-edit]");
     const resolved = Boolean(collapsed && searchHasState(form));
-    if (!controls || !compact) return;
+    if (!controls || !compact) {
+      return;
+    }
     controls.hidden = resolved;
     compact.hidden = !resolved;
     form.classList.toggle("is-collapsed", resolved);
     edit?.setAttribute("aria-expanded", String(!resolved));
-    if (resolved) closeSuggestions(searchInput(form));
-    if (remember) rememberSearchControls(resolved ? "collapsed" : "expanded");
+    if (resolved) {
+      closeSuggestions(searchInput(form));
+    }
+    if (remember) {
+      rememberSearchControls(resolved ? "collapsed" : "expanded");
+    }
   }
   function setupSearchControls(form) {
     const hasState = searchHasState(form);
@@ -597,7 +669,9 @@
   }
   function closeSuggestions(input) {
     const list = suggestionList(input);
-    if (!list) return;
+    if (!list) {
+      return;
+    }
     list.hidden = true;
     list.innerHTML = "";
     input.setAttribute("aria-expanded", "false");
@@ -607,9 +681,13 @@
     hideTooltip();
   }
   function suggestionTooltipPlacement(input) {
-    if (window.innerWidth <= 720) return "auto";
+    if (window.innerWidth <= 720) {
+      return "auto";
+    }
     const grid = input.closest(".ebd-keyword-grid");
-    if (!grid) return "auto";
+    if (!grid) {
+      return "auto";
+    }
     const inputRect = input.getBoundingClientRect();
     const gridRect = grid.getBoundingClientRect();
     const inputCenter = inputRect.left + inputRect.width / 2;
@@ -622,19 +700,27 @@
     return [...suggestions].sort((left, right) => {
       if (mode === "topics-first" || mode === "keywords-first") {
         const typeDifference2 = modeRank(suggestionMode(right), mode) - modeRank(suggestionMode(left), mode);
-        if (typeDifference2) return typeDifference2;
+        if (typeDifference2) {
+          return typeDifference2;
+        }
       }
       const countDifference = Number(right.postCount || 0) - Number(left.postCount || 0);
-      if (countDifference) return countDifference;
+      if (countDifference) {
+        return countDifference;
+      }
       const typeDifference = modeRank(suggestionMode(right)) - modeRank(suggestionMode(left));
-      if (typeDifference) return typeDifference;
+      if (typeDifference) {
+        return typeDifference;
+      }
       return String(left.label || "").localeCompare(String(right.label || ""));
     });
   }
   async function loadSuggestions(input) {
     const form = input.closest("[data-ebd-search-form]");
     const list = suggestionList(input);
-    if (!form || !list || !config.suggestionsUrl) return [];
+    if (!form || !list || !config.suggestionsUrl) {
+      return [];
+    }
     const query = input.value.trim();
     const selected = values(form, input);
     const category = activeCategory(form);
@@ -643,7 +729,9 @@
       closeSuggestions(input);
       return [];
     }
-    if (input.ebdAbortController) input.ebdAbortController.abort();
+    if (input.ebdAbortController) {
+      input.ebdAbortController.abort();
+    }
     const controller = new AbortController();
     input.ebdAbortController = controller;
     const url = new URL(config.suggestionsUrl, window.location.origin);
@@ -652,24 +740,36 @@
       url.searchParams.append("selected[]", entry.value);
       url.searchParams.append("selectedMode[]", entry.mode);
     });
-    if (category) url.searchParams.set("category", category);
-    if (topic) url.searchParams.set("topic", topic);
+    if (category) {
+      url.searchParams.set("category", category);
+    }
+    if (topic) {
+      url.searchParams.set("topic", topic);
+    }
     try {
       const response = await fetch(url, { signal: controller.signal, headers: { Accept: "application/json" } });
-      if (!response.ok) throw new Error("Suggestion request failed");
+      if (!response.ok) {
+        throw new Error("Suggestion request failed");
+      }
       const suggestions = await response.json();
-      if (input.ebdAbortController !== controller) return [];
+      if (input.ebdAbortController !== controller) {
+        return [];
+      }
       const ordered = orderedSuggestions(input, Array.isArray(suggestions) ? suggestions : []);
       renderSuggestions(input, ordered);
       return ordered;
     } catch (error) {
-      if (error.name !== "AbortError") closeSuggestions(input);
+      if (error.name !== "AbortError") {
+        closeSuggestions(input);
+      }
       return [];
     }
   }
   function renderSuggestions(input, suggestions) {
     const list = suggestionList(input);
-    if (!list) return;
+    if (!list) {
+      return;
+    }
     list.innerHTML = "";
     input.ebdSuggestions = suggestions;
     input.ebdSuggestionIndex = -1;
@@ -728,7 +828,9 @@
   function setActiveSuggestion(input, index) {
     const list = suggestionList(input);
     const suggestions = input.ebdSuggestions || [];
-    if (!list || list.hidden || !suggestions.length) return;
+    if (!list || list.hidden || !suggestions.length) {
+      return;
+    }
     const buttons = Array.from(list.querySelectorAll("button[data-index]"));
     const next = (index + suggestions.length) % suggestions.length;
     input.ebdSuggestionIndex = next;
@@ -742,7 +844,9 @@
   }
   function selectSuggestion(input, suggestion) {
     const form = input.closest("[data-ebd-search-form]");
-    if (!form || !suggestion) return;
+    if (!form || !suggestion) {
+      return;
+    }
     if (addChip(form, suggestion.label, suggestionMode(suggestion))) {
       closeSuggestions(input);
       refreshSearch(form);
@@ -754,7 +858,9 @@
     const clean = value.trim();
     const current = values(form, input);
     if (!clean || current.length >= MAX_TERMS || current.some((item) => normalized(item) === normalized(clean))) {
-      if (input) input.value = "";
+      if (input) {
+        input.value = "";
+      }
       return false;
     }
     const chip = document.createElement("span");
@@ -787,7 +893,9 @@
     chip.append(hidden, hiddenMode, content, remove);
     const wrap = form.querySelector(".ebd-keyword-input-wrap");
     form.querySelector("[data-ebd-chip-list]")?.insertBefore(chip, wrap);
-    if (input) input.value = "";
+    if (input) {
+      input.value = "";
+    }
     updateSlots(form);
     return true;
   }
@@ -795,7 +903,9 @@
     const list = form.querySelector("[data-ebd-chip-list]");
     const input = searchInput(form);
     const wrap = form.querySelector(".ebd-keyword-input-wrap");
-    if (!list || !input || !wrap) return;
+    if (!list || !input || !wrap) {
+      return;
+    }
     list.querySelectorAll(".ebd-keyword-empty").forEach((item) => item.remove());
     const count = values(form, input).length;
     wrap.hidden = count >= MAX_TERMS;
@@ -811,22 +921,32 @@
     }
     const clear = form.querySelector("[data-ebd-clear]");
     const editableCategory = form.querySelector("[data-ebd-category]");
-    if (clear) clear.disabled = count === 0 && (!editableCategory || !editableCategory.value);
+    if (clear) {
+      clear.disabled = count === 0 && (!editableCategory || !editableCategory.value);
+    }
     updateSearchControlsSummary(form);
   }
   async function refreshSearch(form, page = 1) {
     const results = form.parentElement?.querySelector("[data-ebd-results]") || form.closest(".ebd-discovery")?.querySelector("[data-ebd-results]");
-    if (!results || !config.searchUrl) return;
-    if (form.ebdSearchController) form.ebdSearchController.abort();
+    if (!results || !config.searchUrl) {
+      return;
+    }
+    if (form.ebdSearchController) {
+      form.ebdSearchController.abort();
+    }
     const controller = new AbortController();
     form.ebdSearchController = controller;
     form.classList.add("is-loading");
     results.setAttribute("aria-busy", "true");
     try {
       const response = await fetch(requestUrl(form, page), { signal: controller.signal, headers: { Accept: "application/json" } });
-      if (!response.ok) throw new Error("Search request failed");
+      if (!response.ok) {
+        throw new Error("Search request failed");
+      }
       const result = await response.json();
-      if (form.ebdSearchController !== controller) return;
+      if (form.ebdSearchController !== controller) {
+        return;
+      }
       renderResults(results, result, form);
       updateSearchControlsSummary(form);
       const headingCount = form.closest(".ebd-discovery")?.querySelector("[data-ebd-result-count]");
@@ -848,13 +968,17 @@
   }
   function setupCategory(form) {
     const box = form.querySelector("[data-ebd-category-combobox]");
-    if (!box) return;
+    if (!box) {
+      return;
+    }
     const hidden = box.querySelector("[data-ebd-category]");
     const toggle = box.querySelector("[data-ebd-category-toggle]");
     const options = box.querySelector("[data-ebd-category-options]");
     const name = box.querySelector("[data-ebd-category-name]");
     const count = box.querySelector("[data-ebd-category-count]");
-    if (!hidden || !toggle || !options) return;
+    if (!hidden || !toggle || !options) {
+      return;
+    }
     const close = () => {
       options.hidden = true;
       toggle.setAttribute("aria-expanded", "false");
@@ -865,21 +989,29 @@
     });
     options.addEventListener("click", (event) => {
       const option = event.target.closest("[data-ebd-category-option]");
-      if (!option) return;
+      if (!option) {
+        return;
+      }
       hidden.value = option.value || "";
       form.dataset.category = hidden.value;
       options.querySelectorAll("[data-ebd-category-option]").forEach((item) => {
         item.setAttribute("aria-selected", String(item === option));
       });
-      if (name) name.textContent = option.dataset.label || "All categories";
-      if (count) count.textContent = option.dataset.count || "";
+      if (name) {
+        name.textContent = option.dataset.label || "All categories";
+      }
+      if (count) {
+        count.textContent = option.dataset.count || "";
+      }
       close();
       closeSuggestions(searchInput(form));
       updateSlots(form);
       refreshSearch(form);
     });
     toggle.addEventListener("keydown", (event) => {
-      if (event.key === "Escape") close();
+      if (event.key === "Escape") {
+        close();
+      }
       if (event.key === "ArrowDown" || event.key === "ArrowUp") {
         event.preventDefault();
         options.hidden = false;
@@ -890,7 +1022,9 @@
     });
     options.addEventListener("keydown", (event) => {
       const option = event.target.closest("[data-ebd-category-option]");
-      if (!option) return;
+      if (!option) {
+        return;
+      }
       const items = Array.from(options.querySelectorAll("[data-ebd-category-option]"));
       const index = items.indexOf(option);
       if (event.key === "ArrowDown" || event.key === "ArrowUp") {
@@ -906,7 +1040,9 @@
       }
     });
     document.addEventListener("click", (event) => {
-      if (!box.contains(event.target)) close();
+      if (!box.contains(event.target)) {
+        close();
+      }
     });
   }
   function setupForm(form) {
@@ -935,10 +1071,16 @@
           });
           const categoryName = form.querySelector("[data-ebd-category-name]");
           const categoryCount = form.querySelector("[data-ebd-category-count]");
-          if (categoryName) categoryName.textContent = "All categories";
-          if (categoryCount) categoryCount.textContent = "";
+          if (categoryName) {
+            categoryName.textContent = "All categories";
+          }
+          if (categoryCount) {
+            categoryCount.textContent = "";
+          }
         }
-        if (input) input.value = "";
+        if (input) {
+          input.value = "";
+        }
         updateSlots(form);
         closeSuggestions(input);
         refreshSearch(form);
@@ -959,7 +1101,9 @@
         }
       });
     });
-    if (!input) return;
+    if (!input) {
+      return;
+    }
     let timer = null;
     input.addEventListener("input", () => {
       window.clearTimeout(timer);
@@ -980,12 +1124,16 @@
       const suggestions = input.ebdSuggestions || [];
       if (event.key === "ArrowDown" || event.key === "ArrowUp") {
         event.preventDefault();
-        if (!suggestions.length) await loadSuggestions(input);
+        if (!suggestions.length) {
+          await loadSuggestions(input);
+        }
         setActiveSuggestion(input, (input.ebdSuggestionIndex || 0) + (event.key === "ArrowDown" ? 1 : -1));
       } else if (event.key === "Enter") {
         event.preventDefault();
         let current = input.ebdSuggestions || [];
-        if (!current.length) current = await loadSuggestions(input);
+        if (!current.length) {
+          current = await loadSuggestions(input);
+        }
         const active = input.ebdSuggestionIndex >= 0 ? current[input.ebdSuggestionIndex] : null;
         const exact = current.filter((item) => normalized(item.label) === normalized(input.value)).sort((left, right) => {
           const preferred = (item) => suggestionMode(item) === "topic-keyword" ? 3 : suggestionMode(item) === "topic" ? 2 : 1;
@@ -1008,10 +1156,14 @@
     const status = form.querySelector("[data-ebd-semantic-status]");
     const requestId = form.querySelector("[data-ebd-ai-request]");
     const results = form.closest(".ebd-discovery")?.querySelector("[data-ebd-results]");
-    if (!input || !submit || !status || !results) return;
+    if (!input || !submit || !status || !results) {
+      return;
+    }
     form.ebdSemantic = true;
     const run = async () => {
-      if (submit.disabled || form.classList.contains("is-loading") || !config.semanticUrl) return;
+      if (submit.disabled || form.classList.contains("is-loading") || !config.semanticUrl) {
+        return;
+      }
       const question = input.value.trim();
       if (!question) {
         status.textContent = "Enter a question before searching.";
@@ -1033,8 +1185,12 @@
           body: JSON.stringify({ question })
         });
         const payload = await response.json();
-        if (!response.ok) throw new Error(payload?.message || "The semantic search could not be completed.");
-        if (requestId) requestId.value = String(payload.request_id || "");
+        if (!response.ok) {
+          throw new Error(payload?.message || "The semantic search could not be completed.");
+        }
+        if (requestId) {
+          requestId.value = String(payload.request_id || "");
+        }
         const sort = form.querySelector('input[name="ebd_sort"]:checked')?.value || "ranked";
         form.ebdBroaderResult = semanticPageResult(payload.broader, 1, sort);
         form.ebdRefinedResult = payload.refined ? payload : null;
@@ -1061,7 +1217,9 @@
       run();
     });
     input.addEventListener("keydown", (event) => {
-      if (event.key !== "Enter" || event.shiftKey || event.isComposing) return;
+      if (event.key !== "Enter" || event.shiftKey || event.isComposing) {
+        return;
+      }
       event.preventDefault();
       run();
     });
@@ -1083,17 +1241,25 @@
         updateBrowserUrl(form);
       });
     });
-    if (!input.value.trim()) input.focus({ preventScroll: true });
-    if (form.dataset.ebdAutoRun === "true" && input.value.trim()) run();
+    if (!input.value.trim()) {
+      input.focus({ preventScroll: true });
+    }
+    if (form.dataset.ebdAutoRun === "true" && input.value.trim()) {
+      run();
+    }
   }
   function setupResultViews() {
     document.addEventListener("click", (event) => {
       const button = event.target.closest("[data-ebd-show-broader],[data-ebd-show-refined]");
-      if (!button) return;
+      if (!button) {
+        return;
+      }
       const discovery = button.closest(".ebd-discovery");
       const form = discovery?.querySelector("[data-ebd-semantic-form]");
       const results = discovery?.querySelector("[data-ebd-results]");
-      if (!form || !results) return;
+      if (!form || !results) {
+        return;
+      }
       button.disabled = true;
       if (button.matches("[data-ebd-show-refined]") && form.ebdRefinedResult) {
         form.ebdShowingBroader = false;
@@ -1146,7 +1312,9 @@
   function setupBrowseSort(control) {
     const select = control.querySelector("[data-ebd-browse-sort]");
     const list = control.closest(".ebd-discovery")?.querySelector("[data-ebd-browse-list]");
-    if (!select || !list) return;
+    if (!select || !list) {
+      return;
+    }
     const items = Array.from(list.children, (element, index) => ({
       element,
       index: Number(element.dataset.ebdAlphabeticalOrder ?? index),
@@ -1187,7 +1355,9 @@
       const sort = form.querySelector('input[name="ebd_sort"]:checked')?.value || "ranked";
       form.ebdBroaderResult = semanticPageResult(form.ebdBroaderResult, page, sort);
       const results = discovery.querySelector("[data-ebd-results]");
-      if (results) renderResults(results, form.ebdBroaderResult, form);
+      if (results) {
+        renderResults(results, form.ebdBroaderResult, form);
+      }
       updateBrowserUrl(form, page);
       results?.scrollIntoView({ behavior: "smooth", block: "start" });
       return;
