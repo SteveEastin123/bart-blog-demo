@@ -39,6 +39,20 @@ final class Post_Publication_Confirmation {
 	}
 
 	/**
+	 * Recheck publication and access on both sides of the redirect.
+	 *
+	 * @param int $post_id Saved post ID.
+	 */
+	private static function automatic_post( int $post_id ): ?WP_Post {
+		$post = get_post( $post_id );
+		if ( ! $post instanceof WP_Post || 'publish' !== $post->post_status || ! Post_Publisher::uses_form( $post )
+			|| 'automatic' !== Post_Ingestion_Publishing_Settings::mode( $post_id ) ) {
+			return null;
+		}
+		return $post;
+	}
+
+	/**
 	 * Leaves the editor only after a successful first automatic publication.
 	 *
 	 * @param string $location WordPress's normal destination.
@@ -49,9 +63,7 @@ final class Post_Publication_Confirmation {
 			return $location;
 		}
 		self::$automatic_publication = 0;
-		$post                        = get_post( $post_id );
-		if ( ! $post instanceof WP_Post || 'publish' !== $post->post_status || ! Post_Publisher::uses_form( $post )
-			|| 'automatic' !== Post_Ingestion_Publishing_Settings::mode( $post_id ) ) {
+		if ( null === self::automatic_post( $post_id ) ) {
 			return $location;
 		}
 		return add_query_arg(
@@ -84,9 +96,8 @@ final class Post_Publication_Confirmation {
 		if ( $post_id < 1 || ! wp_verify_nonce( $nonce, 'ehrman-published-' . $post_id ) ) {
 			return;
 		}
-		$post = get_post( $post_id );
-		if ( ! $post instanceof WP_Post || 'publish' !== $post->post_status || ! Post_Publisher::uses_form( $post )
-			|| 'automatic' !== Post_Ingestion_Publishing_Settings::mode( $post_id ) ) {
+		$post = self::automatic_post( $post_id );
+		if ( null === $post ) {
 			return;
 		}
 		$draft   = ( new Post_Ingestion_Service() )->latest_for_post( $post_id );

@@ -17,8 +17,9 @@ stores only discovery metadata: a description, search summary, topics,
 secondary keywords, review evidence, and a title-and-summary vector.
 
 Analysis produces a validated proposal before live discovery data changes.
-Manual mode requires administrator review and approval. Opt-in Automatic mode
-approves a valid proposal and creates its vector after first publication.
+Automatic mode is the installation default. It approves a valid proposal and
+creates its vector after first publication. Manual mode requires administrator
+review and approval.
 Database-managed approval is enabled by default;
 no source-mode setting is needed for production. Explicit JSON-managed mode locks
 approval. The local preparation copy remains JSON-managed;
@@ -56,7 +57,7 @@ key. Check for queued ingestion jobs before enabling the shared key.
 
 ### Video Posts And Private Transcripts
 
-The custom Add Post form accepts an optional **Transcript** below the article.
+The custom Add Post form accepts an optional **Audio/Video Transcript** below the article.
 It is stored as protected WordPress post metadata (`_ehrman_metadata_transcript`),
 not inserted into public content or exposed through the public posts REST response.
 Native revisions include this field. Generation uses saved article text plus the
@@ -77,14 +78,16 @@ accurate metadata. Titles and video links are not substitutes for the video text
 Other editorial integrations retain their publication behavior, while shared
 ingestion validation still rejects missing text before an AI request is made.
 
+### Metadata Generation
+
 **Blog Search > Settings > Metadata Generation** sets the site default:
-**Manual** (the installation default) or **Automatic**. These radio buttons save
+**Automatic** when no preference is saved, or **Manual**. These radio buttons save
 immediately and show Saving/Saved feedback; there is no separate Save button.
 Only administrators can change the setting, through WordPress's authenticated
 `/wp/v2/settings` endpoint. Failed saves restore the confirmed setting and show
 an error. A lost response is checked before the selection is restored.
-The Add Post form's **Metadata Generation** radios offer **Manual** or
-**Automatic**, initially selecting and labeling the site default. Existing
+On Add Post, **Publish > Metadata > Edit** offers **Manual** or **Automatic**,
+initially selecting and labeling the site default. Existing
 block-editor posts retain the **Metadata mode** selector with **Use site default**,
 **Manual**, or **Automatic**. Save the choice with the post; it locks after publication.
 It does not change the separate JSON/database-authority setting.
@@ -113,7 +116,10 @@ before approval. Changing the site default does not process existing posts.
 Source comparisons apply the same validation and text normalization used when
 storing the draft, so unchanged editor line endings cannot falsely flag an edit.
 Changes to the normalized source fields or invalid current input still stop processing.
-Updates, autosaves, restores and later republication never regenerate metadata.
+Updates, autosaves and republication do not regenerate metadata. Restoring an
+unpublished draft or scheduled post from Trash leaves its mode editable and
+its first publication eligible for automation. Restoring a previously published
+or private post does not unlock its mode or queue new work.
 Existing imported records are not automatically linked or overwritten.
 
 Invalid/held output, changed source, missing configuration or revoked permissions
@@ -123,26 +129,53 @@ If the initial vector fails, approved metadata remains available to Browse Topic
 and Keyword Search; **Retry Vector** retries only that stage. A queue or worker
 stalled for ten minutes becomes actionable in **Needs attention/Failed**. Use
 manual regeneration or review to recover; do not repeatedly republish the post.
-Automatic processing never prevents the article from being published.
+Background processing failures do not undo publication. The form checks the
+text requirement and any protected cutoff before publication or scheduling.
 
 Schema 1.16.0 adds automatic-work status and approval-mode audit columns in place.
-Existing installations and posts stay Manual unless explicitly opted in.
+Saved site and post preferences are preserved. No upgrade starts a bulk job.
 
 ## Add Post Form
 
-For administrators, **Posts > Add Post** opens a form-style publisher using
-WordPress's built-in classic editor. It includes Title, Post, Author, Audience, native
-publishing controls, and a Post Metadata box. WordPress still handles saving,
-previews, scheduling, images, revisions, post IDs and permalinks. No Classic
-Editor plugin or separate post-storage system is required.
+**Posts > Add Post** uses WordPress's built-in classic editor for administrators
+with `manage_options` and permission to edit the post. No Classic Editor plugin
+or separate storage system is required. WordPress handles drafts, previews,
+scheduling, revisions, post IDs and permalinks.
+
+### Main column
+
+The writing area contains **Title**, **Author** and **Post**, followed by
+**Audio/Video Transcript (optional)**, **Public Preview Cutoff** and
+**Post Metadata**. The transcript is private; see the text requirements above.
 
 **Add Media** uses WordPress's native upload, Media Library and Insert from URL
 workflows, including YouTube and Vimeo oEmbed. Upload permissions, file types,
 size limits and provider availability remain WordPress/server responsibilities.
 The earlier Add Video insertion button is no longer displayed; existing
 `ehrman_video` shortcodes still render and can be edited or removed in Visual mode.
-Private transcript support and the text requirement for Automatic metadata remain.
-Additional featured-image controls and automatic paywall insertion are not added.
+
+**Public Preview Cutoff** is independent of the audience tag. New forms start
+with the site's **Blog Search > Settings > Public Preview** preferences
+(initially 100 words and **Finish the paragraph** checked). Neither changing
+these controls nor saving a post inserts codes. **Insert Cutoff**, **Update
+Cutoff** and **Remove Cutoff** operate on plugin-managed boundaries. Save the
+edited post and check that the closing shortcode follows all protected text.
+Leave manually entered access shortcodes under editorial control.
+
+The site must provide the `standardcta` and `mepr-show` shortcodes and a
+published MemberPress partial rule. The default rule ID is `674`, not a
+membership ID; use `ehrman_discovery_public_preview_rule_id` if it differs on
+staging or production. The form checks availability when publishing or
+scheduling a protected article. This is not a site-wide access check: verify
+the public and member views on staging, including scheduled posts. See
+[open Add Post decisions](wordpress_developer_handoff_remaining_work.md#open-decisions-add-post).
+
+### Publish sidebar
+
+The **Publish** box places **Audience**, **Proofreading Status** and
+**Metadata** in that order below the native controls and any Yoast analysis
+rows. The optional **Featured Image** uses the native Media Library. If the
+theme supports **Format**, that box sits between Publish and Featured Image.
 
 **Audience** uses All Users (the new-post default), Gold and Platinum radios.
 `Post_Publisher_Audience` reads and updates native `post_tag` terms, not discovery
@@ -153,35 +186,45 @@ legacy posts with both tags. Existing membership rules, previews, search visibil
 and full-article permissions are not modified. The audience is saved through the
 nonce/capability-protected native form, including after publication and without JS.
 
-**Metadata Generation** uses Manual/Automatic radio buttons. The current site
-default is labeled **(site default)** and selected initially. Saving the post
-persists the selected mode for that post without changing the site default.
-The form saves this preference before first-publication automation runs. It
-locks after first publication; scheduling alone does not lock it.
+**Proofreading Status** starts at **In Progress**. Saving **Complete** signals
+that recording can begin; it does not publish or change metadata generation.
+Staff with post-edit permission can also see the status in **Posts > All Posts**.
+Other editors get a separate proofreading box when permitted. Readers do not
+see this field.
+
+**Metadata** displays the current choice. Saving the post persists it before
+first-publication automation runs. Scheduling alone does not lock it. Changing
+only the mode counts as an unsaved edit; switching back clears that change.
+
+### Editor integration
 
 New posts remember this editor when the form opens, before native autosave can
 promote an auto-draft to a draft. Explicit form saves also retain that preference.
 Video previews check administrator and post-editing permissions independently
 of this screen preference, including for older already-open autosaved drafts.
-Existing
-unmarked posts, Pages, custom post types, non-administrators, and posts containing
+Existing unmarked posts, Pages, custom post types, non-administrators, and posts containing
 block markup retain their existing editor. This avoids silently converting
 existing block content. The form hides standard category/tag and miscellaneous
-boxes without removing stored values; third-party boxes are not removed.
+boxes without removing stored values. With JavaScript enabled, remaining boxes
+such as Yoast SEO and discussion settings are grouped under **Additional
+Settings** when present. The transcript and Additional Settings have independent
+site-wide opening preferences in **Blog Search > Settings**.
 
 The metadata box reuses the block editor's existing metadata component and
 protected REST endpoints. Unsaved post changes disable metadata actions; manual
 generation displays progress and review inline. Automatic publication retains
-the existing background worker. No-JavaScript publishing and mode selection use
-WordPress's normal form; metadata operations remain available on Post Metadata.
+the existing background worker. Without JavaScript, WordPress handles form
+submissions and metadata actions remain available from **Post Metadata**. The
+[Save Draft browser check](wordpress_developer_handoff_remaining_work.md#open-browser-test-save-draft-without-javascript)
+is still open.
 
-Implementation: `Post_Publisher` owns editor configuration, form rendering, and
-preference saving. `Post_Publication_Confirmation` owns the request-scoped
-first-publication marker, redirect, and Posts-list status notice. The publisher
-records that marker only after its existing nonce, permission, mode, and
-first-publication checks; the confirmation rechecks eligibility before redirecting.
-It reads existing job state and never starts or waits for AI work. Hook priorities,
-redirect URLs, notice wording, and metadata processing remain unchanged.
+Implementation: `Post_Publisher` configures the editor and verifies submissions.
+`Post_Public_Preview` and `Post_Metadata_Text` check the pending form save.
+`Post_Publisher::save_preferences` runs before `Post_Ingestion_Automation::after_save`,
+which records first publication and queues eligible work. The `untrash_post`
+hook preserves publication history before WordPress discards the prior status.
+`Post_Publication_Confirmation` manages only the request-scoped redirect and
+Posts-list notice; it reads job state without starting or waiting for AI work.
 
 The form uses `templates/admin/post-publisher.php` and
 `assets/js/post-publisher.js`. Regression coverage includes mode persistence,
@@ -426,8 +469,8 @@ rejected before another AI request is started.
 
 Manual generation requests do not depend on WordPress cron. Automatic publication
 and legacy queued jobs use the one-time cron callback, with atomic claims to
-prevent duplicate processing. The host must run WordPress cron reliably before
-enabling Automatic mode.
+prevent duplicate processing. Verify WordPress cron before the first Automatic
+publication, or select Manual until the runner is ready.
 
 Allow sufficient HTTP/proxy time for foreground generation: the upstream request
 has a 180-second timeout and may retry once if structured output is truncated.
@@ -477,8 +520,9 @@ Run the server-side regression suite with an available Python runtime:
   -PythonExecutable 'C:\path\to\python.exe'
 ```
 
-The regression suite covers Manual defaults, per-post overrides saved during REST
-publication, scheduled publication, automatic approval and vectors, duplicate-job
+The regression suite covers the Automatic default, saved Manual preferences,
+per-post overrides saved during REST publication, scheduled publication,
+restored drafts and previously published posts, automatic approval and vectors, duplicate-job
 protection, permission/configuration changes, and failure recovery. It also covers
 editor authorization, completed foreground responses,
 timeout recovery, read-only status requests, duplicate prevention, atomic worker claims, stale-job

@@ -32,13 +32,22 @@ final class Post_Publisher_Audience {
 	}
 
 	/**
+	 * Both displaying and saving the audience require permission to assign tags.
+	 *
+	 * @param WP_Post $post Native post.
+	 */
+	private static function can_assign( WP_Post $post ): bool {
+		$taxonomy = get_taxonomy( 'post_tag' );
+		return Post_Publisher::uses_form( $post ) && $taxonomy && is_string( $taxonomy->cap->assign_terms ) && current_user_can( $taxonomy->cap->assign_terms );
+	}
+
+	/**
 	 * Shows the audience above the publish action, outside the metadata controls.
 	 *
 	 * @param WP_Post $post Native post.
 	 */
 	public static function field( WP_Post $post ): void {
-		$taxonomy = get_taxonomy( 'post_tag' );
-		if ( ! Post_Publisher::uses_form( $post ) || ! $taxonomy || ! is_string( $taxonomy->cap->assign_terms ) || ! current_user_can( $taxonomy->cap->assign_terms ) ) {
+		if ( ! self::can_assign( $post ) ) {
 			return;
 		}
 		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Trusted template escapes the selected value and labels.
@@ -48,15 +57,14 @@ final class Post_Publisher_Audience {
 	/**
 	 * Called after the publisher verifies its form nonce, permissions and autosave guard.
 	 *
-	 * @param WP_Post $post Saved native post.
+	 * @param WP_Post              $post Saved native post.
+	 * @param array<string,string> $request Verified form fields.
 	 */
-	public static function save( WP_Post $post ): void {
-		$taxonomy = get_taxonomy( 'post_tag' );
-		if ( ! Post_Publisher::uses_form( $post ) || ! $taxonomy || ! is_string( $taxonomy->cap->assign_terms ) || ! current_user_can( $taxonomy->cap->assign_terms ) ) {
+	public static function save( WP_Post $post, array $request ): void {
+		if ( ! self::can_assign( $post ) ) {
 			return;
 		}
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Post_Publisher::save_preferences verifies the form nonce before calling.
-		$value = isset( $_POST['ehrman_audience'] ) && is_string( $_POST['ehrman_audience'] ) ? sanitize_key( wp_unslash( $_POST['ehrman_audience'] ) ) : '';
+		$value = sanitize_key( wp_unslash( $request['ehrman_audience'] ?? '' ) );
 		if ( ! in_array( $value, array( 'all', 'gold', 'platinum' ), true ) || self::selection( $post->ID ) === $value ) {
 			// An unchanged form must also preserve older posts that already carry both tags.
 			return;

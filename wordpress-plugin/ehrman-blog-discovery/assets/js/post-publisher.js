@@ -7,17 +7,31 @@
 	let saving = false;
 	let metadata = { dirty: false, busy: false };
 	const value = selector => document.querySelector( selector )?.value || '';
-	const previewChoice = () => JSON.stringify( [ value( '#ehrman-preview-words' ), !! document.querySelector( '[name="ehrman_preview_paragraph"]' )?.checked ] );
+	const metadataMode = () => value( '[name="ehrman_metadata_mode"]:checked' );
 	const contentEditor = () => window.tinymce?.get( 'content' );
 	function content() {
 		const editor = contentEditor();
 		return editor && ! editor.isHidden() ? editor.getContent() : value( '#content' );
 	}
+	// WordPress handles navigation warnings for native fields, but not these controls.
+	function publisherFields() {
+		return {
+			transcript: value( '#ehrman-transcript' ),
+			proofreading: value( '#ehrman-proofreading-status' ),
+			previewWords: value( '#ehrman-preview-words' ),
+			finishParagraph: !! document.querySelector( '[name="ehrman_preview_paragraph"]' )?.checked,
+			audience: value( '[name="ehrman_audience"]:checked' ),
+			metadataMode: metadataMode(),
+		};
+	}
 	function source() {
-		return [ value( '#title' ), content(), value( '#post_author_override' ), value( '#ehrman-transcript' ),
-			value( '#ehrman-proofreading-status' ),
-			...Array.from( document.querySelectorAll( '#timestampdiv input, #timestampdiv select, #post_status, #post_name' ), item => item.value ),
-			previewChoice(), value( '[name="ehrman_audience"]:checked' ) ];
+		return {
+			title: value( '#title' ),
+			content: content(),
+			author: value( '#post_author_override' ),
+			publishing: Array.from( document.querySelectorAll( '#timestampdiv input, #timestampdiv select, #post_status, #post_name' ), item => item.value ),
+			fields: publisherFields(),
+		};
 	}
 	function needsText() {
 		const current = [ content(), value( '#ehrman-transcript' ) ];
@@ -36,7 +50,7 @@
 	}
 	function notify() {
 		const notice = document.getElementById( 'ehrman-publisher-needs-text' );
-		if ( notice ) notice.hidden = ! needsText() || value( '[name="ehrman_metadata_mode"]:checked' ) !== 'automatic';
+		if ( notice ) notice.hidden = ! needsText() || metadataMode() !== 'automatic';
 		listeners.forEach( listener => listener() );
 	}
 	function arrangePanels() {
@@ -67,7 +81,7 @@
 		const originalText = value( '#content' );
 		function initialized() {
 			// Normalize only the original content, never edits made before switching to Visual.
-			if ( value( '#content' ) === originalText ) baseline[ 1 ] = content();
+			if ( value( '#content' ) === originalText ) baseline.content = content();
 			notify();
 		}
 		const editor = contentEditor();
@@ -103,10 +117,7 @@
 			saving = true;
 		}, true );
 		window.addEventListener( 'beforeunload', event => {
-			if ( ! saving && baseline && ( value( '#ehrman-transcript' ) !== baseline[ 3 ]
-				|| value( '#ehrman-proofreading-status' ) !== baseline[ 4 ]
-				|| previewChoice() !== baseline[ baseline.length - 2 ]
-				|| value( '[name="ehrman_audience"]:checked' ) !== baseline[ baseline.length - 1 ] ) ) {
+			if ( ! saving && baseline && JSON.stringify( baseline.fields ) !== JSON.stringify( publisherFields() ) ) {
 				event.preventDefault(); event.returnValue = '';
 			}
 		} );
@@ -117,7 +128,7 @@
 		read: () => {
 			const config = window.EhrmanPostIngestion;
 			return { postId: config.form.postId, postStatus: config.form.postStatus, needsText: needsText(),
-				meta: { [ config.modeMeta ]: value( '[name="ehrman_metadata_mode"]:checked' ) || config.defaultMode },
+				meta: { [ config.modeMeta ]: metadataMode() || config.defaultMode },
 				isDirty: !! baseline && JSON.stringify( baseline ) !== JSON.stringify( source() ), isSaving: false };
 		},
 		metadataState: state => { metadata = state; },

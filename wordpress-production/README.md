@@ -155,15 +155,16 @@ The former Tools URL redirects here, retaining filters and previously opened for
 The configured ingestion model analyzes the full text using the shared OpenAI
 key. Publishers review Description, Summary, AI-selected Topics, and a combined
 Keywords list, including proposed new keywords. Description and Summary are
-editable; selected terms can be removed and restored. There is no vocabulary
-dropdown, separate new-keyword field, or editable Reviewer Notes field. The
+editable; selected terms can be removed and restored. **Add topic** and **Add
+keyword** select existing terms only. There is no separate new-keyword field
+or editable Reviewer Notes field. The
 stored proposal retains validation and review evidence. Manual mode requires
 explicit approval before live search changes.
-Administrators can opt into Automatic mode through autosaving radio buttons at
-**Blog Search > Settings**, with a per-post override in the editor before first
-publication. Automatic mode
-validates and approves metadata and creates its vector in a background job.
-The installation default remains Manual; existing posts are not bulk processed.
+Metadata generation defaults to Automatic unless a site preference is saved
+at **Blog Search > Settings**. Administrators can override that choice under
+**Publish > Metadata** before first publication. Automatic mode validates and
+approves metadata and creates its vector in a background job. Changing the
+default does not process existing posts.
 
 Descriptions and search summaries follow the existing index house style: each
 begins with an active, present-tense verb and a declarative statement rather
@@ -229,10 +230,10 @@ Imported records without native ownership remain read-only. In the JSON-managed
 local preparation copy, continue using the download skill and rebuild/import
 workflow to update the approved handoff data.
 
-Published WordPress posts can be analyzed from the block editor's **Search
-Metadata** panel. Manual **Create Metadata** waits for generation and displays
-the proposal for approval. Opt-in Automatic mode queues first-publication work
-through WordPress cron and the panel polls for status. A working cron runner is
+Published WordPress posts can be analyzed from the editor's **Post Metadata**
+panel. Manual **Create Metadata** waits for generation and displays the proposal
+for approval. Automatic mode queues first-publication work through WordPress
+cron. The Add Post form returns to the Posts list with a status notice. A working cron runner is
 required for Automatic mode. Atomic claims, a ten-minute stalled-job threshold, and attempt fencing
 make retries recoverable without allowing an older response to replace newer
 work. See `docs/wordpress_post_ingestion_handoff.md` for the complete operator

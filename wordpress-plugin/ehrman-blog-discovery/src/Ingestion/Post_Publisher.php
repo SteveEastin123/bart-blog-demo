@@ -47,13 +47,21 @@ final class Post_Publisher {
 	}
 
 	/**
+	 * Checks publisher access independently of whether the form has been saved yet.
+	 *
+	 * @param WP_Post $post Native post.
+	 */
+	private static function can_edit( WP_Post $post ): bool {
+		return 'post' === $post->post_type && current_user_can( 'manage_options' ) && current_user_can( 'edit_post', $post->ID );
+	}
+
+	/**
 	 * Uses the form for new posts and posts saved through it, never converting block content.
 	 *
 	 * @param WP_Post $post Native post.
 	 */
 	public static function uses_form( WP_Post $post ): bool {
-		return 'post' === $post->post_type && current_user_can( 'manage_options' )
-			&& current_user_can( 'edit_post', $post->ID ) && ! has_blocks( $post->post_content )
+		return self::can_edit( $post ) && ! has_blocks( $post->post_content )
 			&& ( 'auto-draft' === $post->post_status || '1' === get_post_meta( $post->ID, self::FORM_META, true ) );
 	}
 
@@ -329,28 +337,56 @@ final class Post_Publisher {
 	 * @param WP_Post|null $before Previously saved post.
 	 */
 	public static function save_preferences( int $post_id, WP_Post $post, bool $update, ?WP_Post $before ): void {
-		if ( 'post' !== $post->post_type || ! current_user_can( 'manage_options' ) || ! current_user_can( 'edit_post', $post_id )
-			|| wp_is_post_revision( $post_id ) || wp_is_post_autosave( $post_id ) || ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) ) {
+		$request = self::verified_submission( $post_id );
+		if ( null === $request || ! self::can_edit( $post ) ) {
 			return;
 		}
-		$nonce = isset( $_POST['ehrman_publisher_nonce'] ) && is_string( $_POST['ehrman_publisher_nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['ehrman_publisher_nonce'] ) ) : '';
-		if ( ! wp_verify_nonce( $nonce, 'ehrman-publisher-' . $post_id ) ) {
-			return;
-		}
-		Post_Metadata_Text::save( $post_id );
+		Post_Metadata_Text::save( $post_id, $request );
 		if ( ! has_blocks( $post->post_content ) ) {
 			update_post_meta( $post_id, self::FORM_META, '1' );
 		}
-		Post_Publisher_Audience::save( $post );
+		Post_Publisher_Audience::save( $post, $request );
 		if ( ( null !== $before && self::mode_locked( $before ) ) || get_post_meta( $post_id, Post_Ingestion_Automation::PUBLISHED_META, true ) ) {
 			return;
 		}
-		$mode = isset( $_POST['ehrman_metadata_mode'] ) && is_string( $_POST['ehrman_metadata_mode'] ) ? sanitize_key( wp_unslash( $_POST['ehrman_metadata_mode'] ) ) : '';
-		if ( in_array( $mode, array( 'manual', 'automatic' ), true ) ) {
+		$mode = self::submitted_mode( $request );
+		if ( null !== $mode ) {
 			update_post_meta( $post_id, Post_Ingestion_Publishing_Settings::META, $mode );
 		}
 		if ( 'publish' === $post->post_status && self::uses_form( $post ) && 'automatic' === Post_Ingestion_Publishing_Settings::mode( $post_id ) ) {
 			Post_Publication_Confirmation::remember_publication( $post_id );
 		}
+	}
+
+	/**
+	 * Rejects autosaves and requests not submitted from this post's publisher form.
+	 * Callers check editing permissions and sanitize the fields they consume.
+	 *
+	 * @param int $post_id Native post ID.
+	 * @return array<string,string>|null Slashed publisher fields, or null for unrelated saves.
+	 */
+	public static function verified_submission( int $post_id ): ?array {
+		$nonce = isset( $_POST['ehrman_publisher_nonce'] ) && is_string( $_POST['ehrman_publisher_nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['ehrman_publisher_nonce'] ) ) : '';
+		if ( $post_id < 1 || '' === $nonce || ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE )
+			|| wp_is_post_revision( $post_id ) || wp_is_post_autosave( $post_id ) || ! wp_verify_nonce( $nonce, 'ehrman-publisher-' . $post_id ) ) {
+			return null;
+		}
+		$fields = array();
+		foreach ( $_POST as $name => $value ) {
+			if ( is_string( $name ) && str_starts_with( $name, 'ehrman_' ) && is_string( $value ) ) {
+				$fields[ $name ] = $value;
+			}
+		}
+		return $fields;
+	}
+
+	/**
+	 * Invalid or missing choices leave the existing preference in effect.
+	 *
+	 * @param array<string,string> $request Verified form fields.
+	 */
+	public static function submitted_mode( array $request ): ?string {
+		$mode = sanitize_key( wp_unslash( $request['ehrman_metadata_mode'] ?? '' ) );
+		return in_array( $mode, array( 'manual', 'automatic' ), true ) ? $mode : null;
 	}
 }

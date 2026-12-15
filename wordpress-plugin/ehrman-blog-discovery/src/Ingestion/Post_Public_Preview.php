@@ -135,8 +135,7 @@ final class Post_Public_Preview {
 		$action = isset( $_POST['preview_action'] ) && is_string( $_POST['preview_action'] ) ? sanitize_key( wp_unslash( $_POST['preview_action'] ) ) : '';
 		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Parsed as HTML without executing shortcodes; returned only to the same authorized editor. Native saving applies WordPress content permissions.
 		$content = isset( $_POST['content'] ) && is_string( $_POST['content'] ) ? wp_unslash( $_POST['content'] ) : '';
-		$choice  = self::submitted_choice( $_POST );
-		$result  = is_wp_error( $choice ) && 'remove' !== $action ? $choice : self::transform( $content, $action, is_array( $choice ) ? $choice['words'] : 0, is_array( $choice ) && $choice['paragraph'] );
+		$result  = self::apply_action( $content, $action, self::submitted_choice( $_POST ) );
 		if ( is_wp_error( $result ) ) {
 			wp_send_json_error( array( 'message' => $result->get_error_message() ), 400 );
 		}
@@ -161,6 +160,24 @@ final class Post_Public_Preview {
 	}
 
 	/**
+	 * Both editor and form actions allow removing a cutoff regardless of the word count.
+	 *
+	 * @param string                                   $content Article markup.
+	 * @param string                                   $action Requested cutoff action.
+	 * @param array{words:int,paragraph:bool}|WP_Error $choice Validated controls or input error.
+	 * @return string|WP_Error
+	 */
+	private static function apply_action( string $content, string $action, $choice ) {
+		if ( 'remove' === $action ) {
+			return self::transform( $content, 'remove', 0, false );
+		}
+		if ( is_wp_error( $choice ) ) {
+			return $choice;
+		}
+		return self::transform( $content, $action, $choice['words'], $choice['paragraph'] );
+	}
+
+	/**
 	 * Prepares content before native storage, revisions and automatic metadata jobs.
 	 *
 	 * @param array<string,mixed> $data Slashed native post data.
@@ -168,22 +185,21 @@ final class Post_Public_Preview {
 	 * @return array<string,mixed>
 	 */
 	public static function prepare( array $data, array $postarr ): array {
-		$id    = Database::integer( $postarr['ID'] ?? 0 );
-		$post  = get_post( $id );
-		$nonce = isset( $_POST['ehrman_publisher_nonce'] ) && is_string( $_POST['ehrman_publisher_nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['ehrman_publisher_nonce'] ) ) : '';
-		if ( ! $post instanceof WP_Post || ! Post_Publisher::uses_form( $post ) || 'post' !== ( $data['post_type'] ?? '' )
-			|| ! wp_verify_nonce( $nonce, 'ehrman-publisher-' . $id ) || wp_is_post_autosave( $id ) || ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) ) {
+		$id      = Database::integer( $postarr['ID'] ?? 0 );
+		$request = Post_Publisher::verified_submission( $id );
+		$post    = get_post( $id );
+		if ( null === $request || ! $post instanceof WP_Post || ! Post_Publisher::uses_form( $post ) || 'post' !== ( $data['post_type'] ?? '' ) ) {
 			return $data;
 		}
-		$choice  = self::submitted_choice( $_POST );
+		$choice  = self::submitted_choice( $request );
 		$error   = null;
 		$content = wp_unslash( Database::text( $data['post_content'] ?? '' ) );
 		$managed = Post_Public_Preview_Content::managed( $content );
-		$action  = isset( $_POST['ehrman_preview_action'] ) && is_string( $_POST['ehrman_preview_action'] ) ? sanitize_key( wp_unslash( $_POST['ehrman_preview_action'] ) ) : '';
+		$action  = sanitize_key( wp_unslash( $request['ehrman_preview_action'] ?? '' ) );
 		$result  = $content;
 		if ( '' !== $action ) {
 			// No-JavaScript fallback: only a named action button may change the content.
-			$result = is_wp_error( $choice ) && 'remove' !== $action ? $choice : self::transform( $content, $action, is_array( $choice ) ? $choice['words'] : 0, is_array( $choice ) && $choice['paragraph'] );
+			$result = self::apply_action( $content, $action, $choice );
 		} elseif ( $managed ) {
 			$unwrapped = Post_Public_Preview_Content::unwrap( $content );
 			$result    = is_wp_error( $unwrapped ) ? $unwrapped : $content;

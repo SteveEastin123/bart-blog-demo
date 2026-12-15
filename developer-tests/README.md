@@ -12,7 +12,7 @@ production plugin or install it on the live blog.
 - Autocomplete suggestions and the Browse Topics hierarchy and relationships.
 - Source-file fingerprints and imported counts for like-for-like comparisons.
 - The separate PHP regression suite covers search rendering, Ask AI contracts,
-  analytics, foreground ingestion and approval, opt-in automatic publication,
+  analytics, manual ingestion and approval, automatic metadata on first publication,
   legacy job recovery, vector import/export and error cases.
 - Explicit imported-post linking: read-only preview, identity checks, stale-plan
   rejection, transaction rollback, imported revisions and permanent-delete cleanup.

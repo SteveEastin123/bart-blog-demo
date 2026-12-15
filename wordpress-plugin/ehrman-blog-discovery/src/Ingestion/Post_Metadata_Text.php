@@ -100,15 +100,24 @@ final class Post_Metadata_Text {
 	}
 
 	/**
+	 * A missing transcript preserves the saved value; an empty one clears it.
+	 *
+	 * @param array<string,string> $request Verified form fields.
+	 */
+	private static function submitted_transcript( array $request ): ?string {
+		return isset( $request['ehrman_transcript'] ) ? sanitize_textarea_field( wp_unslash( $request['ehrman_transcript'] ) ) : null;
+	}
+
+	/**
 	 * Called only after the publisher verifies its form nonce and editing permissions.
 	 *
-	 * @param int $post_id Native post ID.
+	 * @param int                  $post_id Native post ID.
+	 * @param array<string,string> $request Verified form fields.
 	 */
-	public static function save( int $post_id ): void {
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Post_Publisher::save_preferences verifies the nonce before calling.
-		if ( isset( $_POST['ehrman_transcript'] ) && is_string( $_POST['ehrman_transcript'] ) ) {
-			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Verified by the caller.
-			update_post_meta( $post_id, self::TRANSCRIPT_META, wp_slash( sanitize_textarea_field( wp_unslash( $_POST['ehrman_transcript'] ) ) ) );
+	public static function save( int $post_id, array $request ): void {
+		$transcript = self::submitted_transcript( $request );
+		if ( null !== $transcript ) {
+			update_post_meta( $post_id, self::TRANSCRIPT_META, wp_slash( $transcript ) );
 		}
 	}
 
@@ -121,21 +130,18 @@ final class Post_Metadata_Text {
 	 * @return array<string,mixed>
 	 */
 	public static function guard_publication( array $data, array $postarr ): array {
-		$id    = Database::integer( $postarr['ID'] ?? null );
-		$post  = get_post( $id );
-		$nonce = isset( $_POST['ehrman_publisher_nonce'] ) && is_string( $_POST['ehrman_publisher_nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['ehrman_publisher_nonce'] ) ) : '';
-		if ( ! wp_verify_nonce( $nonce, 'ehrman-publisher-' . $id ) || ! $post instanceof WP_Post || ! Post_Publisher::uses_form( $post )
+		$id      = Database::integer( $postarr['ID'] ?? null );
+		$request = Post_Publisher::verified_submission( $id );
+		$post    = get_post( $id );
+		if ( null === $request || ! $post instanceof WP_Post || ! Post_Publisher::uses_form( $post )
 			|| Post_Publisher::mode_locked( $post ) || ! in_array( $data['post_status'] ?? '', array( 'publish', 'future' ), true ) ) {
 			return $data;
 		}
-		$mode = isset( $_POST['ehrman_metadata_mode'] ) && is_string( $_POST['ehrman_metadata_mode'] ) ? sanitize_key( wp_unslash( $_POST['ehrman_metadata_mode'] ) ) : Post_Ingestion_Publishing_Settings::mode( $id );
-		if ( ! in_array( $mode, array( 'manual', 'automatic' ), true ) ) {
-			$mode = Post_Ingestion_Publishing_Settings::mode( $id );
-		}
+		$mode = Post_Publisher::submitted_mode( $request ) ?? Post_Ingestion_Publishing_Settings::mode( $id );
 		if ( 'automatic' !== $mode ) {
 			return $data;
 		}
-		$transcript = isset( $_POST['ehrman_transcript'] ) && is_string( $_POST['ehrman_transcript'] ) ? sanitize_textarea_field( wp_unslash( $_POST['ehrman_transcript'] ) ) : self::transcript( $id );
+		$transcript = self::submitted_transcript( $request ) ?? self::transcript( $id );
 		$text       = Post_Ingestion_Post_Source::article_text( wp_unslash( Database::text( $data['post_content'] ?? null ) ) );
 		if ( ! self::has_text( $text ) && ! self::has_text( $transcript ) ) {
 			$data['post_status']       = 'draft';

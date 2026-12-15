@@ -31,9 +31,10 @@ The local preparation copy explicitly uses JSON-managed mode. A rebuild imports
 those files into MariaDB, preserving the downloaded-post workflow. The plugin
 itself already defaults to database-managed approval: production uses JSON and
 supplied vectors for initial installation, then updates the database through the
-post-editor metadata workflow. Manual publishing is the default; administrators
-can opt into Automatic processing after first publication. Data ownership and
-publishing mode are separate settings.
+post-editor metadata workflow. Metadata generation defaults to Automatic on
+first publication unless a site or post preference overrides it. Manual mode
+requires explicit review and approval. Data ownership and metadata mode are
+separate settings.
 
 See the [handoff package guide](docs/wordpress_developer_handoff_package.md),
 [remaining-work checklist](docs/wordpress_developer_handoff_remaining_work.md),

@@ -17,13 +17,28 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /** Runs one bounded automatic attempt, retaining the manual workflow for recovery. */
 final class Post_Ingestion_Automation {
-	public const PUBLISHED_META = '_ehrman_metadata_first_publication';
-	public const ERROR_META     = '_ehrman_metadata_automatic_error';
-	private const ACTOR_META    = '_ehrman_metadata_publisher';
+	public const PUBLISHED_META      = '_ehrman_metadata_first_publication';
+	public const ERROR_META          = '_ehrman_metadata_automatic_error';
+	private const ACTOR_META         = '_ehrman_metadata_publisher';
+	private const PUBLISHED_STATUSES = array( 'publish', 'private' );
 
 	/** Registers after-save handling, after WordPress has persisted REST post metadata. */
 	public static function register(): void {
+		add_action( 'untrash_post', array( self::class, 'before_restore' ), 10, 2 );
 		add_action( 'wp_after_insert_post', array( self::class, 'after_save' ), 20, 4 );
+	}
+
+	/**
+	 * Remember earlier publications even for posts trashed before plugin activation.
+	 * WordPress removes the original status before saving the restored draft.
+	 *
+	 * @param int    $post_id Native post ID.
+	 * @param string $previous_status Status before the post entered Trash.
+	 */
+	public static function before_restore( int $post_id, string $previous_status ): void {
+		if ( 'post' === get_post_type( $post_id ) && in_array( $previous_status, self::PUBLISHED_STATUSES, true ) ) {
+			add_post_meta( $post_id, self::PUBLISHED_META, '1', true );
+		}
 	}
 
 	/**
@@ -44,7 +59,7 @@ final class Post_Ingestion_Automation {
 		} elseif ( 0 === $actor && null !== $before && 'future' === $before->post_status ) {
 			$actor = Database::integer( get_post_meta( $post_id, self::ACTOR_META, true ) );
 		}
-		if ( null !== $before && in_array( $before->post_status, array( 'publish', 'private', 'trash' ), true ) ) {
+		if ( null !== $before && in_array( $before->post_status, self::PUBLISHED_STATUSES, true ) ) {
 			add_post_meta( $post_id, self::PUBLISHED_META, '1', true );
 			return;
 		}

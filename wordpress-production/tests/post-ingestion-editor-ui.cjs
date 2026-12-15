@@ -41,7 +41,8 @@ const topicNames = JSON.parse(fs.readFileSync(path.join(root, 'data/index/ehrman
   const actions = [];
   let approvalBody;
   let approvedVersion;
-  await page.route(url => url.pathname.includes('/ehrman-discovery/v1/ingestion/post/'), async route => {
+  const metadataRoute = url => url.pathname.includes('/ehrman-discovery/v1/ingestion/post/');
+  await page.route(metadataRoute, async route => {
     const request = route.request();
     if (request.method() === 'POST') {
       const action = new URL(request.url()).pathname.split('/').pop();
@@ -79,7 +80,7 @@ const topicNames = JSON.parse(fs.readFileSync(path.join(root, 'data/index/ehrman
   });
   const panel = page.locator('.ehrman-ingestion-editor');
   const button = name => panel.getByRole('button', { name, exact: true });
-  async function open() {
+  async function open({ waitForMetadata = true } = {}) {
     await page.goto(base + `/wp-admin/post.php?post=${postId}&action=edit`);
     await page.waitForFunction(() => !!window.wp?.data?.select('core/editor')?.getCurrentPostId());
     await page.evaluate(() => {
@@ -90,7 +91,9 @@ const topicNames = JSON.parse(fs.readFileSync(path.join(root, 'data/index/ehrman
     await panel.waitFor();
     const toggle = panel.getByRole('button', { name: 'Post Metadata', exact: true });
     if (await toggle.getAttribute('aria-expanded') !== 'true') await toggle.click();
-    await page.waitForFunction(() => !document.querySelector('.ehrman-ingestion-editor')?.textContent.includes('Loading post metadata...'));
+    if (waitForMetadata) {
+      await page.waitForFunction(() => !document.querySelector('.ehrman-ingestion-editor')?.textContent.includes('Loading post metadata...'));
+    }
   }
   async function reloadState() {
     await open();
@@ -227,7 +230,27 @@ const topicNames = JSON.parse(fs.readFileSync(path.join(root, 'data/index/ehrman
     assert.equal(await publishNotice.count(), 0);
     assert(await button('Create Metadata').isDisabled(), 'Unsaved post changes allowed metadata creation');
     await shot('save-required');
-    await reloadState();
+    // Return a pre-save snapshot only after WordPress has finished saving the article.
+    let releaseStatus;
+    const delayedStatus = new Promise(resolve => { releaseStatus = resolve; });
+    await page.route(metadataRoute, async route => {
+      await delayedStatus;
+      await route.fulfill({ json: { ...record, needsText: true } });
+    }, { times: 1 });
+    try {
+      await open({ waitForMetadata: false });
+      await panel.getByText('Loading post metadata...', { exact: true }).waitFor();
+      await page.evaluate(async () => {
+        const editor = wp.data.dispatch('core/editor');
+        editor.editPost({ title: 'Saved during metadata loading' });
+        await editor.savePost();
+      });
+    } finally {
+      releaseStatus();
+    }
+    await page.waitForFunction(() => Array.from(document.querySelectorAll('.ehrman-ingestion-editor button'))
+      .some(item => item.textContent === 'Create Metadata' && !item.disabled), null, { timeout: 10000 });
+    assert.equal(await panel.getByText(/Needs text\./).count(), 0, 'A late status response hid the saved text.');
     assert.equal(await saveNotice.count(), 0);
     assert(await button('Create Metadata').isEnabled());
     assert.equal(actions.length, 0, 'A prerequisite check submitted metadata');
@@ -406,6 +429,20 @@ const topicNames = JSON.parse(fs.readFileSync(path.join(root, 'data/index/ehrman
     assert.equal(actions.length, beforeRegeneration, 'Cancelled regeneration sent a request');
     assert.equal(await panel.getByLabel('Description', { exact: true }).inputValue(), 'Preserve this edit until regeneration is confirmed.');
     acceptDialog = true;
+    failure = { status: 500, message: 'Regeneration failed before replacing the proposal.' };
+    await button('Regenerate Metadata').click();
+    await panel.getByText('Regeneration failed before replacing the proposal.', { exact: true }).waitFor();
+    await button('Restore topic: ' + topicNames[1]).waitFor();
+    assert.equal(await panel.getByLabel('Description', { exact: true }).inputValue(), 'Preserve this edit until regeneration is confirmed.');
+    assert(await page.evaluate(() => !window.dispatchEvent(new Event('beforeunload', { cancelable: true }))),
+      'Failed regeneration silently cleared the unsaved edits warning.');
+    acceptDialog = false;
+    let discardPrompt;
+    page.once('dialog', dialog => { discardPrompt = dialog.message(); });
+    await button('Reload Metadata').click();
+    assert.equal(discardPrompt, 'Discard these edits and reload metadata?');
+    assert(await button('Restore topic: ' + topicNames[1]).isVisible(), 'Declining reload lost the topic selection.');
+    acceptDialog = true;
     await button('Regenerate Metadata').click();
     await panel.getByText('Creating metadata...', { exact: true }).waitFor();
     assert.equal(await button('Approve and Add to Search').count(), 0);
@@ -444,8 +481,15 @@ const topicNames = JSON.parse(fs.readFileSync(path.join(root, 'data/index/ehrman
     assert(await button('Regenerate Metadata').isDisabled());
     assert.equal(await button('Approve and Add to Search').count(), 0);
     await shot('automatic-queued');
+    const connectionError = 'Temporary metadata status failure.';
+    await page.route(metadataRoute, route => route.fulfill({
+      status: 503, json: { code: 'temporary_status_error', message: connectionError },
+    }), { times: 1 });
+    await panel.getByText(connectionError, { exact: true }).waitFor();
     record.draft = { ...original, status: 'approved', automaticActive: true, analysisActive: true, approvalMode: 'automatic', embeddingStatus: 'pending' };
     await panel.getByText('Creating vector...', { exact: true }).waitFor();
+    assert.equal(await panel.getByText(connectionError, { exact: true }).count(), 0, 'A recovered poll still shows a connection error.');
+    assert.equal(await button('Reload Metadata').count(), 0);
     assert(await button('Edit Metadata').isDisabled());
     assert(await button('Retry Vector').isDisabled());
     record.draft = { ...record.draft, automaticActive: false, analysisActive: false, embeddingStatus: 'complete' };

@@ -8,6 +8,7 @@ use EhrmanBlogDiscovery\Post_Ingestion_Publishing_Settings as Publishing;
 use EhrmanBlogDiscovery\Post_Ingestion_Service;
 use EhrmanBlogDiscovery\Post_Ingestion_Queue;
 use EhrmanBlogDiscovery\Post_Ingestion_Worklist;
+use EhrmanBlogDiscovery\Post_Publisher;
 
 if ( ! defined( 'ABSPATH' ) ) { exit( 1 ); }
 
@@ -100,6 +101,34 @@ if ( ! defined( 'ABSPATH' ) ) { exit( 1 ); }
 		Post_Ingestion_Queue::process( (int) $done['id'] ); wp_update_post( array( 'ID' => $id, 'post_content' => 'Updated after first publication.' ) );
 		wp_trash_post( $id ); wp_untrash_post( $id ); $publish( $id );
 		$assert_same( array( 'analysis' => 1, 'vector' => 1 ), $calls, 'Duplicate event, update, or restoration repeated paid work.' );
+		$assert_same( $done['id'], $service->latest_for_post( $id )['id'], 'Restoring a published post queued a new attempt.' );
+
+		// Trash alone is not evidence of publication. A restored draft still has a first publication.
+		$id = $create( 'automatic' );
+		wp_trash_post( $id ); wp_untrash_post( $id );
+		$assert( ! Post_Publisher::mode_locked( get_post( $id ) ), 'Restoring a draft locked its metadata mode.' );
+		$assert_same( null, $service->latest_for_post( $id ), 'Restoring a draft queued work before publication.' );
+		$publish( $id );
+		$assert_same( 'queued', $service->latest_for_post( $id )['automatic_status'] ?? null, 'Restored draft missed its first automatic publication.' );
+		$assert_same( 'approved', $process( $id )['status'], 'Restored draft could not complete automatic generation.' );
+
+		$id = $create( 'manual' );
+		wp_trash_post( $id ); wp_untrash_post( $id );
+		$assert( ! Post_Publisher::mode_locked( get_post( $id ) ), 'Restoring a Manual draft locked its metadata mode.' );
+		$publish( $id );
+		$assert_same( null, $service->latest_for_post( $id ), 'Restored Manual draft queued automatic work.' );
+
+		// A post already in Trash when the plugin was installed has no plugin marker.
+		foreach ( array( 'publish', 'private' ) as $status ) {
+			$id = $create( 'manual', $status );
+			wp_trash_post( $id );
+			delete_post_meta( $id, Automation::PUBLISHED_META );
+			update_post_meta( $id, Publishing::META, 'automatic' );
+			wp_untrash_post( $id );
+			$assert( Post_Publisher::mode_locked( get_post( $id ) ), 'Restoration forgot previous status: ' . $status );
+			$publish( $id );
+			$assert_same( null, $service->latest_for_post( $id ), 'Restored existing post queued automatic work: ' . $status );
+		}
 
 		// Browser-submitted line endings must survive the source guard at generation and approval.
 		foreach ( array( "\r\n", "\r", "\n" ) as $newline ) {
@@ -152,11 +181,25 @@ if ( ! defined( 'ABSPATH' ) ) { exit( 1 ); }
 		}
 
 		// A scheduled post retains its administrator's authorization without a logged-in cron user.
-		$id = $create( 'automatic' ); wp_update_post( array( 'ID' => $id, 'post_status' => 'future', 'post_date' => gmdate( 'Y-m-d H:i:s', time() + DAY_IN_SECONDS ), 'post_date_gmt' => gmdate( 'Y-m-d H:i:s', time() + DAY_IN_SECONDS ) ) );
-		wp_set_current_user( 0 ); wp_publish_post( $id );
-		$assert( null !== $service->latest_for_post( $id ), 'Scheduled publication lost its persisted authorization.' );
-		$result = $process( $id ); $assert_same( 'approved', $result['status'], 'Scheduled automatic approval failed.' );
-		wp_set_current_user( $user_id );
+		foreach ( array( false, true ) as $restore ) {
+			$id = $create( 'automatic' );
+			$date = gmdate( 'Y-m-d H:i:s', time() + DAY_IN_SECONDS );
+			// WordPress resets a draft's date to now unless the editor explicitly changed it.
+			$schedule = array( 'ID' => $id, 'post_status' => 'future', 'edit_date' => true, 'post_date' => $date, 'post_date_gmt' => $date );
+			wp_update_post( $schedule );
+			$assert_same( 'future', get_post_status( $id ), 'Post was not scheduled.' );
+			if ( $restore ) {
+				wp_trash_post( $id ); wp_untrash_post( $id );
+				$assert( ! Post_Publisher::mode_locked( get_post( $id ) ), 'Restoring an unpublished scheduled post locked its mode.' );
+				wp_update_post( $schedule );
+				$assert_same( 'future', get_post_status( $id ), 'Restored draft was not rescheduled.' );
+			}
+			$assert_same( null, $service->latest_for_post( $id ), 'Scheduling queued work before publication.' );
+			wp_set_current_user( 0 ); wp_publish_post( $id );
+			$assert( null !== $service->latest_for_post( $id ), 'Scheduled publication lost its persisted authorization.' );
+			$result = $process( $id ); $assert_same( 'approved', $result['status'], 'Scheduled automatic approval failed.' );
+			wp_set_current_user( $user_id );
+		}
 
 		// Stalled queue jobs remain visible and can be recovered through manual generation.
 		$id = $create( 'automatic' ); $publish( $id ); $draft = $service->latest_for_post( $id );

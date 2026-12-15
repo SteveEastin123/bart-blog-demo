@@ -142,8 +142,9 @@ The existing settings URL (`admin.php?page=ehrman-blog-discovery`) is unchanged;
 the information page is `admin.php?page=ehrman-info-documentation`.
 Usage and costs are
 available separately under **Blog Search > AI Analytics**.
-Manual is the default; Automatic requires reliable WordPress cron and applies
-only to first publication, with per-post overrides in the editor. See
+Metadata generation defaults to Automatic when no site preference is saved.
+Verify WordPress cron and the OpenAI key before the first new publication,
+or select Manual. Posts can override this choice before first publication. See
 `wordpress_post_ingestion_handoff.md` for configuration and recovery.
 The former browser JSON-import form and
 `admin_post_ehrman_discovery_import` handler have been removed in all source modes.
@@ -190,10 +191,10 @@ Only that JSON-managed mode permits an intentional `--replace-existing` after
 backup; it still refuses edits detected since installation and ingestion history.
 The legacy `import --force` also requires JSON-managed mode. Do not change the
 source mode merely to bypass protection of production editorial data.
-Production needs no post-import setting change to enable approval. **Manual** is
-the default publishing mode and requires explicit review and approval. An
-administrator can opt into **Automatic**, which generates, validates, approves,
-and indexes new posts after first publication through WordPress cron. Invalid
+Production needs no post-import setting change to enable approval. **Manual**
+requires explicit review and approval. **Automatic** generates, validates,
+approves, and indexes new posts after first publication through WordPress cron.
+Neither installation nor linking starts generation for existing posts. Invalid
 results and failures require recovery; Automatic does not bypass validation or
 the JSON-mode lock. Later edits do not automatically regenerate metadata.
 
@@ -309,8 +310,9 @@ In Manual mode, **Create Metadata** waits for AI generation in the request while
 displaying progress; it does not queue a new background job. The editor shows
 Description, Summary, AI-selected Topics, and one Keywords list. Description and
 Summary can be edited; an X removes a selected term and Undo restores it before
-approval. There are no vocabulary pickers, separate new-keyword field, or reviewer
-notes. **Approve and Add to Search** saves the retained selections, including
+approval. **Add topic** and **Add keyword** select existing terms only. There
+is no separate new-keyword field or reviewer notes field.
+**Approve and Add to Search** saves the retained selections, including
 retained new keyword labels, then generates the vector. Revision checks, the
 JSON-mode lock, source checks, and vocabulary validation still apply. The status
 payload includes a revision fingerprint, not full post text.

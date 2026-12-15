@@ -22,15 +22,16 @@ It uses the shared server-side OPENAI_API_KEY to generate a Description,
 Summary, Topics, and Keywords. Search and ingestion retain separate model
 settings and usage records.
 
-Manual mode is the default. Create Metadata shows progress and waits for
+In Manual mode, Create Metadata shows progress and waits for
 generation in the request, then displays the proposal for approval. Publishers
 can edit Description and Summary and remove or restore AI-selected terms.
 Approve and Add to Search saves the metadata, then generates its vector.
 Approved, WordPress-linked records support explicit editing or regeneration
 through a separate revision; existing live data remains until approval succeeds.
 
-Opt-in Automatic mode queues generation, validation, approval, and vector
-creation after a new post is first published. Publication does not wait for AI.
+Automatic is the default when there is no saved preference. It queues generation,
+validation, approval, and vector creation after a new post is first published.
+Publication does not wait for AI.
 Automatic mode requires reliable WordPress cron; errors remain available for
 manual recovery. Later post edits do not automatically regenerate metadata.
 Blog Search > Settings provides Manual/Automatic radio buttons that save

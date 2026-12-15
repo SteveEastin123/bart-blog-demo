@@ -7,6 +7,7 @@
 
 	const el = wp.element.createElement;
 	const Fragment = wp.element.Fragment;
+	const useCallback = wp.element.useCallback;
 	const useEffect = wp.element.useEffect;
 	const useState = wp.element.useState;
 	const useRef = wp.element.useRef;
@@ -119,12 +120,15 @@
 		const [ record, setRecord ] = useState( null );
 		const [ loading, setLoading ] = useState( true );
 		const [ busyAction, setBusyAction ] = useState( '' );
-		const [ error, setError ] = useState( '' );
+		const [ actionError, setActionError ] = useState( '' );
+		const [ statusError, setStatusError ] = useState( '' );
+		const error = statusError || actionError;
 		const [ fields, setFields ] = useState( null );
 		const [ revision, setRevision ] = useState( '' );
 		const dirty = useRef( false );
 		const requestId = useRef( 0 );
 		const polling = useRef( false );
+		const lastRequestedStatus = useRef( editor.postStatus );
 		const draft = record && record.draft;
 		const modeKey = config.modeMeta || '_ehrman_metadata_mode';
 		const mode = editor.meta[ modeKey ] || 'inherit';
@@ -179,40 +183,52 @@
 			} else toggleTerm( 'removed_' + suffix, value );
 		}
 
-		function load( silent ) {
+		const load = useCallback( ( silent ) => {
 			if ( ! editor.postId ) {
 				setLoading( false );
 				return;
 			}
 			if ( ! silent ) {
 				setLoading( true );
+				setActionError( '' );
 			}
 			const ticket = ++requestId.current;
 			return apiFetch( { path: config.restBase + editor.postId } )
 				.then( function ( response ) {
-					if ( ticket === requestId.current ) setRecord( response );
+					if ( ticket === requestId.current ) {
+						setStatusError( '' );
+						setRecord( response );
+					}
 				} )
 				.catch( function ( requestError ) {
-					if ( ticket === requestId.current ) setError( requestError.message || __( 'Post metadata could not be loaded.', 'ehrman-blog-discovery' ) );
+					if ( ticket === requestId.current ) {
+						setStatusError( requestError.message || __( 'Post metadata could not be loaded.', 'ehrman-blog-discovery' ) );
+					}
 				} )
 				.finally( function () {
 					if ( ! silent && ticket === requestId.current ) {
 						setLoading( false );
 					}
 				} );
-		}
+		}, [ editor.postId ] );
 
 		useEffect( function () {
 			dirty.current = false;
 			setRecord( null );
-			setError( '' );
 			load( false );
 			return () => { ++requestId.current; };
-		}, [ editor.postId ] );
+		}, [ load ] );
 
 		useEffect( function () {
-			if ( ! editor.isSaving && ! loading && ! busyAction ) load( true );
-		}, [ editor.isSaving, editor.postStatus ] );
+			// A save invalidates the status even if the publication status stays the same.
+			// Defer the refresh until it cannot supersede a load or metadata action.
+			if ( editor.isSaving ) {
+				lastRequestedStatus.current = null;
+			} else if ( ! loading && ! busyAction && lastRequestedStatus.current !== editor.postStatus ) {
+				lastRequestedStatus.current = editor.postStatus;
+				load( true );
+			}
+		}, [ editor.isSaving, editor.postStatus, loading, busyAction, load ] );
 
 		useEffect( function () {
 			if ( ! draft || ! draft.analysisActive || draft.analysisStalled || busyAction ) {
@@ -226,14 +242,15 @@
 			return function () {
 				window.clearInterval( timer );
 			};
-		}, [ editor.postId, !! ( draft && draft.analysisActive ), !! ( draft && draft.analysisStalled ), busyAction ] );
+		}, [ load, !! ( draft && draft.analysisActive ), !! ( draft && draft.analysisStalled ), busyAction ] );
 
 		function perform( action, data ) {
 			if ( 'reanalyze' === action && ! window.confirm( __( 'Regenerate metadata using AI? This incurs an AI charge and replaces any unapproved edits. Approved metadata stays active until the new version is approved.', 'ehrman-blog-discovery' ) ) ) return;
 			if ( 'cancel-revision' === action && ! window.confirm( __( 'Cancel these changes and keep the approved metadata?', 'ehrman-blog-discovery' ) ) ) return;
 			const ticket = ++requestId.current;
 			setBusyAction( action );
-			setError( '' );
+			setActionError( '' );
+			setStatusError( '' );
 			apiFetch( {
 				path: config.restBase + editor.postId + '/' + action,
 				method: 'POST',
@@ -247,10 +264,17 @@
 				} )
 				.catch( function ( requestError ) {
 					if ( ticket === requestId.current ) {
-						setError( requestError.message || __( 'The requested action could not be completed. Reload metadata to check its status before trying again.', 'ehrman-blog-discovery' ) );
+						setActionError( requestError.message || __( 'The requested action could not be completed. Reload metadata to check its status before trying again.', 'ehrman-blog-discovery' ) );
 						if ( [ 'analyze', 'reanalyze' ].includes( action ) ) {
-							return apiFetch( { path: config.restBase + editor.postId } ).then( response => {
-								if ( ticket === requestId.current ) { dirty.current = false; setRecord( response ); }
+							return apiFetch( { path: config.restBase + editor.postId } ).then( ( response ) => {
+								if ( ticket !== requestId.current ) {
+									return;
+								}
+								// A failed regeneration can return the same proposal with local edits still visible.
+								if ( response.draft?.revision !== revision ) {
+									dirty.current = false;
+								}
+								setRecord( response );
 							} ).catch( () => {} );
 						}
 					}
@@ -268,7 +292,6 @@
 			if ( dirty.current && ! window.confirm( __( 'Discard these edits and reload metadata?', 'ehrman-blog-discovery' ) ) ) return;
 			dirty.current = false;
 			setRecord( null );
-			setError( '' );
 			load( false );
 		}
 

@@ -206,6 +206,19 @@ let authorId = 0;
     assert.equal(await page.frameLocator('#content_ifr').locator('strong').innerText(), 'content', 'Visual mode did not render saved formatting.');
     await page.reload();
     await checkVisualDefault();
+    // No changes to title or content: the mode alone must warn on navigation.
+    const modeState = () => page.evaluate(() => {
+      const event = new Event('beforeunload', { cancelable: true });
+      window.dispatchEvent(event);
+      return { dirty: window.EhrmanPostPublisher.read().isDirty, warned: event.defaultPrevented };
+    });
+    await modeControls.locator('summary').click();
+    assert.deepEqual(await modeState(), { dirty: false, warned: false });
+    await modeControls.locator('input[value="automatic"]').check();
+    assert.deepEqual(await modeState(), { dirty: true, warned: true });
+    await modeControls.locator('input[value="manual"]').check();
+    assert.deepEqual(await modeState(), { dirty: false, warned: false });
+    await modeControls.locator('summary').click();
     // Exercise WordPress's normal Visual-save formatting before unrelated status checks.
     await save('#save-post');
     await checkVisualDefault();

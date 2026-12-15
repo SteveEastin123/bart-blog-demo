@@ -24,8 +24,8 @@ The plugin already provides:
 - A Post Metadata panel in the normal WordPress post editor with protected
   endpoints, foreground metadata generation, one approval for AI-selected topics
   and keywords, term removal/undo, duplicate protection, stalled-attempt recovery,
-  and a Blog Search > Post Metadata worklist. Manual is the default.
-- Opt-in Automatic processing after first publication through WordPress cron,
+  and a Blog Search > Post Metadata worklist.
+- Automatic metadata processing by default after first publication through WordPress cron,
   with the same validation/approval rules and manual failure recovery.
 - Autosaving Manual/Automatic site settings and per-post overrides before publication.
 - Native-post visibility, restoration, permanent-deletion cleanup, and retry handling
@@ -217,9 +217,9 @@ insertion control, but deferred automatic transcript retrieval/transcription.
   Automatic publishing from the custom form requires text; an explicit Manual choice
   allows video-only publication with Needs text status and no new search record.
   Add text from the metadata worklist returns to the editor. Save a transcript or
-  article text before generating and approving metadata. Publisher Guide Section
-  2.4 covers this workflow; the form and native media screenshots were refreshed
-  on December 9. Recheck screenshots if the production editor integration changes.
+  article text before generating and approving metadata. Publisher Guide Sections
+  2.1-2.4 cover media, transcripts and publication. Recheck screenshots if the
+  production editor integration changes.
 - The nine video bodies/embeds are not present in the text-only local migration
   fixture. Treat them as an explicit media-fidelity limitation, not a failed
   native-ID import or proof that their live WordPress content is empty.

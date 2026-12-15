@@ -128,7 +128,7 @@ final class Post_Public_Preview_Content {
 		self::collect( $root, $text, $spans );
 		preg_match_all( "/[\p{L}\p{N}]+(?:['\x{2019}\-][\p{L}\p{N}]+)*/u", $text, $matches, PREG_OFFSET_CAPTURE );
 		if ( count( $matches[0] ) < $words ) {
-			return new WP_Error( 'preview_short', __( 'There is not enough article text for this preview. Choose a smaller word count, move media after the introduction, or select Full article public.', 'ehrman-blog-discovery' ) );
+			return new WP_Error( 'preview_short', __( 'There are not enough words for this cutoff. Enter a smaller word count and try again.', 'ehrman-blog-discovery' ) );
 		}
 		$word   = $matches[0][ $words - 1 ];
 		$end    = $word[1] + strlen( $word[0] );
