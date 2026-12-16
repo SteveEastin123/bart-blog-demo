@@ -235,7 +235,15 @@ No fixes have been approved or scheduled, and these are not handoff requirements
 2. **Gold or Platinum tag save failure.** WordPress saves the post before the
    plugin applies the selected audience tag. If that write fails, the publisher
    sees an error, but the post may already be live with the wrong audience.
+   Confirmed on the isolated WordPress site on December 16, 2026: a simulated
+   WordPress error adding Gold to a new post produced the publisher warning
+   but left the post published with no audience tag. When switching from
+   Platinum to Gold, the same error preserved Platinum and unrelated tags.
    Open question: should publication wait until the tag is confirmed?
+
+   Separately, on a fresh site with neither tag, selecting Gold succeeded
+   but WordPress logged a warning removing the absent Platinum tag.
+   Confirm both terms exist before testing the membership rules on staging.
 
 ## Open Browser Test: Save Draft Without JavaScript
 
@@ -244,7 +252,9 @@ test, disable JavaScript, insert public-preview codes, change the preview word
 count, then click **Save Draft**. The button is visible, but the click does not
 reach WordPress. The same draft-saving workflow passed with JavaScript enabled.
 
-Manual reproduction is unconfirmed. If JavaScript-free editing is required,
+The isolated browser rerun on December 16, 2026 passed, including Save Draft
+without JavaScript. The earlier failure has not been reproduced consistently.
+If JavaScript-free editing is required,
 repeat those steps manually on staging and confirm the new word count persists
 after reopening the draft. Until then, this is not a handoff blocker.
 Test: `wordpress-production/tests/post-public-preview-ui.cjs`.

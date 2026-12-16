@@ -58,6 +58,60 @@ use EhrmanBlogDiscovery\Post_Publisher_Audience as Audience;
 		$save( $id, 'gold' ); $assert_same( array( $unrelated, 'Gold' ), $tags( $id ), 'Explicitly changing a dual-tag post failed.' );
 		update_post_meta( $id, EhrmanBlogDiscovery\Post_Ingestion_Automation::PUBLISHED_META, '1' );
 		$save( $id, 'platinum' ); $assert_same( 'platinum', Audience::selection( $id ), 'Published metadata mode incorrectly locked audience edits.' );
+
+		// Force native term errors without deleting a real tag or changing another post.
+		$die_handler = static fn() => static function ( $message ): void {
+			throw new RuntimeException( (string) $message );
+		};
+		$hide_gold = static function ( $args, $term, $taxonomy ) {
+			if ( 'post_tag' === $taxonomy && 'Gold' === $term ) {
+				$args['include'] = array( PHP_INT_MAX );
+			}
+			return $args;
+		};
+		$reject_gold = static fn( $term, $taxonomy ) => 'post_tag' === $taxonomy && 'Gold' === $term
+			? new WP_Error( 'test_tag_error', 'Simulated tag creation failure.' ) : $term;
+		$taxonomy = get_taxonomy( 'post_tag' );
+		$disable_removal = static function ( $object_id, $terms, $term_ids, $name ) use ( $id ): void {
+			// After the new tag is written, make wp_remove_object_terms return invalid_taxonomy.
+			if ( $id === $object_id && 'post_tag' === $name ) {
+				unset( $GLOBALS['wp_taxonomies']['post_tag'] );
+			}
+		};
+		add_filter( 'wp_die_handler', $die_handler, PHP_INT_MAX );
+		try {
+			add_filter( 'term_exists_default_query_args', $hide_gold, 10, 3 );
+			add_filter( 'pre_insert_term', $reject_gold, 10, 2 );
+			$message = '';
+			try {
+				$save( $id, 'gold' );
+			} catch ( RuntimeException $error ) {
+				$message = $error->getMessage();
+			} finally {
+				remove_filter( 'term_exists_default_query_args', $hide_gold );
+				remove_filter( 'pre_insert_term', $reject_gold );
+			}
+			$assert( str_contains( $message, 'audience tag could not be added' ), 'Failed audience assignment was not reported.' );
+			$assert_same( array( $unrelated, 'Platinum' ), $tags( $id ), 'An addition failure removed the existing audience.' );
+
+			add_action( 'set_object_terms', $disable_removal, PHP_INT_MAX, 4 );
+			$message = '';
+			try {
+				$save( $id, 'gold' );
+			} catch ( RuntimeException $error ) {
+				$message = $error->getMessage();
+			} finally {
+				$GLOBALS['wp_taxonomies']['post_tag'] = $taxonomy;
+				remove_action( 'set_object_terms', $disable_removal, PHP_INT_MAX );
+			}
+			$assert( str_contains( $message, 'previous audience tag could not be removed' ), 'Failed audience removal was not reported.' );
+			$assert_same( $both, $tags( $id ), 'A removal failure lost a membership or unrelated tag.' );
+		} finally {
+			remove_filter( 'wp_die_handler', $die_handler, PHP_INT_MAX );
+		}
+		$save( $id, 'gold' );
+		$assert_same( array( $unrelated, 'Gold' ), $tags( $id ), 'Retrying the audience change failed.' );
+		$save( $id, 'platinum' );
 		$block = $create( array( 'post_content' => '<!-- wp:paragraph --><p>Block.</p><!-- /wp:paragraph -->' ) );
 		$page_id = $create( array( 'post_type' => 'page' ) );
 		foreach ( array( $block, $page_id ) as $outside ) {

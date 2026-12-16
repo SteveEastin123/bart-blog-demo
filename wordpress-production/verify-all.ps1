@@ -16,7 +16,7 @@ $project = 'ehrman-regression-' + $runId.Substring(0, 12)
 $work = Join-Path $repo ".tmp/full-regression/$runId"
 $steps = @('preflight', 'runner-tests', 'canonical-data', 'landing-assets', 'frontend', 'developer-unit-tests',
     'phpcs-core', 'phpstan-core', 'phpcs-reviewer', 'phpstan-reviewer', 'phpcs-developer', 'phpstan-developer',
-    'isolated-demo', 'database-before', 'production-regressions', 'developer-delivery', 'initial-installation',
+    'isolated-demo', 'database-before', 'production-regressions', 'publishing-flow', 'developer-delivery', 'initial-installation',
     'browser-frontend-assets-ui', 'browser-demo-navigation-ui', 'browser-search-page-ui', 'browser-browse-sort-ui', 'browser-browse-retirement-ui', 'browser-analytics-dashboard-ui',
     'browser-post-ingestion-page-ui', 'browser-post-ingestion-progress-ui', 'browser-post-ingestion-editor-ui', 'browser-post-publisher-ui', 'browser-post-ingestion-revision-ui', 'browser-topic-organization-ui', 'browser-organization-export-ui', 'browser-organization-deletion-ui', 'browser-ask-ai-retirement-ui', 'production-only-browser',
     'served-landing', 'data-integrity', 'backup-restore', 'diff-check', 'cleanup')
@@ -127,6 +127,10 @@ try {
     }
     Invoke-RegressionStep $report 'production-regressions' {
         & (Join-Path $PSScriptRoot 'verify-production-test.ps1') -Port $port -ComposeFile $compose -PythonExecutable $PythonExecutable
+    }
+    Invoke-RegressionStep $report 'publishing-flow' {
+        Invoke-RegressionCommand docker @('compose', '-p', $project, '-f', $compose, 'exec', '-T', 'wordpress',
+            'php', '/opt/ehrman-tests/post-publishing-flow.php')
     }
     Invoke-RegressionStep $report 'developer-delivery' {
         & (Join-Path $PSScriptRoot 'verify-developer-tests.ps1') -ComposeFile $compose -PythonExecutable $PythonExecutable -BaselinePath $baseline

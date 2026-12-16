@@ -152,6 +152,35 @@ use EhrmanBlogDiscovery\Post_Ingestion_Automation as Automation;
 			$assert( ! str_contains( $rendered, '<br' ) && ! preg_match( '~<p>\s*</p>~', $rendered ), 'Denied inline content left empty spacing.' );
 			$assert_same( $rendered, force_balance_tags( $rendered ), 'Denied inline content left unbalanced tags.' );
 		}
+		// Exercise both stored syntaxes through the WordPress parser, not just string matching.
+		$article = '<p>One two <strong>three four five</strong> six.</p><p>Seven eight nine ten.</p>';
+		$suffix = '<p>Later addition.</p>';
+		foreach ( array( 'current' => array( 'rules' => '913' ), 'legacy' => array( 'if' => 'rule: 913' ) ) as $format => $expected ) {
+			$authorized = false;
+			$seen = array();
+			add_shortcode( 'mepr-show', static function ( $attributes, $body ) use ( &$authorized, &$seen ): string {
+				$seen[] = $attributes;
+				return $authorized ? $body : '';
+			} );
+			$protected = Content::apply( $article, 4, false, 913, $format );
+			$assert_same( 'One two three four', $plain( $render( $protected ) ), 'Guest preview exposed protected text: ' . $format );
+			$assert_same( array( $expected ), $seen, 'WordPress did not receive the selected rule and syntax.' );
+			$authorized = true;
+			$assert_same( $plain( $article ), $plain( $render( $protected ) ), 'Member lost protected text.' );
+
+			// Text outside the closing shortcode is public until the editor updates the cutoff.
+			$authorized = false;
+			$edited = $protected . $suffix;
+			$assert( str_contains( $render( $edited ), 'Later addition.' ), 'Expected the appended paragraph outside the old closing code.' );
+			$updated = Preview::transform( $edited, 'update', 3, false );
+			$assert( is_string( $updated ), 'Cannot update a preview after appending text.' );
+			$seen = array();
+			$assert_same( 'One two three', $plain( $render( $updated ) ), 'Updating the cutoff left the appended paragraph public.' );
+			$assert_same( array( $expected ), $seen, 'Updating the cutoff changed or duplicated the rule.' );
+			$authorized = true;
+			$assert_same( $plain( $article . $suffix ), $plain( $render( $updated ) ), 'Member lost text after a cutoff update.' );
+			$assert_same( $plain( $article . $suffix ), $plain( Content::unwrap( $updated ) ), 'Removing the cutoff lost appended text.' );
+		}
 		$assert_same( '<p>Unrelated content.</p>', Content::rendered_content( '<p>Unrelated content.</p>' ), 'Unrelated articles were reformatted.' );
 		remove_shortcode( 'mepr-show' ); remove_shortcode( 'standardcta' );
 		$assert_same( $exact, Content::rendered_content( $exact ), 'Unavailable shortcodes were removed or access checks bypassed.' );

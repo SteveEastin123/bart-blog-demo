@@ -543,7 +543,23 @@ failure recovery, native-post ownership, publication visibility, restoration,
 and deletion during an in-flight embedding request. It uses a shared placeholder
 key and does not make a paid AI request.
 
-The repository's `wordpress-production/verify-all.ps1` also runs
+The audience tests simulate WordPress tag assignment and removal errors.
+Preview tests use WordPress's shortcode parser with simulated access decisions
+for both supported rule formats. Text appended after the closing shortcode
+is outside the protected section until the publisher updates the cutoff.
+Verify the actual access rules and public preview as a visitor and as members
+of each tier on a staging site configured like production.
+
+The repository's `wordpress-production/verify-all.ps1` runs
+`tests/post-publishing-flow.php` only on its disposable site. It follows
+immediate and scheduled posts from draft and proofreading to automatic
+approval, vector creation, Browse Topics, Keyword Search, and Ask AI.
+It waits just over a minute for the future publication, then invokes
+`wp-cron.php` without a signed-in user for each due test event. This checks
+WordPress scheduling and processing, not whether a host starts cron regularly.
+The external AI responses are simulated; retrieval uses the real test index.
+
+The same isolated suite also runs
 `tests/post-ingestion-editor-ui.cjs` and `tests/post-ingestion-revision-ui.cjs`
 on its isolated WordPress site. The revision checks use a synthetic vector and
 intercept regeneration, so they do not make paid API calls. These
