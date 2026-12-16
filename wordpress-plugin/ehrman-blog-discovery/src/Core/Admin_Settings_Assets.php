@@ -41,6 +41,7 @@ final class Admin_Settings_Assets {
 				'restPath'      => '/wp/v2/settings',
 				'nonce'         => wp_create_nonce( 'wp_rest' ),
 				'previewOption' => Post_Public_Preview_Settings::OPTION,
+				'shortcodes'    => Post_Public_Preview_Settings::SHORTCODES,
 				'groups'        => array(
 					array(
 						'selector' => '[data-ebd-publishing-settings]',

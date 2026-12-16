@@ -1,7 +1,7 @@
 {
   "title": "Ehrman Blog Publisher Guide",
   "subtitle": "Publishing Posts, Managing Search Content, and Reviewing AI Usage",
-  "date": "December 14, 2026",
+  "date": "December 15, 2026",
   "pages": [
     {
       "id": "start", "section": "1. Introduction", "title": "1. Introduction",
@@ -325,10 +325,11 @@
           ["Manual","The publisher creates and reviews the proposal and approves it before the vector is created."]
         ]},
         {"type": "p", "text": "A publisher can override the displayed site default in the Publish panel before first publication. Changing the default does not process existing articles or replace an explicitly saved per-post choice. See <a href=\"#publishing-modes\">Section 2.4</a> for both publishing paths."},
-        {"type": "h2", "text": "Public Preview"},
+        {"type": "h2", "text": "Public Preview Cutoff"},
         {"type": "p", "text": "Set the <b>Word count</b> new articles start with. The initial value is <b>100</b>, with <b>Finish the paragraph</b> selected. For example, if word 100 is in the middle of the third paragraph, everyone can read to the end of that paragraph. Clear the checkbox to stop at word 100 instead."},
-        {"type": "p", "text": "Neither setting inserts anything. The publisher still chooses <b>Insert Cutoff</b> on the individual article; existing cutoffs stay where they are. See <a href=\"#audience-cutoff\">Section 2.2</a>."},
-        {"type": "note", "text": "Changes save without a separate Save button. After editing the word count, leave the field and wait for Saved. If an error appears, reload to check the stored value. These controls require JavaScript."}
+        {"type": "p", "text": "For <b>Shortcode format</b>, use <b>Current</b> unless your site administrator confirms that the site needs <b>Legacy</b>. The <b>MemberPress Rule ID</b> defaults to <b>674</b>. It identifies the access rule, not a membership level. Check the opening and closing codes shown below the rule number."},
+        {"type": "p", "text": "The new codes apply when you choose <b>Insert Cutoff</b>. Changing these settings does not rewrite existing cutoffs. <b>Update Cutoff</b> moves the cutoff without changing its codes. To use the new codes on an older post, remove and reinsert the cutoff before saving. See <a href=\"#audience-cutoff\">Section 2.2</a>."},
+        {"type": "note", "text": "Changes save automatically. After editing a number, leave the field and wait for Saved. If an error appears, reload to check the stored value. These controls require JavaScript."}
       ]
     },
     {

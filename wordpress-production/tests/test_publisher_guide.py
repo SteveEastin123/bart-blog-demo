@@ -227,7 +227,8 @@ class PublisherGuideTests(unittest.TestCase):
 
     def test_global_defaults_do_not_imply_actions_on_posts(self):
         publishing = json.dumps(self.pages["settings"])
-        for phrase in ("Automatic", "Initial default", "100", "Finish the paragraph", "existing cutoffs"):
+        for phrase in ("Automatic", "Initial default", "100", "Finish the paragraph", "existing cutoffs",
+                       "Shortcode format", "Current", "Legacy", "MemberPress Rule ID", "674"):
             self.assertIn(phrase, publishing)
         panels = json.dumps(self.pages["editor-settings"])
         for phrase in ("Both start collapsed", "Additional Settings", "Audio/Video Transcript",

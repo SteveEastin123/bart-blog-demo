@@ -21,6 +21,13 @@ final class Post_Public_Preview_Content {
 	public const START = '<!-- ehrman-public-preview -->';
 	public const END   = '<!-- /ehrman-public-preview -->';
 
+	public const OPENINGS = array(
+		'current' => '[standardcta][mepr-show rules="%d"]',
+		'legacy'  => '[standardcta][mepr-show if="rule: %d"]',
+	);
+	public const CLOSING  = '[/mepr-show]';
+
+	private const RULE_PATTERN = '\[mepr-show (?:rules="|if="rule: )([1-9][0-9]*)"\]';
 	private const CLOSING_LINE = ' ehrman-preview-closing-line ';
 
 	/**
@@ -47,7 +54,7 @@ final class Post_Public_Preview_Content {
 	 * @param string $content Article markup.
 	 */
 	public static function rule_id( string $content ): ?int {
-		return self::managed( $content ) && 1 === preg_match( '/\[mepr-show rules="(\d+)"\]/', $content, $matches ) ? (int) $matches[1] : null;
+		return self::managed( $content ) && 1 === preg_match( '~' . self::RULE_PATTERN . '~', $content, $matches ) ? (int) $matches[1] : null;
 	}
 
 	/**
@@ -57,11 +64,11 @@ final class Post_Public_Preview_Content {
 	 * @return string|WP_Error
 	 */
 	public static function unwrap( string $content ) {
-		$pattern = '~' . preg_quote( self::START, '~' ) . '\s*(?:<p>\s*)?\[standardcta\](?:\s|</?p>)*\[mepr-show rules="\d+"\](.*?)\[/mepr-show\](?:\s|</?p>)*' . preg_quote( self::END, '~' ) . '~s';
+		$pattern = '~' . preg_quote( self::START, '~' ) . '\s*(?:<p>\s*)?\[standardcta\](?:\s|</?p>)*' . self::RULE_PATTERN . '(?<body>.*?)\[/mepr-show\](?:\s|</?p>)*' . preg_quote( self::END, '~' ) . '~s';
 		if ( 1 !== substr_count( $content, self::START ) || 1 !== substr_count( $content, self::END ) || 1 !== preg_match( $pattern, $content, $matches ) ) {
 			return new WP_Error( 'preview_wrapper', __( 'The existing preview codes have changed. Review them before changing the cutoff.', 'ehrman-blog-discovery' ) );
 		}
-		$plain = str_replace( $matches[0], self::remove_closing_line( $matches[1] ), $content );
+		$plain = str_replace( $matches[0], self::remove_closing_line( $matches['body'] ), $content );
 		if ( self::has_access( $plain ) ) {
 			return new WP_Error( 'preview_nested', __( 'Additional access codes were found. They must be reviewed manually.', 'ehrman-blog-discovery' ) );
 		}
@@ -75,16 +82,20 @@ final class Post_Public_Preview_Content {
 	 * @param int    $words Target visible words.
 	 * @param bool   $paragraph Finish the containing paragraph.
 	 * @param int    $rule MemberPress partial rule ID.
+	 * @param string $format Shortcode format for a new cutoff.
 	 * @return string|WP_Error
 	 */
-	public static function apply( string $content, int $words, bool $paragraph, int $rule ) {
+	public static function apply( string $content, int $words, bool $paragraph, int $rule, string $format = 'current' ) {
 		if ( self::managed( $content ) ) {
+			// Moving a cutoff must not switch the article to a different membership rule or syntax.
+			$rule    = self::rule_id( $content ) ?? 0;
+			$format  = str_contains( $content, '[mepr-show if="rule: ' ) ? 'legacy' : 'current';
 			$content = self::unwrap( $content );
 			if ( is_wp_error( $content ) ) {
 				return $content;
 			}
 		}
-		if ( self::has_access( $content ) || has_blocks( $content ) || $words < 1 || $words > 5000 || $rule < 1 ) {
+		if ( self::has_access( $content ) || has_blocks( $content ) || $words < 1 || $words > 5000 || $rule < 1 || ! isset( self::OPENINGS[ $format ] ) ) {
 			return new WP_Error( 'preview_existing', __( 'Existing access codes or block content must be reviewed manually before applying a preview.', 'ehrman-blog-discovery' ) );
 		}
 		if ( ! class_exists( DOMDocument::class ) ) {
@@ -168,7 +179,7 @@ final class Post_Public_Preview_Content {
 			return new WP_Error( 'preview_media', __( 'Media or a shortcode appears before the requested cutoff. Move it after the preview or choose a smaller word count.', 'ehrman-blog-discovery' ) );
 		}
 		// Keep the original DOM: splitting it here would create a new paragraph for members.
-		$opening = $doc->createTextNode( '[standardcta][mepr-show rules="' . $rule . '"]' );
+		$opening = $doc->createTextNode( sprintf( self::OPENINGS[ $format ], $rule ) );
 		$marker  = $doc->createComment( ' ehrman-public-preview ' );
 		if ( $target instanceof DOMText ) {
 			$parent = $target->parentNode;
@@ -188,7 +199,7 @@ final class Post_Public_Preview_Content {
 		$ending->appendChild( $doc->createComment( self::CLOSING_LINE ) );
 		$ending->appendChild( $doc->createElement( 'br' ) );
 		$ending->appendChild( $doc->createTextNode( "\n" ) );
-		$ending->appendChild( $doc->createTextNode( '[/mepr-show]' ) );
+		$ending->appendChild( $doc->createTextNode( self::CLOSING ) );
 		$ending->appendChild( $doc->createComment( ' /ehrman-public-preview ' ) );
 		return strtr( self::inner_html( $doc, $root ), $shortcodes );
 	}

@@ -91,25 +91,43 @@
 	const preview = document.querySelector( '[data-ebd-preview-settings]' );
 	if ( preview ) {
 		const fields = preview.querySelector( 'fieldset' );
-		const words = preview.querySelector( 'input[type="number"]' );
-		const paragraph = preview.querySelector( 'input[type="checkbox"]' );
+		const words = preview.querySelector( '#ehrman-default-preview-words' );
+		const paragraph = preview.querySelector( '#ehrman-default-preview-paragraph' );
+		const rule = preview.querySelector( '#ehrman-preview-rule' );
+		const formats = Array.from( preview.querySelectorAll( '[data-opening]' ) );
+		const selected = () => formats.find( ( radio ) => radio.checked );
+		const opening = preview.querySelector( '[data-ebd-opening]' );
 		const status = preview.querySelector( '[data-ebd-setting-status]' );
 		const error = preview.querySelector( '[data-ebd-setting-error]' );
-		let saved = { words: Number( words.value ), paragraph: paragraph.checked };
+		const preferences = () => ( { words: Number( words.value ), paragraph: paragraph.checked } );
+		const shortcodes = () => ( { format: selected().value, rule: Number( rule.readOnly ? rule.dataset.savedRule : rule.value ) } );
+		const saved = { [ config.previewOption ]: preferences(), [ config.shortcodes ]: shortcodes() };
 		let saving = false;
-		const read = ( response ) => {
-			const result = response?.[ config.previewOption ];
-			if ( ! Number.isInteger( result?.words ) || result.words < 1 || result.words > 5000 || typeof result.paragraph !== 'boolean' ) {
+		const showOpening = () => {
+			opening.textContent = rule.validity.valid ? selected().dataset.opening.replace( '%d', String( Number( rule.value ) ) ) : '';
+		};
+		const read = ( response, option ) => {
+			const result = response?.[ option ];
+			const valid = option === config.shortcodes
+				? Number.isSafeInteger( result?.rule ) && result.rule > 0 && formats.some( ( radio ) => radio.value === result.format )
+				: Number.isInteger( result?.words ) && result.words >= 1 && result.words <= 5000 && typeof result.paragraph === 'boolean';
+			if ( ! valid ) {
 				throw new Error( 'Invalid preview settings.' );
 			}
 			return result;
 		};
 		fields.disabled = false;
-		fields.addEventListener( 'change', async () => {
-			if ( saving || ! words.reportValidity() ) {
+		fields.addEventListener( 'input', () => {
+			status.textContent = '';
+			showOpening();
+		} );
+		fields.addEventListener( 'change', async ( event ) => {
+			const codes = event.target.closest( '[data-ebd-shortcodes]' );
+			if ( saving || ! ( codes ? rule : words ).reportValidity() ) {
 				return;
 			}
-			const requested = { words: Number( words.value ), paragraph: paragraph.checked };
+			const option = codes ? config.shortcodes : config.previewOption;
+			const requested = codes ? shortcodes() : preferences();
 			saving = true;
 			fields.disabled = true;
 			fields.setAttribute( 'aria-busy', 'true' );
@@ -117,17 +135,28 @@
 			status.textContent = __( 'Saving...', 'ehrman-blog-discovery' );
 			let confirmed = false;
 			try {
-				saved = read( await request( 'POST', { [ config.previewOption ]: requested } ) );
+				saved[ option ] = read( await request( 'POST', { [ option ]: requested } ), option );
 				confirmed = true;
 			} catch ( failure ) {
 				try {
-					saved = read( await request( 'GET' ) );
+					saved[ option ] = read( await request( 'GET' ), option );
 					confirmed = true;
 				} catch ( recoveryFailure ) { /* Keep the last confirmed values. */ }
 			} finally {
-				words.value = saved.words;
-				paragraph.checked = saved.paragraph;
-				const success = confirmed && saved.words === requested.words && saved.paragraph === requested.paragraph;
+				const result = saved[ option ];
+				if ( codes ) {
+					formats.forEach( ( radio ) => {
+						radio.checked = radio.value === result.format;
+					} );
+					if ( ! rule.readOnly ) {
+						rule.value = result.rule;
+					}
+					showOpening();
+				} else {
+					words.value = result.words;
+					paragraph.checked = result.paragraph;
+				}
+				const success = confirmed && Object.keys( requested ).every( ( key ) => requested[ key ] === result[ key ] );
 				status.textContent = success ? __( 'Saved', 'ehrman-blog-discovery' ) : '';
 				error.hidden = success;
 				error.querySelector( 'p' ).textContent = __( 'The change could not be confirmed. Reload this page to check the saved defaults.', 'ehrman-blog-discovery' );

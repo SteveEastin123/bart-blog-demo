@@ -155,19 +155,30 @@ The earlier Add Video insertion button is no longer displayed; existing
 `ehrman_video` shortcodes still render and can be edited or removed in Visual mode.
 
 **Public Preview Cutoff** is independent of the audience tag. New forms start
-with the site's **Blog Search > Settings > Public Preview** preferences
+with the site's **Blog Search > Settings > Public Preview Cutoff** preferences
 (initially 100 words and **Finish the paragraph** checked). Neither changing
 these controls nor saving a post inserts codes. **Insert Cutoff**, **Update
 Cutoff** and **Remove Cutoff** operate on plugin-managed boundaries. Save the
 edited post and check that the closing shortcode follows all protected text.
 Leave manually entered access shortcodes under editorial control.
 
-The site must provide the `standardcta` and `mepr-show` shortcodes and a
-published MemberPress partial rule. The default rule ID is `674`, not a
-membership ID; use `ehrman_discovery_public_preview_rule_id` if it differs on
-staging or production. The form checks availability when publishing or
-scheduling a protected article. This is not a site-wide access check: verify
-the public and member views on staging, including scheduled posts. See
+For access control, configure the `standardcta` and `mepr-show` shortcodes and
+a published MemberPress partial rule. In the same settings section, enter
+the site's **MemberPress Rule ID** (not a membership ID) and confirm the
+opening and closing codes shown. The defaults are **Current** and `674`:
+`[standardcta][mepr-show rules="674"]`. **Legacy** instead inserts
+`[standardcta][mepr-show if="rule: 674"]`. Both end with `[/mepr-show]`.
+The existing `ehrman_discovery_public_preview_rule_id` filter still takes
+precedence; the field is read-only if the filter overrides the saved value.
+
+The administrator setting `ehrman_public_preview_shortcodes` applies on
+**Insert Cutoff** only. **Update Cutoff** preserves the original syntax and
+rule. To change an existing article's codes, remove and reinsert the cutoff
+before saving. If the editor cannot verify the setup, it warns that
+the full article may be public. The warning does not block publishing,
+scheduling, or updating a post. Damaged plugin-managed cutoff codes still
+block publication. Verify the public and member views on staging, including
+scheduled posts. See
 [open Add Post decisions](wordpress_developer_handoff_remaining_work.md#open-decisions-add-post).
 
 ### Publish sidebar

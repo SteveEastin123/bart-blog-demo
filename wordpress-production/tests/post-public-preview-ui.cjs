@@ -3,6 +3,8 @@ const path = require('node:path');
 
 module.exports = async function checkPublicPreview({ cli, output, browser, context, base }) {
   const old = JSON.parse(cli(['eval', 'echo wp_json_encode(get_option("ehrman_public_preview",false));']));
+  const oldCodes = JSON.parse(cli(['eval', 'echo wp_json_encode(get_option("ehrman_public_preview_shortcodes",false));']));
+  const legacy = '[mepr-show if="rule: 913"]';
   const isolated = await browser.newContext({ storageState: await context.storageState(), viewport: { width: 1440, height: 1100 } });
   const page = await isolated.newPage();
   page.on('dialog', dialog => dialog.accept());
@@ -27,7 +29,7 @@ module.exports = async function checkPublicPreview({ cli, output, browser, conte
     await page.locator('#content-tmce').click();
     const labels = page.frameLocator('#content_ifr').locator('.ehrman-access-code');
     await labels.first().waitFor();
-    assert.deepEqual(await labels.allTextContents(), ['[standardcta]', '[mepr-show rules="674"]', '[/mepr-show]']);
+    assert.deepEqual(await labels.allTextContents(), ['[standardcta]', legacy, '[/mepr-show]']);
     assert.deepEqual(await labels.evaluateAll(nodes => nodes.map(node => getComputedStyle(node).color)), Array(3).fill('rgb(179, 45, 46)'));
     assert.deepEqual(await labels.evaluateAll(nodes => nodes.map(node => getComputedStyle(node).fontWeight)), Array(3).fill('700'));
     assert(await labels.last().evaluate(node => node.previousElementSibling?.tagName === 'BR'), 'Closing code is not on its own line in Visual mode.');
@@ -36,14 +38,37 @@ module.exports = async function checkPublicPreview({ cli, output, browser, conte
     const serialized = await editContent();
     assert(!/ehrman-access-code|contenteditable|data-mce-bogus|color:/.test(serialized), 'Editor highlighting leaked into content.');
     assert.equal((serialized.match(/\[standardcta\]/g) || []).length, 1);
-    assert(serialized.includes('[standardcta][mepr-show rules="674"]'));
+    assert(serialized.includes('[standardcta]' + legacy));
     assert(!/ehrman-access-code|data-mce-bogus|color:/.test(content()));
   };
   try {
     cli(['option', 'update', 'ehrman_public_preview', '{"words":100,"paragraph":true}', '--format=json']);
+    cli(['eval', 'delete_option("ehrman_public_preview_shortcodes");']);
     await page.goto(base + '/wp-admin/admin.php?page=ehrman-blog-discovery');
     const settings = page.locator('[data-ebd-preview-settings]');
-    const words = settings.locator('input[type="number"]');
+    const words = settings.getByLabel('Word count', { exact: true });
+    const rule = settings.getByLabel('MemberPress Rule ID');
+    const codes = settings.locator('code');
+    const saved = () => settings.getByText('Saved', { exact: true }).waitFor();
+    assert(await settings.getByLabel('Current', { exact: true }).isChecked());
+    assert.equal(await rule.inputValue(), '674');
+    assert.deepEqual(await codes.allTextContents(), ['[standardcta][mepr-show rules="674"]', '[/mepr-show]']);
+    await rule.fill('0');
+    assert(!(await rule.evaluate(input => input.validity.valid)));
+    await rule.fill('913');
+    assert.equal(await codes.first().textContent(), '[standardcta][mepr-show rules="913"]');
+    await rule.press('Tab'); await saved();
+    await settings.getByLabel('Legacy', { exact: true }).check(); await saved();
+    await page.reload();
+    assert.equal(await rule.inputValue(), '913');
+    assert(await settings.getByLabel('Legacy', { exact: true }).isChecked());
+    assert.equal(await codes.first().textContent(), '[standardcta]' + legacy);
+    for (const width of [1440, 320]) {
+      await page.setViewportSize({ width, height: 1100 });
+      assert(await settings.evaluate(node => node.scrollWidth <= node.clientWidth + 1), 'Shortcode settings overflowed.');
+      await settings.screenshot({ path: path.join(output, `shortcode-settings-${width}.png`) });
+    }
+    await page.setViewportSize({ width: 1440, height: 1100 });
     assert.equal(await words.inputValue(), '100'); assert(await settings.locator('input[type="checkbox"]').isChecked());
     await words.fill('75'); await words.press('Tab');
     await page.waitForFunction(() => document.querySelector('[data-ebd-preview-settings] [role="status"]').textContent === 'Saved');
@@ -71,7 +96,11 @@ module.exports = async function checkPublicPreview({ cli, output, browser, conte
     cli(['post', 'update', String(id), '--post_status=draft']); await page.reload();
     const before = content();
     const originalUrl = page.url();
+    const warning = panel.locator('[data-preview-availability]');
+    assert(!await warning.isVisible(), 'An article without a cutoff showed the MemberPress warning.');
     await action('Insert Cutoff');
+    assert(await warning.isVisible(), 'Missing MemberPress warning after insertion.');
+    assert.match(await warning.innerText(), /everyone may be able to read the full article/);
     assert.equal(page.url(), originalUrl, 'Insertion navigated away from the editor.');
     assert.equal(content(), before, 'Editor insertion saved the article prematurely.');
     await checkHighlight();
@@ -84,6 +113,7 @@ module.exports = async function checkPublicPreview({ cli, output, browser, conte
     await checkHighlight();
     assert.equal(await page.evaluate(() => tinymce.get('content').isDirty()), false);
     cli(['option', 'update', 'ehrman_public_preview', '{"words":20,"paragraph":false}', '--format=json']);
+    cli(['option', 'update', 'ehrman_public_preview_shortcodes', '{"format":"current","rule":674}', '--format=json']);
     await page.reload();
     assert.equal(await page.locator('#ehrman-preview-words').inputValue(), '75', 'Site default changes altered a saved post.');
     await page.locator('#ehrman-preview-words').fill('40');
@@ -130,16 +160,19 @@ module.exports = async function checkPublicPreview({ cli, output, browser, conte
       assert((await editContent()).includes('Newer unsaved ending.'), 'Stale response overwrote newer edits.');
     } finally { if (release) release(); await page.unroute('**/admin-ajax.php', routeHandler); }
     await save(page, '#publish');
-    assert.equal(cli(['post', 'get', String(id), '--field=post_status']), 'draft', 'Missing MemberPress allowed protected publication.');
-    assert.equal(((await panel.innerText()).match(/not configured/g) || []).length, 1);
+    assert.equal(cli(['post', 'get', String(id), '--field=post_status']), 'publish', 'Missing MemberPress blocked publication.');
+    assert(await warning.isVisible(), 'Published cutoff lost its availability warning.');
+    assert.equal(await panel.locator('[data-preview-saved-error]').count(), 0);
     const protectedSaved = content();
+    assert(protectedSaved.includes('[standardcta]' + legacy) && protectedSaved.includes('[/mepr-show]'));
     await action('Remove Cutoff');
-    assert(!await panel.locator('[data-preview-availability]').isVisible(), 'Removed preview still displays a publication block.');
+    assert(!await warning.isVisible(), 'Removed cutoff still displays a warning.');
     assert.equal(content(), protectedSaved, 'Remove saved before the publisher chose Save.');
     assert(!(await editContent()).includes('[mepr-show'));
     assert((await editContent()).includes('Newer unsaved ending.'));
-    await button('Insert Cutoff').waitFor(); await save();
+    await button('Insert Cutoff').waitFor(); await save(page, '#publish');
     assert(!content().includes('[mepr-show'));
+    cli(['post', 'update', String(id), '--post_status=draft']); await page.reload();
     await page.locator('#content-html').click();
     await page.locator('#content').fill('[standardcta][mepr-show if="rule: 674"]Manually protected text[/mepr-show]');
     assert(await button('Insert Cutoff').isDisabled(), 'Manual protection can be overwritten.');
@@ -151,6 +184,7 @@ module.exports = async function checkPublicPreview({ cli, output, browser, conte
       await plainPage.locator('[name="ehrman_preview_paragraph"]').uncheck();
       await save(plainPage, '[name="ehrman_preview_action"][value="insert"]');
       assert.equal(visibleWords(), '15', 'No-JavaScript explicit insert failed.');
+      assert(content().includes('[standardcta][mepr-show rules="674"]'), 'New cutoff did not use the updated site defaults.');
       await plainPage.locator('#ehrman-preview-words').fill('20'); await save(plainPage);
       assert.equal(visibleWords(), '15', 'No-JavaScript normal save changed the cutoff.');
       await save(plainPage, '[name="ehrman_preview_action"][value="update"]'); assert.equal(visibleWords(), '20');
@@ -165,6 +199,7 @@ module.exports = async function checkPublicPreview({ cli, output, browser, conte
   } finally {
     await isolated.close();
     if (id) cli(['post', 'delete', String(id), '--force']);
+    cli(['eval', oldCodes === false ? 'delete_option("ehrman_public_preview_shortcodes");' : `update_option("ehrman_public_preview_shortcodes",json_decode(base64_decode('${Buffer.from(JSON.stringify(oldCodes)).toString('base64')}'),true));`]);
     cli(['eval', old === false ? 'delete_option("ehrman_public_preview");' : `update_option("ehrman_public_preview",json_decode(base64_decode('${Buffer.from(JSON.stringify(old)).toString('base64')}'),true));`]);
   }
 };

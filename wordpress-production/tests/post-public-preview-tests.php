@@ -7,6 +7,63 @@ use EhrmanBlogDiscovery\Post_Public_Preview_Settings as Defaults;
 use EhrmanBlogDiscovery\Post_Ingestion_Post_Source as Source;
 use EhrmanBlogDiscovery\Post_Ingestion_Automation as Automation;
 
+// Only inserting a new cutoff uses the current site settings.
+( static function () use ( $assert, $assert_same ): void {
+	$old_user = get_current_user_id();
+	$old_codes = get_option( Defaults::SHORTCODES, false );
+	$preferences = Defaults::defaults();
+	$save = static function ( array $values ): int {
+		$request = new WP_REST_Request( 'POST', '/wp/v2/settings' );
+		$request->set_param( Defaults::SHORTCODES, $values );
+		return rest_do_request( $request )->get_status();
+	};
+	$legacy = array( 'format' => 'legacy', 'rule' => 913 );
+	$source = '<p>One two three four five six.</p>';
+	$filter = static fn(): int => 731;
+	try {
+		$admins = get_users( array( 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ) );
+		wp_set_current_user( (int) $admins[0] );
+		delete_option( Defaults::SHORTCODES );
+		$current = Preview::transform( $source, 'insert', 2, false );
+		$assert( is_string( $current ) && str_contains( $current, '[standardcta][mepr-show rules="674"]' ), 'Fresh install did not use the current shortcode and rule 674.' );
+		$assert_same( 200, $save( $legacy ), 'An administrator could not select the legacy shortcode.' );
+		$assert_same( $preferences, Defaults::defaults(), 'Shortcode settings changed the preview length.' );
+		$old = Preview::transform( $source, 'insert', 2, false );
+		$assert( is_string( $old ) && str_contains( $old, '[standardcta][mepr-show if="rule: 913"]' ), 'Missing legacy rule.' );
+		$assert_same( 913, Content::rule_id( $old ), 'Legacy rule could not be read.' );
+		$assert_same( Source::article_text( $source ), Source::article_text( $old ), 'Legacy codes changed metadata input.' );
+		$moved = Preview::transform( $current, 'update', 3, false );
+		$assert( is_string( $moved ) && str_contains( $moved, 'three' . Content::START . '[standardcta][mepr-show rules="674"]' ), 'Moving a current cutoff changed its format or rule.' );
+		$assert( is_wp_error( Preview::transform( str_replace( 'rule: 913', 'rule: xyz', $old ), 'update', 1, false ) ), 'A malformed legacy rule was replaced.' );
+		foreach ( array(
+			array( 'format' => 'other', 'rule' => 1 ),
+			array( 'format' => 'legacy' ),
+			array( 'rule' => 674 ),
+			array( 'format' => 'current', 'rule' => 0 ),
+			array( 'format' => 'current', 'rule' => 1.5 ),
+			array( 'format' => 'current', 'rule' => Defaults::MAX_RULE + 1 ),
+			$legacy + array( 'code' => '[anything]' ),
+		) as $invalid ) {
+			$assert_same( 400, $save( $invalid ), 'Invalid shortcode settings accepted: ' . wp_json_encode( $invalid ) );
+		}
+		wp_set_current_user( 0 );
+		$assert( $save( Defaults::SHORTCODE_DEFAULTS ) >= 400, 'Anonymous shortcode update accepted.' );
+		$assert_same( $legacy, Defaults::shortcodes(), 'Rejected save changed site defaults.' );
+		wp_set_current_user( (int) $admins[0] );
+		$assert_same( 200, $save( array( 'format' => 'current', 'rule' => 765 ) ), 'Unable to switch to current format.' );
+		add_filter( 'ehrman_discovery_public_preview_rule_id', $filter );
+		$assert_same( 731, Content::rule_id( Preview::transform( $source, 'insert', 1, false ) ), 'Existing site override did not take precedence.' );
+		$moved = Preview::transform( $old, 'update', 4, false );
+		$assert( is_string( $moved ) && str_contains( $moved, 'four' . Content::START . '[standardcta][mepr-show if="rule: 913"]' ), 'Moving a legacy cutoff changed its format or rule.' );
+		$assert_same( $source, trim( Preview::transform( $moved, 'remove', 0, false ) ), 'Removing a legacy cutoff did not restore the article.' );
+		echo "Public preview shortcodes: defaults, formats, rule overrides, existing cutoffs, validation and permissions: OK\n";
+	} finally {
+		remove_filter( 'ehrman_discovery_public_preview_rule_id', $filter );
+		false === $old_codes ? delete_option( Defaults::SHORTCODES ) : update_option( Defaults::SHORTCODES, $old_codes );
+		wp_set_current_user( $old_user );
+	}
+} )();
+
 ( static function () use ( $assert, $assert_same ): void {
 	$old_user = get_current_user_id(); $old_post = $_POST;
 	$old_defaults = get_option( Defaults::OPTION, false );
@@ -134,14 +191,35 @@ use EhrmanBlogDiscovery\Post_Ingestion_Automation as Automation;
 		$assert_same( 1, substr_count( get_post( $id )->post_content, '[standardcta]' ), 'Explicit update duplicated wrappers.' );
 		$assert_same( 'Extra introduction', $plain( $prefix( get_post( $id )->post_content ) ), 'Update did not apply the new cutoff.' );
 		unset( $_POST['ehrman_preview_action'] );
-		wp_update_post( array( 'ID' => $id, 'post_status' => 'future', 'post_date' => gmdate( 'Y-m-d H:i:s', time() + DAY_IN_SECONDS ) ) );
-		$assert_same( 'draft', get_post_status( $id ), 'Missing MemberPress allowed a protected scheduled publication.' );
-		$assert( str_contains( get_post_meta( $id, Preview::ERROR_META, true ), 'not configured' ), 'Missing integration warning was not recorded.' );
+		$wrapped = get_post( $id )->post_content;
+		$broken = str_replace( '[/mepr-show]', '', $wrapped );
+		wp_update_post( array( 'ID' => $id, 'post_status' => 'publish', 'post_content' => $broken ) );
+		$assert_same( 'draft', get_post_status( $id ), 'Damaged preview codes allowed publication.' );
+		$assert( '' !== get_post_meta( $id, Preview::ERROR_META, true ), 'Missing cutoff error for damaged codes.' );
+		wp_update_post( array( 'ID' => $id, 'post_status' => 'draft', 'post_content' => $wrapped ) );
+		update_post_meta( $id, Preview::ERROR_META, 'MemberPress preview protection is not configured on this site. The post can be saved as a draft, but not published with a protected preview.' );
 		ob_start();
 		Preview::field( get_post( $id ) );
 		$panel = ob_get_clean();
-		$assert_same( 1, substr_count( $panel, esc_html( get_post_meta( $id, Preview::ERROR_META, true ) ) ), 'A blocked publication must show the protection warning exactly once.' );
-		$assert( str_contains( $panel, 'role="alert" data-preview-availability' ), 'The blocked publication warning must remain visible and track the current preview codes.' );
+		$assert_same( 1, substr_count( $panel, 'data-preview-availability' ), 'Expected one MemberPress warning.' );
+		$assert( str_contains( $panel, 'everyone may be able to read the full article' ) && ! str_contains( $panel, 'data-preview-saved-error' ), 'An older draft should show the current warning instead of a publishing block.' );
+		$scheduled_gmt = gmdate( 'Y-m-d H:i:s', time() + DAY_IN_SECONDS );
+		wp_update_post( array(
+			'ID'            => $id,
+			'post_status'   => 'future',
+			'edit_date'     => true,
+			'post_date'     => get_date_from_gmt( $scheduled_gmt ),
+			'post_date_gmt' => $scheduled_gmt,
+		) );
+		$assert_same( 'future', get_post_status( $id ), 'Missing MemberPress blocked scheduling.' );
+		$assert_same( $wrapped, get_post( $id )->post_content, 'Scheduling changed the cutoff.' );
+		$assert_same( '', get_post_meta( $id, Preview::ERROR_META, true ), 'Availability warning persisted as a save error.' );
+		wp_update_post( array( 'ID' => $id, 'post_status' => 'publish', 'post_date' => current_time( 'mysql' ), 'post_date_gmt' => current_time( 'mysql', true ) ) );
+		$assert_same( 'publish', get_post_status( $id ), 'Missing MemberPress blocked publication.' );
+		$assert_same( $wrapped, get_post( $id )->post_content, 'Publishing changed the cutoff.' );
+		wp_update_post( array( 'ID' => $id, 'post_title' => 'Updated preview fixture' ) );
+		$assert_same( 'Updated preview fixture', get_post( $id )->post_title, 'Missing MemberPress blocked updating a published post.' );
+		$assert_same( 'publish', get_post_status( $id ), 'Updating a post with a cutoff changed its published status.' );
 		$_POST['ehrman_preview_action'] = 'remove';
 		$_POST['ehrman_preview_words'] = '0';
 		wp_update_post( array( 'ID' => $id, 'post_status' => 'draft' ) );
@@ -178,7 +256,7 @@ use EhrmanBlogDiscovery\Post_Ingestion_Automation as Automation;
 		wp_set_current_user( 0 );
 		$request->set_param( Defaults::OPTION, array( 'words' => 100, 'paragraph' => true ) );
 		$assert( rest_do_request( $request )->get_status() >= 400, 'Anonymous users can change preview defaults.' );
-		echo "Public previews: explicit insert/update/remove, no implicit save/publication changes, boundaries, formatting, media, defaults, access guard and full metadata input: OK\n";
+		echo "Public previews: explicit insert/update/remove, boundaries, formatting, media, defaults, nonblocking MemberPress warning, damaged cutoff checks and full metadata input: OK\n";
 	} finally {
 		$_POST = array(); wp_set_current_user( (int) $admins[0] );
 		foreach ( $ids as $id ) wp_delete_post( $id, true );

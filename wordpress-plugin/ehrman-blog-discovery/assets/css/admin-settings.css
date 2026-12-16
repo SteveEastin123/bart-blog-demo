@@ -31,6 +31,32 @@
 	font-size: 13px;
 }
 
+.ehrman-admin-setting [data-ebd-shortcodes] {
+	margin-top: 20px;
+}
+
+[data-ebd-shortcodes] label + label {
+	margin-left: 16px;
+}
+
+#ehrman-preview-rule {
+	width: 12em;
+	max-width: 100%;
+}
+
+.ehrman-shortcode-preview p {
+	display: grid;
+	grid-template-columns: 5em minmax(0, auto);
+	justify-content: start;
+	align-items: baseline;
+	margin: 6px 0;
+}
+
+.ehrman-shortcode-preview code {
+	white-space: normal;
+	overflow-wrap: anywhere;
+}
+
 .ehrman-admin-setting [role="status"] {
 	min-height: 18px;
 	margin-bottom: 0;

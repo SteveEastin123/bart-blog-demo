@@ -13,6 +13,7 @@
 		const paragraph = panel.querySelector( '[name="ehrman_preview_paragraph"]' );
 		const buttons = Array.from( panel.querySelectorAll( '[name="ehrman_preview_action"]' ) );
 		const status = panel.querySelector( '[data-preview-status]' );
+		const unavailable = panel.querySelector( '[data-preview-availability]' );
 		const textarea = document.getElementById( 'content' );
 		const editor = () => window.tinymce?.get( 'content' );
 		const content = () => editor() && ! editor().isHidden() ? editor().getContent() : textarea.value;
@@ -29,10 +30,7 @@
 			const legacy = ! managed && /\[\/?(?:mepr[-_](?:show|hide|active)|standardcta)\b/i.test( html );
 			fieldset.disabled = legacy;
 			panel.querySelector( '[data-preview-legacy]' ).hidden = ! legacy;
-			const unavailable = panel.querySelector( '[data-preview-availability]' );
-			if ( unavailable ) {
-				unavailable.hidden = ! managed;
-			}
+			unavailable.hidden = ! managed || ! unavailable.textContent.trim();
 			buttons.forEach( ( button ) => {
 				button.hidden = button.value === 'insert' ? managed : ! managed;
 				button.disabled = busy;
@@ -69,6 +67,9 @@
 				if ( original !== content() || count !== words.value || finish !== paragraph.checked ) {
 					message( __( 'The article or preview settings changed. Try again using the current content.' ) );
 					return;
+				}
+				if ( button.value !== 'remove' ) {
+					unavailable.querySelector( 'p' ).textContent = result.availability;
 				}
 				if ( editor() && ! editor().isHidden() ) {
 					editor().undoManager.transact( () => editor().setContent( result.content ) );

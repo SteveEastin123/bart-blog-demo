@@ -34,11 +34,12 @@ final class Post_Public_Preview {
 
 	/** Returns the configured partial rule, not a membership ID. */
 	public static function rule(): int {
-		return max( 0, Database::integer( apply_filters( 'ehrman_discovery_public_preview_rule_id', 674 ) ) );
+		$rule = Post_Public_Preview_Settings::shortcodes()['rule'];
+		return max( 0, Database::integer( apply_filters( 'ehrman_discovery_public_preview_rule_id', $rule ) ) );
 	}
 
 	/**
-	 * Refuses protected publication when the site's access integration is unavailable.
+	 * Checks the site's access integration for an editor warning only.
 	 *
 	 * @param int|null $rule_id Existing wrapper rule, or the configured default.
 	 * @return true|WP_Error
@@ -46,7 +47,7 @@ final class Post_Public_Preview {
 	public static function available( ?int $rule_id = null ) {
 		$rule = get_post( $rule_id ?? self::rule() );
 		if ( ! shortcode_exists( 'mepr-show' ) || ! shortcode_exists( 'standardcta' ) || ! $rule instanceof WP_Post || 'memberpressrule' !== $rule->post_type || 'publish' !== $rule->post_status ) {
-			return new WP_Error( 'preview_unavailable', __( 'MemberPress preview protection is not configured on this site. The post can be saved as a draft, but not published with a protected preview.', 'ehrman-blog-discovery' ) );
+			return new WP_Error( 'preview_unavailable', __( 'MemberPress protection could not be verified. You can publish or schedule this post, but everyone may be able to read the full article.', 'ehrman-blog-discovery' ) );
 		}
 		return true;
 	}
@@ -87,13 +88,18 @@ final class Post_Public_Preview {
 		}
 		$choice       = self::choice( $post );
 		$availability = self::available( Post_Public_Preview_Content::rule_id( $post->post_content ) );
-		$html         = Template::render(
+		$saved_error  = Database::text( get_post_meta( $post->ID, self::ERROR_META, true ) );
+		// Older drafts stored a publication block. Show only the current availability warning instead.
+		if ( __( 'MemberPress preview protection is not configured on this site. The post can be saved as a draft, but not published with a protected preview.', 'ehrman-blog-discovery' ) === $saved_error ) {
+			$saved_error = '';
+		}
+		$html = Template::render(
 			'admin/post-public-preview.php',
 			array(
 				'choice'       => $choice,
 				'managed'      => Post_Public_Preview_Content::managed( $post->post_content ),
 				'legacy'       => Post_Public_Preview_Content::has_access( $post->post_content ) && ! Post_Public_Preview_Content::managed( $post->post_content ),
-				'error'        => Database::text( get_post_meta( $post->ID, self::ERROR_META, true ) ),
+				'error'        => $saved_error,
 				'availability' => is_wp_error( $availability ) ? $availability->get_error_message() : '',
 			)
 		);
@@ -112,11 +118,8 @@ final class Post_Public_Preview {
 	 */
 	public static function transform( string $content, string $action, int $words, bool $paragraph ) {
 		$managed = Post_Public_Preview_Content::managed( $content );
-		if ( 'insert' === $action && ! $managed ) {
-			return Post_Public_Preview_Content::apply( $content, $words, $paragraph, self::rule() );
-		}
-		if ( 'update' === $action && $managed ) {
-			return Post_Public_Preview_Content::apply( $content, $words, $paragraph, Post_Public_Preview_Content::rule_id( $content ) ?? self::rule() );
+		if ( ( 'insert' === $action && ! $managed ) || ( 'update' === $action && $managed ) ) {
+			return Post_Public_Preview_Content::apply( $content, $words, $paragraph, self::rule(), Post_Public_Preview_Settings::shortcodes()['format'] );
 		}
 		if ( 'remove' === $action && $managed ) {
 			return Post_Public_Preview_Content::unwrap( $content );
@@ -139,7 +142,13 @@ final class Post_Public_Preview {
 		if ( is_wp_error( $result ) ) {
 			wp_send_json_error( array( 'message' => $result->get_error_message() ), 400 );
 		}
-		wp_send_json_success( array( 'content' => $result ) );
+		$availability = self::available( Post_Public_Preview_Content::rule_id( $result ) );
+		wp_send_json_success(
+			array(
+				'content'      => $result,
+				'availability' => is_wp_error( $availability ) ? $availability->get_error_message() : '',
+			)
+		);
 	}
 
 	/**
@@ -192,7 +201,6 @@ final class Post_Public_Preview {
 			return $data;
 		}
 		$choice  = self::submitted_choice( $request );
-		$error   = null;
 		$content = wp_unslash( Database::text( $data['post_content'] ?? '' ) );
 		$managed = Post_Public_Preview_Content::managed( $content );
 		$action  = sanitize_key( wp_unslash( $request['ehrman_preview_action'] ?? '' ) );
@@ -204,34 +212,28 @@ final class Post_Public_Preview {
 			$unwrapped = Post_Public_Preview_Content::unwrap( $content );
 			$result    = is_wp_error( $unwrapped ) ? $unwrapped : $content;
 		}
+		$error = '';
 		if ( is_wp_error( $result ) ) {
-			$error = $result;
-		}
-		if ( ! $error && Post_Public_Preview_Content::managed( $result ) && in_array( $data['post_status'] ?? '', array( 'publish', 'future' ), true ) ) {
-			$ready = self::available( Post_Public_Preview_Content::rule_id( $result ) );
-			if ( is_wp_error( $ready ) ) {
-				$error = $ready;
+			$error = $result->get_error_message();
+			if ( 'publish' === $post->post_status ) {
+				wp_die(
+					esc_html( $error ),
+					esc_html__( 'Public Preview', 'ehrman-blog-discovery' ),
+					array(
+						'back_link' => true,
+						'response'  => 400,
+					)
+				);
 			}
-		}
-		if ( $error && 'publish' === $post->post_status ) {
-			wp_die(
-				esc_html( $error->get_error_message() ),
-				esc_html__( 'Public Preview', 'ehrman-blog-discovery' ),
-				array(
-					'back_link' => true,
-					'response'  => 400,
-				)
-			);
-		}
-		if ( $error && in_array( $data['post_status'] ?? '', array( 'publish', 'future' ), true ) ) {
-			$data['post_status'] = 'draft';
-		}
-		if ( ! is_wp_error( $result ) ) {
+			if ( in_array( $data['post_status'] ?? '', array( 'publish', 'future' ), true ) ) {
+				$data['post_status'] = 'draft';
+			}
+		} else {
 			$data['post_content'] = wp_slash( $result );
 		}
 		self::$pending[ $id ] = array(
 			'choice' => is_wp_error( $choice ) ? self::choice( $post ) : $choice,
-			'error'  => $error ? $error->get_error_message() : '',
+			'error'  => $error,
 		);
 		return $data;
 	}
