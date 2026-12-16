@@ -1,8 +1,8 @@
 {
   "version": 1,
   "createdAt": "2026-08-02",
-  "updatedAt": "2026-11-10",
-  "auditScope": "All 4469 posts in the canonical search index",
+  "updatedAt": "2026-12-15",
+  "auditScope": "All 4497 posts in the canonical search index",
   "auditMethod": "Each full local post text was reviewed individually. Existing topics were retained only when they represented a primary or major sustained subject; only existing topics could be added.",
   "sourceFiles": [
     "data/index/ehrman_post_search_index.json",
@@ -10,7 +10,7 @@
     "data/raw/posts.jsonl"
   ],
   "canonicalAssignmentsChanged": true,
-  "reviewedPostCount": 4469,
+  "reviewedPostCount": 4497,
   "noChangeCount": 3774,
   "pendingApprovalCount": 0,
   "posts": [
@@ -86193,8 +86193,580 @@
       "topicsRemoved": [],
       "reason": "The newly downloaded post was reviewed in full before its topic assignments were approved.",
       "appliedAt": "2026-11-10"
+    },
+    {
+      "auditSequence": 4470,
+      "sourceIndex": 0,
+      "wpId": "51192",
+      "dateText": "December 15, 2026",
+      "title": "Were Jesus and Christ Two Different Beings?",
+      "status": "applied",
+      "topicsBefore": [],
+      "topicsRecommended": [
+        "Gnostic and Orthodox Conflicts",
+        "Christology (General)"
+      ],
+      "topicsAdded": [
+        "Gnostic and Orthodox Conflicts",
+        "Christology (General)"
+      ],
+      "topicsRemoved": [],
+      "reason": "The newly downloaded post was reviewed in full before its topic assignments were approved.",
+      "appliedAt": "2026-12-15"
+    },
+    {
+      "auditSequence": 4471,
+      "sourceIndex": 1,
+      "wpId": "51181",
+      "dateText": "December 13, 2026",
+      "title": "Sex and Gender: They Ain’t What They Used To Be!",
+      "status": "applied",
+      "topicsBefore": [],
+      "topicsRecommended": [
+        "Roman World",
+        "Social Class in Antiquity"
+      ],
+      "topicsAdded": [
+        "Roman World",
+        "Social Class in Antiquity"
+      ],
+      "topicsRemoved": [],
+      "reason": "The newly downloaded post was reviewed in full before its topic assignments were approved.",
+      "appliedAt": "2026-12-15"
+    },
+    {
+      "auditSequence": 4472,
+      "sourceIndex": 2,
+      "wpId": "51179",
+      "dateText": "December 12, 2026",
+      "title": "Why Not Change the Canon of the New Testament?",
+      "status": "applied",
+      "topicsBefore": [],
+      "topicsRecommended": [
+        "Canon Formation",
+        "Forgery (General)"
+      ],
+      "topicsAdded": [
+        "Canon Formation",
+        "Forgery (General)"
+      ],
+      "topicsRemoved": [],
+      "reason": "The newly downloaded post was reviewed in full before its topic assignments were approved.",
+      "appliedAt": "2026-12-15"
+    },
+    {
+      "auditSequence": 4473,
+      "sourceIndex": 3,
+      "wpId": "51226",
+      "dateText": "December 11, 2026",
+      "title": "January 2027 Gold Q&A Announcement",
+      "status": "applied",
+      "topicsBefore": [],
+      "topicsRecommended": [
+        "Ignore"
+      ],
+      "topicsAdded": [
+        "Ignore"
+      ],
+      "topicsRemoved": [],
+      "reason": "The newly downloaded post was reviewed in full before its topic assignments were approved.",
+      "appliedAt": "2026-12-15"
+    },
+    {
+      "auditSequence": 4474,
+      "sourceIndex": 4,
+      "wpId": "51129",
+      "dateText": "December 10, 2026",
+      "title": "Jesus’ Death, Resurrection, and Return: Intriguing Questions from Readers",
+      "status": "applied",
+      "topicsBefore": [],
+      "topicsRecommended": [
+        "Salvation (General)",
+        "Crucifixion of Jesus",
+        "Son of Man"
+      ],
+      "topicsAdded": [
+        "Salvation (General)",
+        "Crucifixion of Jesus",
+        "Son of Man"
+      ],
+      "topicsRemoved": [],
+      "reason": "The newly downloaded post was reviewed in full before its topic assignments were approved.",
+      "appliedAt": "2026-12-15"
+    },
+    {
+      "auditSequence": 4475,
+      "sourceIndex": 5,
+      "wpId": "51127",
+      "dateText": "December 9, 2026",
+      "title": "Early Gentile Christians Who Claimed Jesus Was a “Mere Man” (i.e., not God)",
+      "status": "applied",
+      "topicsBefore": [],
+      "topicsRecommended": [
+        "Adoptionist Christology",
+        "Early Christian Orthodoxy and Heresy"
+      ],
+      "topicsAdded": [
+        "Adoptionist Christology",
+        "Early Christian Orthodoxy and Heresy"
+      ],
+      "topicsRemoved": [],
+      "reason": "The newly downloaded post was reviewed in full before its topic assignments were approved.",
+      "appliedAt": "2026-12-15"
+    },
+    {
+      "auditSequence": 4476,
+      "sourceIndex": 6,
+      "wpId": "51125",
+      "dateText": "December 8, 2026",
+      "title": "The Ebionites: Jewish-Christians Who Did Not Think Jesus Was God",
+      "status": "applied",
+      "topicsBefore": [],
+      "topicsRecommended": [
+        "Adoptionist Christology",
+        "Gospel of the Ebionites",
+        "Early Christian Diversity"
+      ],
+      "topicsAdded": [
+        "Adoptionist Christology",
+        "Gospel of the Ebionites",
+        "Early Christian Diversity"
+      ],
+      "topicsRemoved": [],
+      "reason": "The newly downloaded post was reviewed in full before its topic assignments were approved.",
+      "appliedAt": "2026-12-15"
+    },
+    {
+      "auditSequence": 4477,
+      "sourceIndex": 7,
+      "wpId": "51058",
+      "dateText": "December 6, 2026",
+      "title": "Did Jesus “Become” the Son of God?  Adoptionist Christologies",
+      "status": "applied",
+      "topicsBefore": [],
+      "topicsRecommended": [
+        "Adoptionist Christology",
+        "Son of God",
+        "Baptism of Jesus"
+      ],
+      "topicsAdded": [
+        "Adoptionist Christology",
+        "Son of God",
+        "Baptism of Jesus"
+      ],
+      "topicsRemoved": [],
+      "reason": "The newly downloaded post was reviewed in full before its topic assignments were approved.",
+      "appliedAt": "2026-12-15"
+    },
+    {
+      "auditSequence": 4478,
+      "sourceIndex": 8,
+      "wpId": "51105",
+      "dateText": "December 5, 2026",
+      "title": "The Many, Disparate Views of Christ Among Early Christians:  A New Thread!",
+      "status": "applied",
+      "topicsBefore": [],
+      "topicsRecommended": [
+        "Early Christian Diversity",
+        "Christology (General)",
+        "Lost Christianities"
+      ],
+      "topicsAdded": [
+        "Early Christian Diversity",
+        "Christology (General)",
+        "Lost Christianities"
+      ],
+      "topicsRemoved": [],
+      "reason": "The newly downloaded post was reviewed in full before its topic assignments were approved.",
+      "appliedAt": "2026-12-15"
+    },
+    {
+      "auditSequence": 4479,
+      "sourceIndex": 9,
+      "wpId": "51042",
+      "dateText": "December 3, 2026",
+      "title": "More on Ancient Magical Amulets and the New Testament",
+      "status": "applied",
+      "topicsBefore": [],
+      "topicsRecommended": [
+        "New Testament Manuscripts",
+        "Greco-Roman Religious Culture"
+      ],
+      "topicsAdded": [
+        "New Testament Manuscripts",
+        "Greco-Roman Religious Culture"
+      ],
+      "topicsRemoved": [],
+      "reason": "The newly downloaded post was reviewed in full before its topic assignments were approved.",
+      "appliedAt": "2026-12-15"
+    },
+    {
+      "auditSequence": 4480,
+      "sourceIndex": 10,
+      "wpId": "51038",
+      "dateText": "December 2, 2026",
+      "title": "A New Testament Manuscript Used as a Magical Amulet",
+      "status": "applied",
+      "topicsBefore": [],
+      "topicsRecommended": [
+        "New Testament Manuscripts",
+        "Manuscript Discoveries and Controversies"
+      ],
+      "topicsAdded": [
+        "New Testament Manuscripts",
+        "Manuscript Discoveries and Controversies"
+      ],
+      "topicsRemoved": [],
+      "reason": "The newly downloaded post was reviewed in full before its topic assignments were approved.",
+      "appliedAt": "2026-12-15"
+    },
+    {
+      "auditSequence": 4481,
+      "sourceIndex": 11,
+      "wpId": "51064",
+      "dateText": "December 1, 2026",
+      "title": "2026 Annual Appeal Announcement – In Search of Q: A Counterpoint for CARE with Dr. Bart Ehrman & Dr. Mark Goodacre",
+      "status": "applied",
+      "topicsBefore": [],
+      "topicsRecommended": [
+        "Blog Updates and Fundraising",
+        "Q Source"
+      ],
+      "topicsAdded": [
+        "Blog Updates and Fundraising",
+        "Q Source"
+      ],
+      "topicsRemoved": [],
+      "reason": "The newly downloaded post was reviewed in full before its topic assignments were approved.",
+      "appliedAt": "2026-12-15"
+    },
+    {
+      "auditSequence": 4482,
+      "sourceIndex": 12,
+      "wpId": "51034",
+      "dateText": "December 1, 2026",
+      "title": "Telling Fortunes with New Testament Manuscripts",
+      "status": "applied",
+      "topicsBefore": [],
+      "topicsRecommended": [
+        "New Testament Manuscripts",
+        "Greco-Roman Religious Culture"
+      ],
+      "topicsAdded": [
+        "New Testament Manuscripts",
+        "Greco-Roman Religious Culture"
+      ],
+      "topicsRemoved": [],
+      "reason": "The newly downloaded post was reviewed in full before its topic assignments were approved.",
+      "appliedAt": "2026-12-15"
+    },
+    {
+      "auditSequence": 4483,
+      "sourceIndex": 13,
+      "wpId": "51012",
+      "dateText": "November 29, 2026",
+      "title": "The Relevance of Memory Studies and Pepsi Machines to the Historical Jesus",
+      "status": "applied",
+      "topicsBefore": [],
+      "topicsRecommended": [
+        "Memory and Jesus Traditions",
+        "Eyewitness Reliability"
+      ],
+      "topicsAdded": [
+        "Memory and Jesus Traditions",
+        "Eyewitness Reliability"
+      ],
+      "topicsRemoved": [],
+      "reason": "The newly downloaded post was reviewed in full before its topic assignments were approved.",
+      "appliedAt": "2026-12-15"
+    },
+    {
+      "auditSequence": 4484,
+      "sourceIndex": 14,
+      "wpId": "51010",
+      "dateText": "November 28, 2026",
+      "title": "The Historical Jesus, Eyewitnesses, and UFO Abductions",
+      "status": "applied",
+      "topicsBefore": [],
+      "topicsRecommended": [
+        "Eyewitness Reliability",
+        "Memory and Jesus Traditions"
+      ],
+      "topicsAdded": [
+        "Eyewitness Reliability",
+        "Memory and Jesus Traditions"
+      ],
+      "topicsRemoved": [],
+      "reason": "The newly downloaded post was reviewed in full before its topic assignments were approved.",
+      "appliedAt": "2026-12-15"
+    },
+    {
+      "auditSequence": 4485,
+      "sourceIndex": 15,
+      "wpId": "50995",
+      "dateText": "November 25, 2026",
+      "title": "Good Evangelical Fraud, the Love of Money, and the Museum of the Bible",
+      "status": "applied",
+      "topicsBefore": [],
+      "topicsRecommended": [
+        "Manuscript Discoveries and Controversies",
+        "First-Century Mark Fragment"
+      ],
+      "topicsAdded": [
+        "Manuscript Discoveries and Controversies",
+        "First-Century Mark Fragment"
+      ],
+      "topicsRemoved": [],
+      "reason": "The newly downloaded post was reviewed in full before its topic assignments were approved.",
+      "appliedAt": "2026-12-15"
+    },
+    {
+      "auditSequence": 4486,
+      "sourceIndex": 16,
+      "wpId": "50990",
+      "dateText": "November 24, 2026",
+      "title": "Whatever Happened in the Alleged Discovery of a First-Century Manuscript of Mark?",
+      "status": "applied",
+      "topicsBefore": [],
+      "topicsRecommended": [
+        "First-Century Mark Fragment",
+        "Manuscript Discoveries and Controversies"
+      ],
+      "topicsAdded": [
+        "First-Century Mark Fragment",
+        "Manuscript Discoveries and Controversies"
+      ],
+      "topicsRemoved": [],
+      "reason": "The newly downloaded post was reviewed in full before its topic assignments were approved.",
+      "appliedAt": "2026-12-15"
+    },
+    {
+      "auditSequence": 4487,
+      "sourceIndex": 17,
+      "wpId": "50988",
+      "dateText": "November 23, 2026",
+      "title": "One of my favorite debates: Is the Text of the NT Reliable? (And a first-century copy of Mark)",
+      "status": "applied",
+      "topicsBefore": [],
+      "topicsRecommended": [
+        "Public Debates",
+        "First-Century Mark Fragment",
+        "Original Text Questions"
+      ],
+      "topicsAdded": [
+        "Public Debates",
+        "First-Century Mark Fragment",
+        "Original Text Questions"
+      ],
+      "topicsRemoved": [],
+      "reason": "The newly downloaded post was reviewed in full before its topic assignments were approved.",
+      "appliedAt": "2026-12-15"
+    },
+    {
+      "auditSequence": 4488,
+      "sourceIndex": 18,
+      "wpId": "50957",
+      "dateText": "November 21, 2026",
+      "title": "Who Would Invent the Story of Women Finding the Empty Tomb?",
+      "status": "applied",
+      "topicsBefore": [],
+      "topicsRecommended": [
+        "Empty Tomb Traditions",
+        "Resurrection Arguments and Apologetics",
+        "Jesus and Women"
+      ],
+      "topicsAdded": [
+        "Empty Tomb Traditions",
+        "Resurrection Arguments and Apologetics",
+        "Jesus and Women"
+      ],
+      "topicsRemoved": [],
+      "reason": "The newly downloaded post was reviewed in full before its topic assignments were approved.",
+      "appliedAt": "2026-12-15"
+    },
+    {
+      "auditSequence": 4489,
+      "sourceIndex": 19,
+      "wpId": "50955",
+      "dateText": "November 19, 2026",
+      "title": "Were the Post-Resurrection Appearances of Jesus Rumors or Events?",
+      "status": "applied",
+      "topicsBefore": [],
+      "topicsRecommended": [
+        "Jesus' Resurrection Appearances",
+        "Visionary Experiences"
+      ],
+      "topicsAdded": [
+        "Jesus' Resurrection Appearances",
+        "Visionary Experiences"
+      ],
+      "topicsRemoved": [],
+      "reason": "The newly downloaded post was reviewed in full before its topic assignments were approved.",
+      "appliedAt": "2026-12-15"
+    },
+    {
+      "auditSequence": 4490,
+      "sourceIndex": 20,
+      "wpId": "50953",
+      "dateText": "November 18, 2026",
+      "title": "Know Your Enemy: The Philistines and the Moabites in the Hebrew Bible",
+      "status": "applied",
+      "topicsBefore": [],
+      "topicsRecommended": [
+        "Hebrew Bible Historical Reliability",
+        "Archaeology and Material Evidence"
+      ],
+      "topicsAdded": [
+        "Hebrew Bible Historical Reliability",
+        "Archaeology and Material Evidence"
+      ],
+      "topicsRemoved": [],
+      "reason": "The newly downloaded post was reviewed in full before its topic assignments were approved.",
+      "appliedAt": "2026-12-15"
+    },
+    {
+      "auditSequence": 4491,
+      "sourceIndex": 21,
+      "wpId": "50932",
+      "dateText": "November 17, 2026",
+      "title": "Another Early Christian Who Took Jesus at His Word: Basil the Great",
+      "status": "applied",
+      "topicsBefore": [],
+      "topicsRecommended": [
+        "Early Christian Teachings on Wealth",
+        "Charity and Altruism"
+      ],
+      "topicsAdded": [
+        "Early Christian Teachings on Wealth",
+        "Charity and Altruism"
+      ],
+      "topicsRemoved": [],
+      "reason": "The newly downloaded post was reviewed in full before its topic assignments were approved.",
+      "appliedAt": "2026-12-15"
+    },
+    {
+      "auditSequence": 4492,
+      "sourceIndex": 22,
+      "wpId": "50930",
+      "dateText": "November 16, 2026",
+      "title": "Someone Who Took Jesus Literally: Anthony, “The Father of Monasticism”",
+      "status": "applied",
+      "topicsBefore": [],
+      "topicsRecommended": [
+        "Early Christian Teachings on Wealth",
+        "Early Church Developments"
+      ],
+      "topicsAdded": [
+        "Early Christian Teachings on Wealth",
+        "Early Church Developments"
+      ],
+      "topicsRemoved": [],
+      "reason": "The newly downloaded post was reviewed in full before its topic assignments were approved.",
+      "appliedAt": "2026-12-15"
+    },
+    {
+      "auditSequence": 4493,
+      "sourceIndex": 23,
+      "wpId": "50928",
+      "dateText": "November 14, 2026",
+      "title": "He Said It But He Didn’t Mean It.  An Intriguing Interpretation of Jesus’ Teachings",
+      "status": "applied",
+      "topicsBefore": [],
+      "topicsRecommended": [
+        "Jesus on Wealth and Poverty",
+        "Early Christian Teachings on Wealth"
+      ],
+      "topicsAdded": [
+        "Jesus on Wealth and Poverty",
+        "Early Christian Teachings on Wealth"
+      ],
+      "topicsRemoved": [],
+      "reason": "The newly downloaded post was reviewed in full before its topic assignments were approved.",
+      "appliedAt": "2026-12-15"
+    },
+    {
+      "auditSequence": 4494,
+      "sourceIndex": 24,
+      "wpId": "50975",
+      "dateText": "November 13, 2026",
+      "title": "December 2026 Gold Q&A",
+      "status": "applied",
+      "topicsBefore": [],
+      "topicsRecommended": [
+        "Ignore"
+      ],
+      "topicsAdded": [
+        "Ignore"
+      ],
+      "topicsRemoved": [],
+      "reason": "The newly downloaded post was reviewed in full before its topic assignments were approved.",
+      "appliedAt": "2026-12-15"
+    },
+    {
+      "auditSequence": 4495,
+      "sourceIndex": 25,
+      "wpId": "50966",
+      "dateText": "November 13, 2026",
+      "title": "Jesus and the Trolley Problem – Platinum Post by Douglas Wadeson MD",
+      "status": "applied",
+      "topicsBefore": [],
+      "topicsRecommended": [
+        "Moral Philosophy",
+        "Jesus' Ethics"
+      ],
+      "topicsAdded": [
+        "Moral Philosophy",
+        "Jesus' Ethics"
+      ],
+      "topicsRemoved": [],
+      "reason": "The newly downloaded post was reviewed in full before its topic assignments were approved.",
+      "appliedAt": "2026-12-15"
+    },
+    {
+      "auditSequence": 4496,
+      "sourceIndex": 26,
+      "wpId": "50918",
+      "dateText": "November 12, 2026",
+      "title": "Questions About the Trinity, the Incarnation, and the Star of Bethlehem",
+      "status": "applied",
+      "topicsBefore": [],
+      "topicsRecommended": [
+        "Development of the Trinity",
+        "Philippians 2 Christ Poem",
+        "Matthew's Use of Scripture"
+      ],
+      "topicsAdded": [
+        "Development of the Trinity",
+        "Philippians 2 Christ Poem",
+        "Matthew's Use of Scripture"
+      ],
+      "topicsRemoved": [],
+      "reason": "The newly downloaded post was reviewed in full before its topic assignments were approved.",
+      "appliedAt": "2026-12-15"
+    },
+    {
+      "auditSequence": 4497,
+      "sourceIndex": 27,
+      "wpId": "50912",
+      "dateText": "November 11, 2026",
+      "title": "Critical Scholars Who Keep the Faith: Guest Post by Dale Allison",
+      "status": "applied",
+      "topicsBefore": [],
+      "topicsRecommended": [
+        "Critical Biblical Scholarship",
+        "Historical Study and Theology",
+        "Biblical Inerrancy"
+      ],
+      "topicsAdded": [
+        "Critical Biblical Scholarship",
+        "Historical Study and Theology",
+        "Biblical Inerrancy"
+      ],
+      "topicsRemoved": [],
+      "reason": "The newly downloaded post was reviewed in full before its topic assignments were approved.",
+      "appliedAt": "2026-12-15"
     }
   ],
-  "appliedChangeCount": 695,
+  "appliedChangeCount": 723,
   "pendingDescriptionRecommendations": []
 }

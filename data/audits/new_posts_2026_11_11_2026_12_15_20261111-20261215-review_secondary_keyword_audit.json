@@ -1,0 +1,632 @@
+{
+  "schemaVersion": 1,
+  "createdAt": "2026-12-15T22:06:05.582633+00:00",
+  "runId": "20261111-20261215-review",
+  "dateRange": {
+    "from": "2026-11-11",
+    "to": "2026-12-15"
+  },
+  "purpose": "Documents full-text editorial review of newly downloaded posts before canonical ingestion.",
+  "auditedKeywords": [
+    "1 Corinthians",
+    "1 Timothy",
+    "Acts",
+    "Adoptionist Christology",
+    "Anthony of Egypt",
+    "Athanasius of Alexandria",
+    "Augustine of Hippo",
+    "Authorship",
+    "Baptism of Jesus",
+    "Basil the Great",
+    "Book of Revelation",
+    "Brent Nongbri",
+    "Brice Jones",
+    "Bruce Metzger",
+    "Burial Practices",
+    "Care for the Poor",
+    "Cerinthus",
+    "Clement of Alexandria",
+    "Dale Allison",
+    "Dan Wallace",
+    "Dirk Obbink",
+    "Douglas Wadeson",
+    "Ebionites",
+    "Egypt",
+    "Epiphanius",
+    "Evangelicalism",
+    "Exaltation Christology",
+    "Eyewitness Testimony",
+    "Faith",
+    "False Memory",
+    "Final Judgment",
+    "Gender in the Ancient World",
+    "Gospel of John",
+    "Gospel of Luke",
+    "Gospel of Mark",
+    "Gospel of Matthew",
+    "Great Persecution",
+    "Greek Language",
+    "Healing",
+    "Hebrews",
+    "Hermeneia Manuscripts",
+    "Holy Spirit",
+    "Homosexuality",
+    "Israel",
+    "Jairus' Daughter",
+    "James the Brother of Jesus",
+    "Jesus Before the Gospels",
+    "Jesus' Teachings",
+    "Jewish Christianity",
+    "Jewish Law and Torah",
+    "John Calvin",
+    "Last Supper",
+    "Lord's Prayer",
+    "Magic",
+    "Mark Goodacre",
+    "Martin Luther",
+    "Memory Studies",
+    "Moabites",
+    "Multiple Attestation",
+    "Museum of the Bible",
+    "New Testament Canon",
+    "Oral Tradition",
+    "Origen of Alexandria",
+    "Oxyrhynchus Papyri",
+    "Papyrus Amulet",
+    "Paul",
+    "Peter the Apostle",
+    "Philistines",
+    "Possessions",
+    "Roberta Mazza",
+    "Romans",
+    "Rome",
+    "Separationism",
+    "Simon Magus",
+    "Star of Bethlehem",
+    "Synoptic Problem",
+    "Temptation of Jesus",
+    "Textual Criticism",
+    "Theodotians",
+    "Women",
+    "Women in Early Christianity"
+  ],
+  "newKeywords": [
+    "Anthony of Egypt",
+    "Basil the Great",
+    "Cerinthus",
+    "Clement of Alexandria",
+    "Dale Allison",
+    "Dirk Obbink",
+    "Douglas Wadeson",
+    "Moabites"
+  ],
+  "posts": [
+    {
+      "wpId": "51192",
+      "title": "Were Jesus and Christ Two Different Beings?",
+      "url": "https://ehrmanblog.org/were-jesus-and-christ-two-different-beings-2/",
+      "dateText": "December 15, 2026",
+      "author": "BDEhrman",
+      "description": "Explains why some Gnostic Christians distinguished the human Jesus from the divine Christ and why their opponents insisted on their unity.",
+      "searchSummary": "Ehrman reconstructs how early church writers understood Christians who regarded Jesus and Christ as separate beings. In their accounts, Cerinthus taught that the divine Christ entered Jesus at baptism, empowered his ministry and withdrew before his suffering. Ehrman distinguishes what these critics reported from what Gnostics actually believed and explains why the critics traced diverse teachings back to Simon Magus.",
+      "topics": [
+        "Gnostic and Orthodox Conflicts",
+        "Christology (General)"
+      ],
+      "secondaryKeywords": [
+        "Separationism",
+        "Baptism of Jesus",
+        "Simon Magus",
+        "Cerinthus"
+      ]
+    },
+    {
+      "wpId": "51181",
+      "title": "Sex and Gender: They Ain’t What They Used To Be!",
+      "url": "https://ehrmanblog.org/sex-and-gender-they-aint-what-they-used-to-be/",
+      "dateText": "December 13, 2026",
+      "author": "BDEhrman",
+      "description": "Examines how Roman ideas about physical development and male honor shaped expectations for women and attitudes toward same-sex relations.",
+      "searchSummary": "Ehrman explains why ancient Roman assumptions about sex and gender can be hard for modern readers to recognize. Many Romans regarded women as less fully developed than men and treated dominance as a measure of male honor. He connects those beliefs to objections to sex between adult men, expectations that women manage households and suspicion of women who exercised public authority.",
+      "topics": [
+        "Roman World",
+        "Social Class in Antiquity"
+      ],
+      "secondaryKeywords": [
+        "Gender in the Ancient World",
+        "Homosexuality",
+        "Women"
+      ]
+    },
+    {
+      "wpId": "51179",
+      "title": "Why Not Change the Canon of the New Testament?",
+      "url": "https://ehrmanblog.org/why-not-change-the-canon-of-the-new-testament/",
+      "dateText": "December 12, 2026",
+      "author": "BDEhrman",
+      "description": "Explains why doubts about the apostolic authorship of Hebrews and Revelation are unlikely to change the New Testament canon.",
+      "searchSummary": "Early church leaders valued apostolic authorship but often judged a book’s origins by whether they accepted its theology. Ehrman distinguishes anonymous Hebrews and Revelation, whose author calls himself John without claiming to be the apostle, from letters whose authors falsely claim apostolic identities. He argues that historical scholarship can challenge traditional attributions but cannot revise a canon that churches accept on grounds of faith.",
+      "topics": [
+        "Canon Formation",
+        "Forgery (General)"
+      ],
+      "secondaryKeywords": [
+        "Hebrews",
+        "Book of Revelation",
+        "Authorship",
+        "1 Timothy"
+      ]
+    },
+    {
+      "wpId": "51226",
+      "title": "January 2027 Gold Q&A Announcement",
+      "url": "https://ehrmanblog.org/january-2027-gold-qa-announcement/",
+      "dateText": "December 11, 2026",
+      "author": "jennao",
+      "description": "Announces the January 2027 Gold member question session with Bart Ehrman and explains how to submit questions in advance.",
+      "searchSummary": "Jen invites Gold members to the first question and answer session of 2027, scheduled for January 17 at 3 p.m. Eastern. She asks members to send brief questions by January 14 so Bart can address as many as possible. Bart will spend the first half hour answering questions submitted in advance and the second half taking questions from members attending live.",
+      "topics": [
+        "Ignore"
+      ],
+      "secondaryKeywords": []
+    },
+    {
+      "wpId": "51129",
+      "title": "Jesus’ Death, Resurrection, and Return: Intriguing Questions from Readers",
+      "url": "https://ehrmanblog.org/jesus-death-resurrection-and-return-intriguing-questions-from-readers/",
+      "dateText": "December 10, 2026",
+      "author": "BDEhrman",
+      "description": "Contrasts Jesus and Paul on salvation and answers questions about signs at the crucifixion and Jesus’ return as judge.",
+      "searchSummary": "Ehrman contrasts Jesus’ emphasis on repentance and ethical conduct with Paul’s insistence on faith in Jesus’ death and resurrection. He finds little evidence for a first-century swoon theory and reads John’s pierced side and Matthew’s earthquake as theological signs rather than medical or geological evidence. He also explains how Jewish expectations of a heavenly judge shaped belief in Jesus’ return as the Son of Man.",
+      "topics": [
+        "Salvation (General)",
+        "Crucifixion of Jesus",
+        "Son of Man"
+      ],
+      "secondaryKeywords": [
+        "Paul",
+        "Gospel of John",
+        "Gospel of Matthew",
+        "Final Judgment"
+      ]
+    },
+    {
+      "wpId": "51127",
+      "title": "Early Gentile Christians Who Claimed Jesus Was a “Mere Man” (i.e., not God)",
+      "url": "https://ehrmanblog.org/early-gentile-christians-who-claimed-jesus-was-a-mere-man-i-e-not-god/",
+      "dateText": "December 9, 2026",
+      "author": "BDEhrman",
+      "description": "Reconstructs what the gentile followers of Theodotus believed about Jesus’ humanity from the surviving accounts of their theological opponents.",
+      "searchSummary": "Theodotus and his followers claimed that the apostles taught that Jesus was fully human. Hippolytus reports that Theodotus understood baptism as the moment when the Spirit empowered Jesus without making him divine, although some followers disagreed about whether Jesus later became divine. Ehrman compares this account with the Little Labyrinth and cautions that the group’s own writings have not survived.",
+      "topics": [
+        "Adoptionist Christology",
+        "Early Christian Orthodoxy and Heresy"
+      ],
+      "secondaryKeywords": [
+        "Theodotians",
+        "Baptism of Jesus",
+        "Holy Spirit",
+        "Rome"
+      ]
+    },
+    {
+      "wpId": "51125",
+      "title": "The Ebionites: Jewish-Christians Who Did Not Think Jesus Was God",
+      "url": "https://ehrmanblog.org/the-ebionites-jewish-christians-who-did-not-think-jesus-was-god/",
+      "dateText": "December 8, 2026",
+      "author": "BDEhrman",
+      "description": "Examines how early church writers portrayed the Ebionites as Jewish Christians who believed God chose a fully human Jesus at baptism.",
+      "searchSummary": "Ehrman cautions that early Christian opponents often grouped distinct Jewish communities together under the name Ebionites. Their accounts describe believers who observed Jewish law, rejected Paul and attributed Jesus’ sonship to his righteousness rather than a miraculous birth. Reports of a shortened Hebrew Matthew also conflict with the only surviving gospel quotations, which Epiphanius preserves from a Greek combination of the Synoptic Gospels.",
+      "topics": [
+        "Adoptionist Christology",
+        "Gospel of the Ebionites",
+        "Early Christian Diversity"
+      ],
+      "secondaryKeywords": [
+        "Ebionites",
+        "Jewish Christianity",
+        "Jewish Law and Torah",
+        "Epiphanius"
+      ]
+    },
+    {
+      "wpId": "51058",
+      "title": "Did Jesus “Become” the Son of God?  Adoptionist Christologies",
+      "url": "https://ehrmanblog.org/did-jesus-become-the-son-of-god-adoptionist-christologies/",
+      "dateText": "December 6, 2026",
+      "author": "BDEhrman",
+      "description": "Traces early Christian disagreements over whether God adopted Jesus as his Son at the resurrection or at his baptism.",
+      "searchSummary": "Ehrman finds evidence in a creed preserved in Romans and speeches in Acts that some early Christians dated Jesus’ divine sonship to his resurrection. He explains how Paul’s wording and Luke’s account of Jesus’ birth complicate that reading. Later adoptionists generally favored baptism, a view Ehrman explores through Mark’s opening scene and a disputed reading of the heavenly voice in Luke.",
+      "topics": [
+        "Adoptionist Christology",
+        "Son of God",
+        "Baptism of Jesus"
+      ],
+      "secondaryKeywords": [
+        "Romans",
+        "Acts",
+        "Gospel of Mark",
+        "Gospel of Luke"
+      ]
+    },
+    {
+      "wpId": "51105",
+      "title": "The Many, Disparate Views of Christ Among Early Christians:  A New Thread!",
+      "url": "https://ehrmanblog.org/the-many-disparate-views-of-christ-among-early-christians-a-new-thread/",
+      "dateText": "December 5, 2026",
+      "author": "BDEhrman",
+      "description": "Introduces competing early Christian views of Jesus’ humanity and divinity before Christians shared an authoritative collection of New Testament writings.",
+      "searchSummary": "Ehrman draws on Lost Christianities to illustrate how sharply early Christians disagreed about God, creation, scripture and salvation. Some believed Jesus was entirely human or entirely divine, while others distinguished a human Jesus from a divine Christ who temporarily inhabited him. Different communities appealed to different writings attributed to apostles, with no widely accepted New Testament to settle their disputes.",
+      "topics": [
+        "Early Christian Diversity",
+        "Christology (General)",
+        "Lost Christianities"
+      ],
+      "secondaryKeywords": [
+        "New Testament Canon",
+        "Adoptionist Christology",
+        "Separationism"
+      ]
+    },
+    {
+      "wpId": "51042",
+      "title": "More on Ancient Magical Amulets and the New Testament",
+      "url": "https://ehrmanblog.org/using-magical-amulets-to-reconstruct-the-new-testament/",
+      "dateText": "December 3, 2026",
+      "author": "BDEhrman",
+      "description": "Explores why Christians in late antique Egypt wore amulets inscribed with Gospel passages to seek healing and protection from harm.",
+      "searchSummary": "Guest author Brice Jones examines how Christians adapted ancient practices of wearing protective objects despite objections from church authorities. Egyptian amulets invoke Jesus as healer and protector, often combining Matthew’s accounts of healing with the Lord’s Prayer. A sixth-century appeal for relief from illness and evil spirits shows how the needs of individual wearers shaped the way they used scripture.",
+      "topics": [
+        "New Testament Manuscripts",
+        "Greco-Roman Religious Culture"
+      ],
+      "secondaryKeywords": [
+        "Brice Jones",
+        "Papyrus Amulet",
+        "Magic",
+        "Lord's Prayer",
+        "Healing"
+      ]
+    },
+    {
+      "wpId": "51038",
+      "title": "A New Testament Manuscript Used as a Magical Amulet",
+      "url": "https://ehrmanblog.org/a-new-testament-manuscript-used-as-a-magical-amulet/",
+      "dateText": "December 2, 2026",
+      "author": "BDEhrman",
+      "description": "Describes how someone reused an Egyptian grain tax receipt to make a protective amulet inscribed with biblical passages.",
+      "searchSummary": "Ehrman shares a report on Roberta Mazza’s identification of a Christian amulet among papyri in Manchester. Imaging revealed a faded grain tax receipt on the reverse of a Greek text combining Psalm 78’s account of manna with Matthew’s account of the Last Supper. The unusual sequence of passages and copying errors suggest the maker may have written the text from memory.",
+      "topics": [
+        "New Testament Manuscripts",
+        "Manuscript Discoveries and Controversies"
+      ],
+      "secondaryKeywords": [
+        "Roberta Mazza",
+        "Papyrus Amulet",
+        "Egypt",
+        "Last Supper",
+        "Magic"
+      ]
+    },
+    {
+      "wpId": "51064",
+      "title": "2026 Annual Appeal Announcement – In Search of Q: A Counterpoint for CARE with Dr. Bart Ehrman & Dr. Mark Goodacre",
+      "url": "https://ehrmanblog.org/appeal2026/",
+      "dateText": "December 1, 2026",
+      "author": "jennao",
+      "description": "Announces a fundraiser for CARE featuring Bart Ehrman and Mark Goodacre discussing whether Matthew and Luke used a lost source called Q.",
+      "searchSummary": "The blog’s annual appeal supports CARE through a discussion of why Matthew and Luke share material absent from Mark. Ehrman argues for a lost source called Q, while Goodacre questions whether the shared passages require one. The announcement outlines the discussion, a separate question session with both scholars and a lecture on how historians weigh competing explanations when the evidence is incomplete.",
+      "topics": [
+        "Blog Updates and Fundraising",
+        "Q Source"
+      ],
+      "secondaryKeywords": [
+        "Mark Goodacre",
+        "Synoptic Problem"
+      ]
+    },
+    {
+      "wpId": "51034",
+      "title": "Telling Fortunes with New Testament Manuscripts",
+      "url": "https://ehrmanblog.org/telling-fortunes-with-new-testament-manuscripts/",
+      "dateText": "December 1, 2026",
+      "author": "BDEhrman",
+      "description": "Explains why notes in some ancient Gospel manuscripts may have supplied answers to readers’ personal questions rather than interpretations of scripture.",
+      "searchSummary": "Bruce Metzger noticed that short phrases labeled hermeneia in Greek copies of John often bear no relation to the nearby Gospel text. Similar notes in Codex Bezae and ancient books of fate suggest that readers may have used dice and a table to select an answer. Ehrman connects that practice with belief in the protective power of physical copies of scripture.",
+      "topics": [
+        "New Testament Manuscripts",
+        "Greco-Roman Religious Culture"
+      ],
+      "secondaryKeywords": [
+        "Hermeneia Manuscripts",
+        "Bruce Metzger",
+        "Gospel of John",
+        "Magic"
+      ]
+    },
+    {
+      "wpId": "51012",
+      "title": "The Relevance of Memory Studies and Pepsi Machines to the Historical Jesus",
+      "url": "https://ehrmanblog.org/the-relevance-of-memory-studies-and-pepsi-machines-to-the-historical-jesus/",
+      "dateText": "November 29, 2026",
+      "author": "BDEhrman",
+      "description": "Examines how experiments on imagined experiences challenge the assumption that vivid memories about Jesus must reflect events that actually happened.",
+      "searchSummary": "Ehrman describes experiments in which people later remembered events they had only imagined. Film viewers recalled scenes they had invented under questioning, and students sometimes remembered performing a bizarre act, like proposing to a Pepsi machine, after imagining it just once. He asks what those results might mean for the reliability of memories of Jesus among eyewitnesses and later storytellers.",
+      "topics": [
+        "Memory and Jesus Traditions",
+        "Eyewitness Reliability"
+      ],
+      "secondaryKeywords": [
+        "False Memory",
+        "Memory Studies",
+        "Jesus Before the Gospels"
+      ]
+    },
+    {
+      "wpId": "51010",
+      "title": "The Historical Jesus, Eyewitnesses, and UFO Abductions",
+      "url": "https://ehrmanblog.org/the-historical-jesus-eyewitnesses-and-ufo-abductions/",
+      "dateText": "November 28, 2026",
+      "author": "BDEhrman",
+      "description": "Uses research on alien abduction reports to explain why even sincere eyewitnesses can vividly remember events that never happened.",
+      "searchSummary": "Ehrman distinguishes whether the Gospels draw on eyewitnesses from whether eyewitness reports are necessarily reliable. Drawing on Susan Clancy’s research, he describes how cultural expectations, vivid imagination and encouragement from authority figures can turn suggestions into memories of alien abduction. He asks what a witness’s confidence in a particular memory can establish about the events behind stories of Jesus’ ministry.",
+      "topics": [
+        "Eyewitness Reliability",
+        "Memory and Jesus Traditions"
+      ],
+      "secondaryKeywords": [
+        "False Memory",
+        "Eyewitness Testimony",
+        "Jesus Before the Gospels"
+      ]
+    },
+    {
+      "wpId": "50995",
+      "title": "Good Evangelical Fraud, the Love of Money, and the Museum of the Bible",
+      "url": "https://ehrmanblog.org/good-evangelical-fraud-the-love-of-money-and-the-museum-of-the-bible/",
+      "dateText": "November 25, 2026",
+      "author": "BDEhrman",
+      "description": "Examines the ethical questions raised by reports of illicit manuscript sales to collectors building the Museum of the Bible.",
+      "searchSummary": "Ehrman draws on Ariel Sabar’s investigation of alleged manuscript sales by Oxford papyrologist Dirk Obbink to buyers collecting for the Museum of the Bible. Questions about a purported first-century fragment of Mark prompted scrutiny of the ownership and dating of other papyri. Ehrman asks why people would tolerate deception to defend biblical truth or prioritize expensive acquisitions over helping people in need.",
+      "topics": [
+        "Manuscript Discoveries and Controversies",
+        "First-Century Mark Fragment"
+      ],
+      "secondaryKeywords": [
+        "Museum of the Bible",
+        "Oxyrhynchus Papyri",
+        "Evangelicalism",
+        "Dirk Obbink"
+      ]
+    },
+    {
+      "wpId": "50990",
+      "title": "Whatever Happened in the Alleged Discovery of a First-Century Manuscript of Mark?",
+      "url": "https://ehrmanblog.org/whatever-happened-in-the-alleged-discovery-of-a-first-century-manuscript-of-mark/",
+      "dateText": "November 24, 2026",
+      "author": "BDEhrman",
+      "description": "Traces how a claim about a first-century copy of Mark led to an investigation into the ownership of biblical manuscripts.",
+      "searchSummary": "Ehrman revisits Dan Wallace’s announcement of a first-century Mark fragment and its eventual publication with a second- or third-century date. He reproduces the Egypt Exploration Society’s account of how a sales contract prompted an inquiry into the Oxyrhynchus collection. The society distinguishes thirteen items the Museum of the Bible agreed to return from four fragments listed alongside the contract that remained in its collection.",
+      "topics": [
+        "First-Century Mark Fragment",
+        "Manuscript Discoveries and Controversies"
+      ],
+      "secondaryKeywords": [
+        "Dan Wallace",
+        "Museum of the Bible",
+        "Oxyrhynchus Papyri",
+        "Brent Nongbri",
+        "Dirk Obbink"
+      ]
+    },
+    {
+      "wpId": "50988",
+      "title": "One of my favorite debates: Is the Text of the NT Reliable? (And a first-century copy of Mark)",
+      "url": "https://ehrmanblog.org/one-of-my-favorite-debates-is-the-text-of-the-nt-reliable-and-a-first-century-copy-of-mark/",
+      "dateText": "November 23, 2026",
+      "author": "BDEhrman",
+      "description": "Revisits the debate in which Dan Wallace announced a purported first-century copy of Mark to challenge Ehrman on textual reliability.",
+      "searchSummary": "Ehrman shares his 2012 debate with Dan Wallace about how confidently scholars can reconstruct the earliest New Testament text. In his rebuttal, Wallace announced a manuscript that appeared to contradict Ehrman’s assertion that no first-century copies survive. Ehrman explains that the manuscript turned out to be a small, later fragment and that he believes Wallace had been misled about its date.",
+      "topics": [
+        "Public Debates",
+        "First-Century Mark Fragment",
+        "Original Text Questions"
+      ],
+      "secondaryKeywords": [
+        "Dan Wallace",
+        "Gospel of Mark",
+        "Textual Criticism"
+      ]
+    },
+    {
+      "wpId": "50957",
+      "title": "Who Would Invent the Story of Women Finding the Empty Tomb?",
+      "url": "https://ehrmanblog.org/was-the-story-of-women-finding-the-empty-tomb-invented/",
+      "dateText": "November 21, 2026",
+      "author": "BDEhrman",
+      "description": "Challenges the argument that the presence of women as the first witnesses guarantees the historical accuracy of the empty tomb story.",
+      "searchSummary": "Ehrman questions whether ancient attitudes toward courtroom testimony tell us who might appear in an oral tradition. Women in early Christian communities could have told the story themselves, prepared bodies for burial or remained in Jerusalem when male disciples fled. The scene also fits Mark’s portrayal of the disciples’ incomprehension, although Ehrman suspects Mark inherited the story rather than inventing it himself.",
+      "topics": [
+        "Empty Tomb Traditions",
+        "Resurrection Arguments and Apologetics",
+        "Jesus and Women"
+      ],
+      "secondaryKeywords": [
+        "Gospel of Mark",
+        "Oral Tradition",
+        "Burial Practices",
+        "Women in Early Christianity"
+      ]
+    },
+    {
+      "wpId": "50955",
+      "title": "Were the Post-Resurrection Appearances of Jesus Rumors or Events?",
+      "url": "https://ehrmanblog.org/were-the-post-resurrection-appearances-of-jesus-rumors-or-events/",
+      "dateText": "November 19, 2026",
+      "author": "BDEhrman",
+      "description": "Argues that some followers of Jesus sincerely believed they saw him after his death rather than merely repeating rumors.",
+      "searchSummary": "Ehrman distinguishes the historical question of whether disciples believed they saw Jesus from whether Jesus actually appeared to them. Paul describes his own experience and personally knew Peter and James, both of whom he names as witnesses. Ehrman argues that these connections and the independent reports of appearances in several early traditions make it unlikely that the accounts originated solely in rumor.",
+      "topics": [
+        "Jesus' Resurrection Appearances",
+        "Visionary Experiences"
+      ],
+      "secondaryKeywords": [
+        "Paul",
+        "Peter the Apostle",
+        "James the Brother of Jesus",
+        "1 Corinthians",
+        "Multiple Attestation"
+      ]
+    },
+    {
+      "wpId": "50953",
+      "title": "Know Your Enemy: The Philistines and the Moabites in the Hebrew Bible",
+      "url": "https://ehrmanblog.org/know-your-enemy-the-philistines-and-the-moabites-in-the-hebrew-bible/",
+      "dateText": "November 18, 2026",
+      "author": "BDEhrman",
+      "description": "Compares biblical portraits of Israel’s Philistine and Moabite neighbors with Egyptian accounts of migration and a Moabite king’s victory inscription.",
+      "searchSummary": "Ehrman identifies the Philistines with some of the Sea Peoples who settled on the Mediterranean coast and describes their conflicts with Israel. He then compares biblical stories of kinship and hostility between Israel and Moab with King Mesha’s inscription celebrating victory over Israel. The inscription shows that both peoples credited military success to their national god and practiced ritual destruction.",
+      "topics": [
+        "Hebrew Bible Historical Reliability",
+        "Archaeology and Material Evidence"
+      ],
+      "secondaryKeywords": [
+        "Philistines",
+        "Israel",
+        "Moabites"
+      ]
+    },
+    {
+      "wpId": "50932",
+      "title": "Another Early Christian Who Took Jesus at His Word: Basil the Great",
+      "url": "https://ehrmanblog.org/another-early-christian-who-took-jesus-at-his-word-basil-the-great/",
+      "dateText": "November 17, 2026",
+      "author": "BDEhrman",
+      "description": "Explains why Basil the Great considered sharing surplus wealth with people facing starvation a necessary expression of Christian love.",
+      "searchSummary": "Basil sold much of his inheritance and embraced communal monastic life after reading Jesus’ instructions to the rich man. During a devastating famine in Asia Minor, he challenged wealthy Christians who prayed and fasted while their neighbors starved. Ehrman shows how Basil appealed to communal sharing in Acts and the judgment scene in Matthew to argue that withholding surplus wealth amounted to theft.",
+      "topics": [
+        "Early Christian Teachings on Wealth",
+        "Charity and Altruism"
+      ],
+      "secondaryKeywords": [
+        "Care for the Poor",
+        "Gospel of Matthew",
+        "Acts",
+        "Basil the Great"
+      ]
+    },
+    {
+      "wpId": "50930",
+      "title": "Someone Who Took Jesus Literally: Anthony, “The Father of Monasticism”",
+      "url": "https://ehrmanblog.org/someone-who-took-jesus-literally-anthony-the-father-of-monasticism/",
+      "dateText": "November 16, 2026",
+      "author": "BDEhrman",
+      "description": "Describes how Anthony of Egypt gave up his inheritance to follow Jesus and why monasticism attracted Christians after persecution subsided.",
+      "searchSummary": "Drawing on Athanasius’s biography, Ehrman recounts how Anthony gave away his land, sold his possessions and eventually withdrew to the desert. Anthony took Jesus’ instructions to the rich man literally and continued sharing his earnings with the poor. Ehrman explores the possibility that voluntary deprivation offered Christians a way to demonstrate radical commitment after imperial persecution and martyrdom became less common.",
+      "topics": [
+        "Early Christian Teachings on Wealth",
+        "Early Church Developments"
+      ],
+      "secondaryKeywords": [
+        "Athanasius of Alexandria",
+        "Great Persecution",
+        "Care for the Poor",
+        "Anthony of Egypt"
+      ]
+    },
+    {
+      "wpId": "50928",
+      "title": "He Said It But He Didn’t Mean It.  An Intriguing Interpretation of Jesus’ Teachings",
+      "url": "https://ehrmanblog.org/he-said-it-but-he-didnt-mean-it-an-intriguing-interpretation-of-jesus-teachings/",
+      "dateText": "November 14, 2026",
+      "author": "BDEhrman",
+      "description": "Examines how Clement of Alexandria interpreted Jesus’ command to sell everything as a call to relinquish attachment to wealth.",
+      "searchSummary": "Clement tells affluent Christians that Jesus wants them to abandon their passion for possessions rather than the possessions themselves. In his reading of Mark’s rich man, retaining wealth allows believers to support the poor and gain an eternal reward. Ehrman argues that Clement reverses the command’s literal meaning while preserving the unusual insistence that gifts go to people genuinely in need.",
+      "topics": [
+        "Jesus on Wealth and Poverty",
+        "Early Christian Teachings on Wealth"
+      ],
+      "secondaryKeywords": [
+        "Gospel of Mark",
+        "Care for the Poor",
+        "Possessions",
+        "Clement of Alexandria"
+      ]
+    },
+    {
+      "wpId": "50975",
+      "title": "December 2026 Gold Q&A",
+      "url": "https://ehrmanblog.org/december-2026-gold-qa/",
+      "dateText": "November 13, 2026",
+      "author": "jennao",
+      "description": "Invites Gold and Platinum members to the final question session of 2026 and explains how to participate live or in advance.",
+      "searchSummary": "Jen announces that Bart will answer questions from Gold and Platinum members on December 6 at 3 p.m. Eastern. He will address questions submitted in advance by the December 3 deadline during the first half of the session and take brief questions live during the second half. Members who cannot attend will receive a recording by email after the event.",
+      "topics": [
+        "Ignore"
+      ],
+      "secondaryKeywords": []
+    },
+    {
+      "wpId": "50966",
+      "title": "Jesus and the Trolley Problem – Platinum Post by Douglas Wadeson MD",
+      "url": "https://ehrmanblog.org/jesus-and-the-trolley-problem-platinum-post-by-douglas-wadeson-md/",
+      "dateText": "November 13, 2026",
+      "author": "jennao",
+      "description": "Asks whether Jesus’ teachings help resolve the moral dilemma of sacrificing one person to save several others in the trolley problem.",
+      "searchSummary": "Guest writer Douglas Wadeson explores how personal ties, unforeseen consequences and the difference between acting and doing nothing affect moral judgments. He tests Gospel stories and Jesus’ commands to love others and refrain from murder against variations of the trolley problem. Examples from emergency medicine and self-driving cars show why the dilemma matters, but Wadeson leaves the choice to readers.",
+      "topics": [
+        "Moral Philosophy",
+        "Jesus' Ethics"
+      ],
+      "secondaryKeywords": [
+        "Jesus' Teachings",
+        "Temptation of Jesus",
+        "Jairus' Daughter",
+        "Douglas Wadeson"
+      ]
+    },
+    {
+      "wpId": "50918",
+      "title": "Questions About the Trinity, the Incarnation, and the Star of Bethlehem",
+      "url": "https://ehrmanblog.org/questions-about-the-trinity-the-incarnation-and-the-star-of-bethlehem/",
+      "dateText": "November 12, 2026",
+      "author": "BDEhrman",
+      "description": "Distinguishes Matthew’s baptismal formula from the Trinity, examines Christ’s status in Philippians and interprets the star of Bethlehem through scripture.",
+      "searchSummary": "Ehrman explains why naming Father, Son and Spirit in Matthew does not establish the later doctrine of three equal persons in one God. He argues that Christ’s exaltation in Philippians 2 suggests he did not already possess equality with God. He reads Matthew’s star as an allusion to the prophecy in Numbers 24 rather than evidence for dating Jesus’ birth through astronomy.",
+      "topics": [
+        "Development of the Trinity",
+        "Philippians 2 Christ Poem",
+        "Matthew's Use of Scripture"
+      ],
+      "secondaryKeywords": [
+        "Gospel of Matthew",
+        "Star of Bethlehem",
+        "Greek Language",
+        "Exaltation Christology"
+      ]
+    },
+    {
+      "wpId": "50912",
+      "title": "Critical Scholars Who Keep the Faith: Guest Post by Dale Allison",
+      "url": "https://ehrmanblog.org/critical-scholars-who-keep-the-faith-guest-post-by-dale-allison/",
+      "dateText": "November 11, 2026",
+      "author": "BDEhrman",
+      "description": "Explains how Dale Allison reconciles Christian faith with a lifetime of critical biblical scholarship and recognition of errors in scripture.",
+      "searchSummary": "Guest author Dale Allison argues that Christian belief has never required every biblical detail to be historically accurate. He shows how Origen, Augustine, Luther and Calvin acknowledged disagreements among the Gospels or recognized that evangelists rearranged their material. Comparing scripture with imperfect but useful textbooks, Allison asks why theology should demand infallibility and urges readers to take modern discoveries seriously.",
+      "topics": [
+        "Critical Biblical Scholarship",
+        "Historical Study and Theology",
+        "Biblical Inerrancy"
+      ],
+      "secondaryKeywords": [
+        "Faith",
+        "Origen of Alexandria",
+        "Augustine of Hippo",
+        "Martin Luther",
+        "John Calvin",
+        "Dale Allison"
+      ]
+    }
+  ],
+  "heldPosts": []
+}

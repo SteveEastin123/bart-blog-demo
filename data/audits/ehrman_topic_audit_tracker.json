@@ -1,7 +1,7 @@
 {
   "version": 1,
   "createdAt": "2026-07-31",
-  "updatedAt": "2026-11-10",
+  "updatedAt": "2026-12-15",
   "auditOrder": "linked post count descending, then topic name",
   "sourceFiles": [
     "data/index/ehrman_post_search_index.json",
@@ -1117,7 +1117,7 @@
       "auditSequence": 282,
       "status": "completed",
       "postCountBefore": 0,
-      "postCountAfter": 7,
+      "postCountAfter": 8,
       "descriptionBefore": "Examines the fragmentary Gospel of the Ebionites, including its harmonized Gospel traditions, account of Jesus' baptism, and portrayal of John the Baptist's diet.",
       "descriptionRecommendation": "Examines the fragmentary Gospel of the Ebionites, including its harmonized Gospel traditions, account of Jesus' baptism, and portrayal of John the Baptist's diet.",
       "categoriesBefore": [
@@ -1175,11 +1175,19 @@
           "decision": "add",
           "confidence": "high",
           "reason": "The full post treats Gospel of the Ebionites as a primary or major sustained subject."
+        },
+        {
+          "wpId": "51125",
+          "title": "The Ebionites: Jewish-Christians Who Did Not Think Jesus Was God",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
         }
       ],
       "notes": [
         "Created after a conservative full-text review of 11 candidates; 7 treat the subject as primary or sustained.",
-        "Identically normalized secondary keywords were removed from topic posts."
+        "Identically normalized secondary keywords were removed from topic posts.",
+        "Ingestion run 20261111-20261215-review added full-text-reviewed posts."
       ]
     },
     {
@@ -1187,7 +1195,7 @@
       "auditSequence": 283,
       "status": "completed",
       "postCountBefore": 0,
-      "postCountAfter": 36,
+      "postCountAfter": 37,
       "descriptionBefore": "Examines the meaning and development of the title Son of God, including its use in the Gospels, adoption and exaltation Christologies, resurrection traditions, textual variants, and later Christian debates.",
       "descriptionRecommendation": "Examines the meaning and development of the title Son of God, including its use in the Gospels, adoption and exaltation Christologies, resurrection traditions, textual variants, and later Christian debates.",
       "categoriesBefore": [
@@ -1480,13 +1488,21 @@
           "decision": "add",
           "confidence": "high",
           "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
+        },
+        {
+          "wpId": "51058",
+          "title": "Did Jesus “Become” the Son of God?  Adoptionist Christologies",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
         }
       ],
       "notes": [
         "Created after a conservative full-text review of 215 candidates; 39 treat the subject as primary or sustained.",
         "Identically normalized secondary keywords were removed from topic posts.",
         "An extra-conservative full-text follow-up removed four assignments; 35 posts retain the topic because divine sonship drives a substantial part of their argument.",
-        "Ingestion run 20260916-20261012-review added full-text-reviewed posts."
+        "Ingestion run 20260916-20261012-review added full-text-reviewed posts.",
+        "Ingestion run 20261111-20261215-review added full-text-reviewed posts."
       ]
     },
     {
@@ -1988,7 +2004,7 @@
       "auditSequence": null,
       "status": "excluded",
       "postCountBefore": 437,
-      "postCountAfter": 431,
+      "postCountAfter": 433,
       "descriptionBefore": "Administrative, announcement, or housekeeping posts not intended for topical browsing.",
       "descriptionRecommendation": "Examines the Gospel of Matthew, including its authorship, sources, Jewish scriptural interpretation, genealogy, birth narrative, relationship to Mark and Luke, distinctive teachings, and portrayal of Jesus.",
       "categoriesBefore": [],
@@ -2044,6 +2060,20 @@
           "decision": "add",
           "confidence": "high",
           "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
+        },
+        {
+          "wpId": "51226",
+          "title": "January 2027 Gold Q&A Announcement",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
+        },
+        {
+          "wpId": "50975",
+          "title": "December 2026 Gold Q&A",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
         }
       ],
       "notes": [
@@ -2060,7 +2090,8 @@
         "Ingestion run 20260824-20260830-20260830T222005Z added full-text-reviewed posts.",
         "Ingestion run 2026-09-15-0907-to-0915 added full-text-reviewed posts.",
         "Ingestion run 20260916-20261012-review added full-text-reviewed posts.",
-        "Ingestion run 20261012-20261110-review added full-text-reviewed posts."
+        "Ingestion run 20261012-20261110-review added full-text-reviewed posts.",
+        "Ingestion run 20261111-20261215-review added full-text-reviewed posts."
       ]
     },
     {
@@ -6911,7 +6942,7 @@
       "auditSequence": 7,
       "status": "completed",
       "postCountBefore": 88,
-      "postCountAfter": 106,
+      "postCountAfter": 107,
       "descriptionBefore": "Posts on whether the original wording of New Testament writings can be identified, including lost originals, authorial drafts, copied texts, and arguments for reconstruction.",
       "descriptionRecommendation": "Posts on whether the original wording of New Testament writings can be identified, including lost originals, authorial drafts, copied texts, and arguments for reconstruction.",
       "categoriesBefore": [
@@ -7662,6 +7693,13 @@
           "decision": "add",
           "confidence": "high",
           "reason": "The central question is whether miracle stories belonged to the original Gospel texts, evaluated through early manuscript, versional, and patristic evidence."
+        },
+        {
+          "wpId": "50988",
+          "title": "One of my favorite debates: Is the Text of the NT Reliable? (And a first-century copy of Mark)",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
         }
       ],
       "notes": [
@@ -7676,7 +7714,8 @@
         "Post-by-post topic-link audit for posts 1501-1750 updated this assignment.",
         "Post-by-post topic-link audit for posts 2001-2250 updated this assignment.",
         "Post-by-post topic-link audit for posts 2251-2550 updated this assignment.",
-        "Post-by-post topic-link audit for audit sequence 4251-4390 updated this assignment."
+        "Post-by-post topic-link audit for audit sequence 4251-4390 updated this assignment.",
+        "Ingestion run 20261111-20261215-review added full-text-reviewed posts."
       ]
     },
     {
@@ -11486,7 +11525,7 @@
       "auditSequence": 14,
       "status": "completed",
       "postCountBefore": 70,
-      "postCountAfter": 102,
+      "postCountAfter": 103,
       "descriptionBefore": "Posts about blog anniversaries, year-in-review updates, fundraising appeals, charity campaigns, stewardship, and support for charitable work.",
       "descriptionRecommendation": "Posts about blog anniversaries, year-in-review updates, fundraising appeals, charity campaigns, stewardship, and support for charitable work.",
       "categoriesBefore": [
@@ -12076,6 +12115,13 @@
           "decision": "add",
           "confidence": "high",
           "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
+        },
+        {
+          "wpId": "51064",
+          "title": "2026 Annual Appeal Announcement – In Search of Q: A Counterpoint for CARE with Dr. Bart Ehrman & Dr. Mark Goodacre",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
         }
       ],
       "notes": [
@@ -12089,7 +12135,8 @@
         "Post-by-post topic-link audit for posts 1501-1750 updated this assignment.",
         "Post-by-post topic-link audit for posts 2001-2250 updated this assignment.",
         "Post-by-post topic-link audit for audit sequence 1751-2000 updated this assignment.",
-        "Ingestion run 20261012-20261110-review added full-text-reviewed posts."
+        "Ingestion run 20261012-20261110-review added full-text-reviewed posts.",
+        "Ingestion run 20261111-20261215-review added full-text-reviewed posts."
       ]
     },
     {
@@ -14285,7 +14332,7 @@
       "auditSequence": 19,
       "status": "completed",
       "postCountBefore": 66,
-      "postCountAfter": 76,
+      "postCountAfter": 77,
       "descriptionBefore": "Covers public debates, debate strategy, announcements, rebuttals, and exchanges over biblical history, reliability, miracles, suffering, and faith.",
       "descriptionRecommendation": "Covers public debates, debate strategy, announcements, rebuttals, and exchanges over biblical history, reliability, miracles, suffering, and faith.",
       "categoriesBefore": [
@@ -14784,6 +14831,13 @@
           "decision": "add",
           "confidence": "high",
           "reason": "One of the post's three substantial reader questions is devoted to debate preparation, experience, and effective debating."
+        },
+        {
+          "wpId": "50988",
+          "title": "One of my favorite debates: Is the Text of the NT Reliable? (And a first-century copy of Mark)",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
         }
       ],
       "notes": [
@@ -14793,7 +14847,8 @@
         "Recommendations have not been applied to live topic assignments.",
         "Approved recommendations were applied to live topic assignments.",
         "Post-by-post topic-link audit for posts 701-900 updated this assignment.",
-        "Post-by-post topic-link audit for audit sequence 3151-3400 updated this assignment."
+        "Post-by-post topic-link audit for audit sequence 3151-3400 updated this assignment.",
+        "Ingestion run 20261111-20261215-review added full-text-reviewed posts."
       ]
     },
     {
@@ -16777,7 +16832,7 @@
       "auditSequence": 24,
       "status": "completed",
       "postCountBefore": 60,
-      "postCountAfter": 64,
+      "postCountAfter": 65,
       "descriptionBefore": "Covers ancient literary forgery, pseudepigraphy, deception, motives for false attribution, and general debates about whether forged writings were meant to mislead readers.",
       "descriptionRecommendation": "Covers ancient literary forgery, pseudepigraphy, deception, motives for false attribution, and general debates about whether forged writings were meant to mislead readers.",
       "categoriesBefore": [
@@ -17234,6 +17289,13 @@
           "decision": "add",
           "confidence": "high",
           "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
+        },
+        {
+          "wpId": "51179",
+          "title": "Why Not Change the Canon of the New Testament?",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
         }
       ],
       "notes": [
@@ -17244,7 +17306,8 @@
         "Approved recommendations were applied to live topic assignments.",
         "Post-by-post topic-link audit for posts 1101-1300 updated this assignment.",
         "Post-by-post topic-link audit for posts 1301-1500 updated this assignment.",
-        "Ingestion run 20260916-20261012-review added full-text-reviewed posts."
+        "Ingestion run 20260916-20261012-review added full-text-reviewed posts.",
+        "Ingestion run 20261111-20261215-review added full-text-reviewed posts."
       ]
     },
     {
@@ -17732,7 +17795,7 @@
       "auditSequence": 26,
       "status": "completed",
       "postCountBefore": 59,
-      "postCountAfter": 70,
+      "postCountAfter": 71,
       "descriptionBefore": "Covers critical biblical scholarship, scholarly consensus, seminary training, and how academic study differs from devotional or fundamentalist approaches.",
       "descriptionRecommendation": "Covers critical biblical scholarship, scholarly consensus, seminary training, and how academic study differs from devotional or fundamentalist approaches.",
       "categoriesBefore": [
@@ -18196,6 +18259,13 @@
           "decision": "add",
           "confidence": "high",
           "reason": "This substantive post traces how Protestant theology shaped critical scholarship's concern with recovering religious origins."
+        },
+        {
+          "wpId": "50912",
+          "title": "Critical Scholars Who Keep the Faith: Guest Post by Dale Allison",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
         }
       ],
       "notes": [
@@ -18209,7 +18279,8 @@
         "Post-by-post topic-link audit for posts 1301-1500 updated this assignment.",
         "Post-by-post topic-link audit for posts 1501-1750 updated this assignment.",
         "Post-by-post topic-link audit for posts 2001-2250 updated this assignment.",
-        "Post-by-post topic-link audit for posts 2251-2550 updated this assignment."
+        "Post-by-post topic-link audit for posts 2251-2550 updated this assignment.",
+        "Ingestion run 20261111-20261215-review added full-text-reviewed posts."
       ]
     },
     {
@@ -20379,7 +20450,7 @@
       "auditSequence": 32,
       "status": "completed",
       "postCountBefore": 53,
-      "postCountAfter": 68,
+      "postCountAfter": 69,
       "descriptionBefore": "Posts on how writings became scripture, including early canon lists, disputed books, books included or excluded, and the formation of the New Testament and Hebrew Bible canons.",
       "descriptionRecommendation": "Posts on how writings became scripture, including early canon lists, disputed books, books included or excluded, and the formation of the New Testament and Hebrew Bible canons.",
       "categoriesBefore": [
@@ -20822,6 +20893,13 @@
           "decision": "add",
           "confidence": "high",
           "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
+        },
+        {
+          "wpId": "51179",
+          "title": "Why Not Change the Canon of the New Testament?",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
         }
       ],
       "notes": [
@@ -20837,7 +20915,8 @@
         "Post-by-post topic-link audit for posts 1501-1750 updated this assignment.",
         "Post-by-post topic-link audit for audit sequence 2851-3150 updated this assignment.",
         "Post-by-post topic-link audit for audit sequence 4251-4390 updated this assignment.",
-        "Ingestion run 20260824-20260830-20260830T222005Z added full-text-reviewed posts."
+        "Ingestion run 20260824-20260830-20260830T222005Z added full-text-reviewed posts.",
+        "Ingestion run 20261111-20261215-review added full-text-reviewed posts."
       ]
     },
     {
@@ -22493,7 +22572,7 @@
       "auditSequence": 37,
       "status": "completed",
       "postCountBefore": 51,
-      "postCountAfter": 49,
+      "postCountAfter": 50,
       "descriptionBefore": "Covers broad developments in post-New-Testament church history, including bishops, councils, institutional growth, Constantine, persecution, Christianization of Rome, and changing Christian practices.",
       "descriptionRecommendation": "Covers broad developments in post-New-Testament church history, including bishops, councils, institutional growth, Constantine, persecution, Christianization of Rome, and changing Christian practices.",
       "categoriesBefore": [
@@ -22859,6 +22938,13 @@
           "decision": "retain",
           "confidence": "high",
           "reason": "The full post treats Early Church Developments as a primary or major sustained subject, rather than as an incidental reference."
+        },
+        {
+          "wpId": "50930",
+          "title": "Someone Who Took Jesus Literally: Anthony, “The Father of Monasticism”",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
         }
       ],
       "notes": [
@@ -22867,7 +22953,8 @@
         "Recommended additions: 47141: Guest Post by Dr. Paul Fredriksen Part III: The Conversions of “Christianity”",
         "Recommend adding Rise of Christianity to 40364, Heartache and Loss: When a Religion is Destroyed, when removing the broad early-church topic.",
         "Recommendations have not been applied to live topic assignments.",
-        "Approved recommendations were applied to live topic assignments."
+        "Approved recommendations were applied to live topic assignments.",
+        "Ingestion run 20261111-20261215-review added full-text-reviewed posts."
       ]
     },
     {
@@ -25588,7 +25675,7 @@
       "auditSequence": 44,
       "status": "completed",
       "postCountBefore": 47,
-      "postCountAfter": 44,
+      "postCountAfter": 45,
       "descriptionBefore": "Covers the development of the doctrine of the Trinity, including the Father, Son, Spirit, Nicaea, biblical interpretation, and later Christian theology.",
       "descriptionRecommendation": "Covers the development of the doctrine of the Trinity, including the Father, Son, Spirit, Nicaea, biblical interpretation, and later Christian theology.",
       "categoriesBefore": [
@@ -25940,6 +26027,13 @@
           "decision": "add",
           "confidence": "high",
           "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
+        },
+        {
+          "wpId": "50918",
+          "title": "Questions About the Trinity, the Incarnation, and the Star of Bethlehem",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
         }
       ],
       "notes": [
@@ -25949,7 +26043,8 @@
         "Approved recommendations were applied to live topic assignments.",
         "Post-by-post topic-link audit for posts 101-200 updated this assignment.",
         "Post-by-post topic-link audit for posts 1501-1750 updated this assignment.",
-        "Ingestion run 2026-09-15-0907-to-0915 added full-text-reviewed posts."
+        "Ingestion run 2026-09-15-0907-to-0915 added full-text-reviewed posts.",
+        "Ingestion run 20261111-20261215-review added full-text-reviewed posts."
       ]
     },
     {
@@ -25957,7 +26052,7 @@
       "auditSequence": 45,
       "status": "completed",
       "postCountBefore": 44,
-      "postCountAfter": 78,
+      "postCountAfter": 80,
       "descriptionBefore": "Covers the reliability and limits of eyewitness testimony, including memory distortion, expertise, oral cultures, and whether eyewitnesses preserve historical events accurately.",
       "descriptionRecommendation": "Covers the reliability and limits of eyewitness testimony, including memory distortion, expertise, oral cultures, and whether eyewitnesses preserve historical events accurately.",
       "categoriesBefore": [
@@ -26428,6 +26523,20 @@
           "decision": "add",
           "confidence": "high",
           "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
+        },
+        {
+          "wpId": "51012",
+          "title": "The Relevance of Memory Studies and Pepsi Machines to the Historical Jesus",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
+        },
+        {
+          "wpId": "51010",
+          "title": "The Historical Jesus, Eyewitnesses, and UFO Abductions",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
         }
       ],
       "notes": [
@@ -26435,7 +26544,8 @@
         "Checked unlinked posts conservatively for strong omissions.",
         "Recommended additions: 49081: Does Papias Provide Us Direct Access to the Teachings of the Apostles? | 47100: The Gospel of John:  Who Wrote It, When, and Why? | 36024: More on the Life of Brian and the Historical Jesus | 35557: Who Was Spreading the Stories about Jesus Before the Gospels? | 34044: Finally: The Martyrdom of Polycarp as a Clever Christian Forgery | 34038: Evidence of Forgery.  More Reasons the Martyrdom of Polycarp Was Not Written by Someone There | 33989: Can We Take the Martyrdom of Polycarp at Face Value? | 33985: Is the Martyrdom of Polycarp an Authentic Account? | 33980: More about the First Christian Martyr Text | 29185: An Eyewitness Account of Jesus’ Crucifixion! | 20507: Did Some *One* Forge the Writings of “John”? Guest Post by Hugo Mendez | 20492: Problems with Thinking the “Letters of John” in the NT are Forgeries?  Guest Post: Hugo Mendez | 20455: Are the Gospel and Epistles of John *Forgeries*??  Guest Post by Hugo Mendez | 16143: An Eyewitness to the Crucifixion?  Another Modern Forgery | 11294: My Debate with Richard Bauckham – Round 2 | 11277: Bart Ehrman vs Richard Bauckham – Round 1 | 9545: Do I Have the Expertise Needed for My Book? | 8285: Why Was the Gospel of John Attributed to John? | 8258: Papias as an Earwitness? | 8046: On Changing One’s Mind | 26635: Does Revelation Contain an Eyewitness Account of the Eruption of Mount Vesuvius?  Guest Post by James Tabor",
         "Approved recommendations were applied to live topic assignments.",
-        "Ingestion run 2026-09-15-0907-to-0915 added full-text-reviewed posts."
+        "Ingestion run 2026-09-15-0907-to-0915 added full-text-reviewed posts.",
+        "Ingestion run 20261111-20261215-review added full-text-reviewed posts."
       ]
     },
     {
@@ -27311,7 +27421,7 @@
       "auditSequence": 48,
       "status": "completed",
       "postCountBefore": 43,
-      "postCountAfter": 77,
+      "postCountAfter": 79,
       "descriptionBefore": "Covers memory, false memory, group memory, distortion, and how remembered traditions about Jesus may have changed over time.",
       "descriptionRecommendation": "Covers memory, false memory, group memory, distortion, and how remembered traditions about Jesus may have changed over time.",
       "categoriesBefore": [
@@ -27859,6 +27969,20 @@
           "decision": "add",
           "confidence": "high",
           "reason": "The entire post critiques verbatim memorization as a model for oral transmission and explains how Gospel traditions changed."
+        },
+        {
+          "wpId": "51012",
+          "title": "The Relevance of Memory Studies and Pepsi Machines to the Historical Jesus",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
+        },
+        {
+          "wpId": "51010",
+          "title": "The Historical Jesus, Eyewitnesses, and UFO Abductions",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
         }
       ],
       "notes": [
@@ -27866,7 +27990,8 @@
         "Checked unlinked posts conservatively for strong omissions.",
         "Recommended additions: 38434: When is “The Same” Memory/Tradition/Story Not Actually “The Same”? | 36024: More on the Life of Brian and the Historical Jesus | 35760: Did Pilate Really Release A Dangerous Criminal, Barabbas, at Jesus’ Trial? | 35755: Were Jesus Followers Really Armed and Dangerous in the Garden of Gethsemane? | 35746: Did Jesus Really Cleanse the Temple? | 35742: Did the Triumphal Entry Really Happen? | 35653: Jesus’ Trial Before Pilate: What Can We Actually Know? | 35649: The Events Leading up to the Death of Jesus: What Can We Know and Not Know? | 35609: Eyewitness Testimony: The Importance of Actual Expertise | 35605: Eyewitnesses and Guaranteed Accuracy | 35432: Didn’t the Disciples Memorize Jesus’ Teachings and Accounts of His Life? | 15929: Pilate Released Barabbas.  Really?? | 24729: Fantastic Story.  But History?  Some Doubts about the Triumphal Entry | 24593: Did Jesus Really Have a “Triumphal Entry” into Jerusalem? | 21862: Are the Gospels Right?  Did Pilate Really Release a Prisoner at Passover? | 20741: Did the Gospel Writers Invent Barabbas?   Readers’ Mailbag | 12565: Eyewitnesses and the Gospels: A Blast From the Past | 12339: The Gospel Truth: Sometimes A Little Hazy | 11498: Progressive Spirit Interview | 11277: Bart Ehrman vs Richard Bauckham – Round 1 | 10579: HNN News Story on Jesus Before the Gospels | 10294: The Triumphal Entry as a Distorted Memory | 10292: The Memory of Jesus’ Triumphal Entry | 10285: My First Interview on Jesus Before the Gospels | 9864: On the Accuracy of Oral Traditions | 9581: Q & A about Jesus Before the Gospels, Part 3 | 9583: Q & A about Jesus Before the Gospels: Part 2 | 9235: Really???  Stories of Jesus’ Virgin Birth | 8668: Differences Between Oral and Written Cultures | 8629: Why I Shifted My Research Plans | 7657: My Next Project | 7491: Brian and the Apocalyptic Jesus Part 2 | 2079: Question about Eyewitnesses and the Gospels",
         "Approved recommendations were applied to live topic assignments.",
-        "Post-by-post topic-link audit for posts 901-1100 updated this assignment."
+        "Post-by-post topic-link audit for posts 901-1100 updated this assignment.",
+        "Ingestion run 20261111-20261215-review added full-text-reviewed posts."
       ]
     },
     {
@@ -28435,7 +28560,7 @@
       "auditSequence": 50,
       "status": "completed",
       "postCountBefore": 42,
-      "postCountAfter": 50,
+      "postCountAfter": 52,
       "descriptionBefore": "Covers pagan worship, mystery religions, emperor worship, moral philosophy, virtue, benefaction, and the religious culture in which early Christianity developed.",
       "descriptionRecommendation": "Covers pagan worship, mystery religions, emperor worship, moral philosophy, virtue, benefaction, and the religious culture in which early Christianity developed.",
       "categoriesBefore": [
@@ -28794,6 +28919,20 @@
           "decision": "add",
           "confidence": "high",
           "reason": "A major portion frames Jesus' divinity in relation to emperor worship and Greco-Roman divine-human traditions."
+        },
+        {
+          "wpId": "51042",
+          "title": "More on Ancient Magical Amulets and the New Testament",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
+        },
+        {
+          "wpId": "51034",
+          "title": "Telling Fortunes with New Testament Manuscripts",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
         }
       ],
       "notes": [
@@ -28801,7 +28940,8 @@
         "Checked unlinked posts conservatively for strong omissions.",
         "Recommended additions: 49776: How Did Christianity Succeed?  An Older View That Many People Still Have | 49765: Christianity:  A Weirdly Exclusivist Religion | 33357: Can Christianity Be Seen as “Objective” Truth?  Modern and Ancient Views. | 15983: Who Were The “Pagans” Christians Were Converting? | 15119: The Beginning of the End of Paganism | 11297: Older Explanations for Why Christianity Succeeded",
         "Approved recommendations were applied to live topic assignments.",
-        "Post-by-post topic-link audit for audit sequence 1751-2000 updated this assignment."
+        "Post-by-post topic-link audit for audit sequence 1751-2000 updated this assignment.",
+        "Ingestion run 20261111-20261215-review added full-text-reviewed posts."
       ]
     },
     {
@@ -29465,7 +29605,7 @@
       "auditSequence": 53,
       "status": "completed",
       "postCountBefore": 42,
-      "postCountAfter": 51,
+      "postCountAfter": 53,
       "descriptionBefore": "Covers Roman political, legal, military, and cultural settings relevant to Jesus, Paul, early Judaism, early Christianity, and the spread of the Christian movement.",
       "descriptionRecommendation": "Covers Roman political, legal, military, religious, and cultural settings relevant to Jesus, Paul, early Judaism, early Christianity, and the spread of the Christian movement.",
       "categoriesBefore": [
@@ -29901,6 +30041,13 @@
           "decision": "add",
           "confidence": "high",
           "reason": "The entire guest argument proposes that Roman political interests helped create and shape the early Jesus movement."
+        },
+        {
+          "wpId": "51181",
+          "title": "Sex and Gender: They Ain’t What They Used To Be!",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
         }
       ],
       "notes": [
@@ -29908,7 +30055,8 @@
         "Checked unlinked posts conservatively for strong omissions.",
         "Approved recommendations were applied to live topic assignments.",
         "Post-by-post topic-link audit for posts 501-700 updated this assignment.",
-        "Post-by-post topic-link audit for posts 1301-1500 updated this assignment."
+        "Post-by-post topic-link audit for posts 1301-1500 updated this assignment.",
+        "Ingestion run 20261111-20261215-review added full-text-reviewed posts."
       ]
     },
     {
@@ -34690,7 +34838,7 @@
       "auditSequence": 69,
       "status": "completed",
       "postCountBefore": 32,
-      "postCountAfter": 34,
+      "postCountAfter": 35,
       "descriptionBefore": "Covers disputes between Gnostic or other non-orthodox Christians and emerging proto-orthodox Christianity, including scripture, doctrine, heresiology, and competing claims to truth.",
       "descriptionRecommendation": "Covers disputes between Gnostic or other non-orthodox Christians and emerging proto-orthodox Christianity, including scripture, doctrine, heresiology, and competing claims to truth.",
       "categoriesBefore": [
@@ -34958,6 +35106,13 @@
           "decision": "add",
           "confidence": "high",
           "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
+        },
+        {
+          "wpId": "51192",
+          "title": "Were Jesus and Christ Two Different Beings?",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
         }
       ],
       "notes": [
@@ -34970,7 +35125,8 @@
         "Post-by-post topic-link audit for audit sequence 1751-2000 updated this assignment.",
         "Post-by-post topic-link audit for audit sequence 3951-4250 updated this assignment.",
         "Newly downloaded August 2026 posts were reviewed in full.",
-        "Ingestion run 20260916-20261012-review added full-text-reviewed posts."
+        "Ingestion run 20260916-20261012-review added full-text-reviewed posts.",
+        "Ingestion run 20261111-20261215-review added full-text-reviewed posts."
       ]
     },
     {
@@ -36272,7 +36428,7 @@
       "auditSequence": 75,
       "status": "completed",
       "postCountBefore": 31,
-      "postCountAfter": 38,
+      "postCountAfter": 39,
       "descriptionBefore": "Covers Jesus' crucifixion as a historical event, including how it is reconstructed, disputed, interpreted, or compared with later religious claims.",
       "descriptionRecommendation": "Covers Jesus' crucifixion as a historical event, including how it is reconstructed, disputed, interpreted, or compared with later religious claims.",
       "categoriesBefore": [
@@ -36554,6 +36710,13 @@
           "decision": "add",
           "confidence": "high",
           "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
+        },
+        {
+          "wpId": "51129",
+          "title": "Jesus’ Death, Resurrection, and Return: Intriguing Questions from Readers",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
         }
       ],
       "notes": [
@@ -36565,7 +36728,8 @@
         "Post-by-post topic-link audit for posts 2251-2550 updated this assignment.",
         "Post-by-post topic-link audit for audit sequence 1751-2000 updated this assignment.",
         "Newly downloaded August 2026 posts were reviewed in full.",
-        "Ingestion run 20261012-20261110-review added full-text-reviewed posts."
+        "Ingestion run 20261012-20261110-review added full-text-reviewed posts.",
+        "Ingestion run 20261111-20261215-review added full-text-reviewed posts."
       ]
     },
     {
@@ -37648,7 +37812,7 @@
       "auditSequence": 80,
       "status": "completed",
       "postCountBefore": 30,
-      "postCountAfter": 36,
+      "postCountAfter": 39,
       "descriptionBefore": "Covers the claimed first-century fragment of Mark, including mummy masks, discovery claims, scholarly controversy, and whether such a fragment would change what we know.",
       "descriptionRecommendation": "Covers the claimed first-century fragment of Mark, including mummy masks, discovery claims, scholarly controversy, and whether such a fragment would change what we know.",
       "categoriesBefore": [
@@ -37916,13 +38080,35 @@
           "decision": "add",
           "confidence": "high",
           "reason": "Half of the post comments directly on the First-Century Mark controversy and directs readers to the evidence about it."
+        },
+        {
+          "wpId": "50995",
+          "title": "Good Evangelical Fraud, the Love of Money, and the Museum of the Bible",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
+        },
+        {
+          "wpId": "50990",
+          "title": "Whatever Happened in the Alleged Discovery of a First-Century Manuscript of Mark?",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
+        },
+        {
+          "wpId": "50988",
+          "title": "One of my favorite debates: Is the Text of the NT Reliable? (And a first-century copy of Mark)",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
         }
       ],
       "notes": [
         "Reviewed all 30 linked posts against the full local text.",
         "Checked unlinked posts conservatively for strong omissions.",
         "Approved recommendations were applied to live topic assignments.",
-        "Post-by-post topic-link audit for posts 2001-2250 updated this assignment."
+        "Post-by-post topic-link audit for posts 2001-2250 updated this assignment.",
+        "Ingestion run 20261111-20261215-review added full-text-reviewed posts."
       ]
     },
     {
@@ -38212,7 +38398,7 @@
       "auditSequence": 82,
       "status": "completed",
       "postCountBefore": 30,
-      "postCountAfter": 33,
+      "postCountAfter": 36,
       "descriptionBefore": "Covers manuscript discoveries and controversies, including mummy masks, Quran fragments, the Didache, new finds, acquisition ethics, and scholarly issues around ancient manuscripts.",
       "descriptionRecommendation": "Covers manuscript discoveries and controversies, including mummy masks, Quran fragments, the Didache, new finds, acquisition ethics, and scholarly issues around ancient manuscripts.",
       "categoriesBefore": [
@@ -38452,12 +38638,34 @@
           "decision": "add",
           "confidence": "high",
           "reason": "Papyrus Oxyrhynchus 4009 and the debate over whether it preserves the Gospel of Peter are central to the post."
+        },
+        {
+          "wpId": "51038",
+          "title": "A New Testament Manuscript Used as a Magical Amulet",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
+        },
+        {
+          "wpId": "50995",
+          "title": "Good Evangelical Fraud, the Love of Money, and the Museum of the Bible",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
+        },
+        {
+          "wpId": "50990",
+          "title": "Whatever Happened in the Alleged Discovery of a First-Century Manuscript of Mark?",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
         }
       ],
       "notes": [
         "Full-text audit completed; approved decisions applied.",
         "Post-by-post topic-link audit for posts 2251-2550 updated this assignment.",
-        "Post-by-post topic-link audit for audit sequence 1751-2000 updated this assignment."
+        "Post-by-post topic-link audit for audit sequence 1751-2000 updated this assignment.",
+        "Ingestion run 20261111-20261215-review added full-text-reviewed posts."
       ]
     },
     {
@@ -39025,7 +39233,7 @@
       "auditSequence": 85,
       "status": "completed",
       "postCountBefore": 29,
-      "postCountAfter": 28,
+      "postCountAfter": 29,
       "descriptionBefore": "Covers Philippians 2:6-11, including Christ's status, humility, exaltation, and possible preexistence or incarnation.",
       "descriptionRecommendation": "Covers Philippians 2:6-11, including Christ's status, humility, exaltation, and possible preexistence or incarnation.",
       "categoriesBefore": [
@@ -39239,10 +39447,18 @@
           "decision": "retain",
           "confidence": "high",
           "reason": "The full post treats Philippians 2 Christ Poem as a primary or major sustained subject."
+        },
+        {
+          "wpId": "50918",
+          "title": "Questions About the Trinity, the Incarnation, and the Star of Bethlehem",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
         }
       ],
       "notes": [
-        "Full-text audit completed; approved decisions applied."
+        "Full-text audit completed; approved decisions applied.",
+        "Ingestion run 20261111-20261215-review added full-text-reviewed posts."
       ]
     },
     {
@@ -40321,7 +40537,7 @@
       "auditSequence": 90,
       "status": "completed",
       "postCountBefore": 28,
-      "postCountAfter": 43,
+      "postCountAfter": 44,
       "descriptionBefore": "Covers Jesus' moral teachings, Jewish roots of his ethics, altruism, wealth, love of neighbor, and modern relevance.",
       "descriptionRecommendation": "Covers Jesus' moral teachings, Jewish roots of his ethics, altruism, wealth, love of neighbor, and modern relevance.",
       "categoriesBefore": [
@@ -40625,6 +40841,13 @@
           "decision": "add",
           "confidence": "high",
           "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
+        },
+        {
+          "wpId": "50966",
+          "title": "Jesus and the Trolley Problem – Platinum Post by Douglas Wadeson MD",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
         }
       ],
       "notes": [
@@ -40639,7 +40862,8 @@
         "Newly downloaded August 2026 posts were reviewed in full.",
         "Ingestion run 20260817-20260823-20260823T122659Z added full-text-reviewed posts.",
         "Ingestion run 20260916-20261012-review added full-text-reviewed posts.",
-        "Ingestion run 20261012-20261110-review added full-text-reviewed posts."
+        "Ingestion run 20261012-20261110-review added full-text-reviewed posts.",
+        "Ingestion run 20261111-20261215-review added full-text-reviewed posts."
       ]
     },
     {
@@ -41374,7 +41598,7 @@
       "auditSequence": 94,
       "status": "completed",
       "postCountBefore": 27,
-      "postCountAfter": 33,
+      "postCountAfter": 34,
       "descriptionBefore": "Posts on claims that the Bible is without error, including fundamentalism, contradictions, personal deconversion, and debates over biblical authority.",
       "descriptionRecommendation": "Posts on claims that the Bible is without error, including fundamentalism, contradictions, personal deconversion, and debates over biblical authority.",
       "categoriesBefore": [
@@ -41614,6 +41838,13 @@
           "decision": "add",
           "confidence": "high",
           "reason": "The post centers on abandoning biblical inerrancy while continuing to identify as a Christian."
+        },
+        {
+          "wpId": "50912",
+          "title": "Critical Scholars Who Keep the Faith: Guest Post by Dale Allison",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
         }
       ],
       "notes": [
@@ -41621,7 +41852,8 @@
         "Post-by-post topic-link audit for posts 1301-1500 updated this assignment.",
         "Post-by-post topic-link audit for posts 1501-1750 updated this assignment.",
         "Post-by-post topic-link audit for posts 2001-2250 updated this assignment.",
-        "Post-by-post topic-link audit for audit sequence 2851-3150 updated this assignment."
+        "Post-by-post topic-link audit for audit sequence 2851-3150 updated this assignment.",
+        "Ingestion run 20261111-20261215-review added full-text-reviewed posts."
       ]
     },
     {
@@ -41846,7 +42078,7 @@
       "auditSequence": 96,
       "status": "completed",
       "postCountBefore": 27,
-      "postCountAfter": 33,
+      "postCountAfter": 34,
       "descriptionBefore": "Covers arguments for or against proving Jesus' resurrection, including debate claims, legal arguments, miracle reasoning, eyewitness claims, and apologetic defenses.",
       "descriptionRecommendation": "Covers arguments for or against proving Jesus' resurrection, including debate claims, legal arguments, miracle reasoning, eyewitness claims, and apologetic defenses.",
       "categoriesBefore": [
@@ -42086,6 +42318,13 @@
           "decision": "add",
           "confidence": "high",
           "reason": "The post directly challenges an apologetic argument about women discovering the empty tomb; the broad Gospel topic is less precise."
+        },
+        {
+          "wpId": "50957",
+          "title": "Who Would Invent the Story of Women Finding the Empty Tomb?",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
         }
       ],
       "notes": [
@@ -42093,7 +42332,8 @@
         "Post-by-post topic-link audit for posts 2001-2250 updated this assignment.",
         "Post-by-post topic-link audit for posts 2251-2550 updated this assignment.",
         "Post-by-post topic-link audit for posts 2551-2850 updated this assignment.",
-        "Post-by-post topic-link audit for audit sequence 1751-2000 updated this assignment."
+        "Post-by-post topic-link audit for audit sequence 1751-2000 updated this assignment.",
+        "Ingestion run 20261111-20261215-review added full-text-reviewed posts."
       ]
     },
     {
@@ -42101,7 +42341,7 @@
       "auditSequence": 97,
       "status": "completed",
       "postCountBefore": 27,
-      "postCountAfter": 23,
+      "postCountAfter": 24,
       "descriptionBefore": "Covers who is saved, how salvation happens, whether salvation can be lost, and how Jesus, Paul, or later Christians understood eternal life.",
       "descriptionRecommendation": "Covers who is saved, how salvation happens, whether salvation can be lost, and how Jesus, Paul, or later Christians understood eternal life.",
       "categoriesBefore": [
@@ -42299,12 +42539,20 @@
           "decision": "remove",
           "confidence": "high",
           "reason": "The post is a sustained analysis of Romans 9-11 and Paul's model for the salvation of Israel, not salvation in general."
+        },
+        {
+          "wpId": "51129",
+          "title": "Jesus’ Death, Resurrection, and Return: Intriguing Questions from Readers",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
         }
       ],
       "notes": [
         "Full-text audit completed; approved decisions applied.",
         "Post-by-post topic-link audit for posts 1501-1750 updated this assignment.",
-        "Post-by-post topic-link audit for posts 2001-2250 updated this assignment."
+        "Post-by-post topic-link audit for posts 2001-2250 updated this assignment.",
+        "Ingestion run 20261111-20261215-review added full-text-reviewed posts."
       ]
     },
     {
@@ -43008,7 +43256,7 @@
       "auditSequence": 101,
       "status": "completed",
       "postCountBefore": 26,
-      "postCountAfter": 34,
+      "postCountAfter": 36,
       "descriptionBefore": "Covers competing forms of early Christianity, including alternative beliefs, rival groups, unorthodox texts, and the question of which Christianity became dominant.",
       "descriptionRecommendation": "Covers competing forms of early Christianity, including alternative beliefs, rival groups, unorthodox texts, and the question of which Christianity became dominant.",
       "categoriesBefore": [
@@ -43255,6 +43503,20 @@
           "decision": "add",
           "confidence": "high",
           "reason": "The post asks why one form of Christianity prevailed among multiple competing forms in the early church."
+        },
+        {
+          "wpId": "51125",
+          "title": "The Ebionites: Jewish-Christians Who Did Not Think Jesus Was God",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
+        },
+        {
+          "wpId": "51105",
+          "title": "The Many, Disparate Views of Christ Among Early Christians:  A New Thread!",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
         }
       ],
       "notes": [
@@ -43263,7 +43525,8 @@
         "Post-by-post topic-link audit for posts 701-900 updated this assignment.",
         "Post-by-post topic-link audit for posts 1501-1750 updated this assignment.",
         "Post-by-post topic-link audit for audit sequence 3951-4250 updated this assignment.",
-        "Post-by-post topic-link audit for audit sequence 4251-4390 updated this assignment."
+        "Post-by-post topic-link audit for audit sequence 4251-4390 updated this assignment.",
+        "Ingestion run 20261111-20261215-review added full-text-reviewed posts."
       ]
     },
     {
@@ -43967,7 +44230,7 @@
       "auditSequence": 105,
       "status": "completed",
       "postCountBefore": 25,
-      "postCountAfter": 31,
+      "postCountAfter": 32,
       "descriptionBefore": "Posts on charity, altruism, giving, care for the poor, and debates over moral obligations to help those in need.",
       "descriptionRecommendation": "Posts on charity, altruism, giving, care for the poor, and debates over moral obligations to help those in need.",
       "categoriesBefore": [
@@ -44193,13 +44456,21 @@
           "decision": "add",
           "confidence": "high",
           "reason": "The post gives sustained attention to Jesus' teachings on wealth, poverty, generosity, and practical care for disadvantaged people."
+        },
+        {
+          "wpId": "50932",
+          "title": "Another Early Christian Who Took Jesus at His Word: Basil the Great",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
         }
       ],
       "notes": [
         "Full-text audit completed; approved decisions applied.",
         "Post-by-post topic-link audit for posts 701-900 updated this assignment.",
         "Post-by-post topic-link audit for posts 1301-1500 updated this assignment.",
-        "Post-by-post topic-link audit for audit sequence 1751-2000 updated this assignment."
+        "Post-by-post topic-link audit for audit sequence 1751-2000 updated this assignment.",
+        "Ingestion run 20261111-20261215-review added full-text-reviewed posts."
       ]
     },
     {
@@ -44207,7 +44478,7 @@
       "auditSequence": 106,
       "status": "completed",
       "postCountBefore": 25,
-      "postCountAfter": 28,
+      "postCountAfter": 30,
       "descriptionBefore": "Covers broad questions about Jesus' identity, divine status, relationship to God, and the Jewish or ancient background for later Christian claims about Christ.",
       "descriptionRecommendation": "Covers broad questions about Jesus' identity, divine status, relationship to God, and the Jewish or ancient background for later Christian claims about Christ.",
       "categoriesBefore": [
@@ -44419,6 +44690,20 @@
           "decision": "remove",
           "confidence": "high",
           "reason": "The post itself concerns divine titles for Israelite kings; Christology is only the wider series background."
+        },
+        {
+          "wpId": "51192",
+          "title": "Were Jesus and Christ Two Different Beings?",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
+        },
+        {
+          "wpId": "51105",
+          "title": "The Many, Disparate Views of Christ Among Early Christians:  A New Thread!",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
         }
       ],
       "notes": [
@@ -44426,7 +44711,8 @@
         "Post-by-post topic-link audit for posts 501-700 updated this assignment.",
         "Post-by-post topic-link audit for posts 1301-1500 updated this assignment.",
         "Post-by-post topic-link audit for audit sequence 3151-3400 updated this assignment.",
-        "Post-by-post topic-link audit for audit sequence 1751-2000 updated this assignment."
+        "Post-by-post topic-link audit for audit sequence 1751-2000 updated this assignment.",
+        "Ingestion run 20261111-20261215-review added full-text-reviewed posts."
       ]
     },
     {
@@ -44868,7 +45154,7 @@
       "auditSequence": 109,
       "status": "completed",
       "postCountBefore": 25,
-      "postCountAfter": 33,
+      "postCountAfter": 36,
       "descriptionBefore": "Covers Greek New Testament manuscripts, early papyri, manuscript evidence, amulets, copying, and what manuscripts can or cannot show about original texts.",
       "descriptionRecommendation": "Covers Greek New Testament manuscripts, early papyri, manuscript evidence, amulets, copying, and what manuscripts can or cannot show about original texts.",
       "categoriesBefore": [
@@ -45108,6 +45394,27 @@
           "decision": "add",
           "confidence": "high",
           "reason": "The post traces how chapter and verse divisions developed in manuscripts and printed editions of both the Hebrew Bible and New Testament."
+        },
+        {
+          "wpId": "51042",
+          "title": "More on Ancient Magical Amulets and the New Testament",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
+        },
+        {
+          "wpId": "51038",
+          "title": "A New Testament Manuscript Used as a Magical Amulet",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
+        },
+        {
+          "wpId": "51034",
+          "title": "Telling Fortunes with New Testament Manuscripts",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
         }
       ],
       "notes": [
@@ -45117,7 +45424,8 @@
         "Post-by-post topic-link audit for posts 2551-2850 updated this assignment.",
         "Post-by-post topic-link audit for audit sequence 1751-2000 updated this assignment.",
         "Post-by-post topic-link audit for audit sequence 3651-3950 updated this assignment.",
-        "Final post-by-post audit validation assigned this topic to a formerly topicless post."
+        "Final post-by-post audit validation assigned this topic to a formerly topicless post.",
+        "Ingestion run 20261111-20261215-review added full-text-reviewed posts."
       ]
     },
     {
@@ -46282,7 +46590,7 @@
       "auditSequence": 115,
       "status": "completed",
       "postCountBefore": 23,
-      "postCountAfter": 29,
+      "postCountAfter": 30,
       "descriptionBefore": "Posts on archaeological evidence and material remains relevant to Jesus, early Judaism, and early Christianity, including Nazareth, Capernaum, crucifixion nails, artifacts, and the limits of archaeological claims.",
       "descriptionRecommendation": "Posts on archaeological evidence and material remains relevant to Jesus, early Judaism, and early Christianity, including Nazareth, Capernaum, crucifixion nails, artifacts, and the limits of archaeological claims.",
       "categoriesBefore": [
@@ -46494,6 +46802,13 @@
           "decision": "add",
           "confidence": "high",
           "reason": "The post substantially discusses excavated remains at Caesarea and the Pilate inscription as material historical evidence."
+        },
+        {
+          "wpId": "50953",
+          "title": "Know Your Enemy: The Philistines and the Moabites in the Hebrew Bible",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
         }
       ],
       "notes": [
@@ -46501,7 +46816,8 @@
         "Post-by-post topic-link audit for posts 1501-1750 updated this assignment.",
         "Post-by-post topic-link audit for posts 2251-2550 updated this assignment.",
         "Post-by-post topic-link audit for audit sequence 1751-2000 updated this assignment.",
-        "Post-by-post topic-link audit for audit sequence 3951-4250 updated this assignment."
+        "Post-by-post topic-link audit for audit sequence 3951-4250 updated this assignment.",
+        "Ingestion run 20261111-20261215-review added full-text-reviewed posts."
       ]
     },
     {
@@ -46509,7 +46825,7 @@
       "auditSequence": 116,
       "status": "completed",
       "postCountBefore": 23,
-      "postCountAfter": 23,
+      "postCountAfter": 24,
       "descriptionBefore": "Covers empty tomb traditions, including the women at the tomb, invention arguments, doubt, burial questions, and connections with resurrection appearances.",
       "descriptionRecommendation": "Covers empty tomb traditions, including the women at the tomb, invention arguments, doubt, burial questions, and connections with resurrection appearances.",
       "categoriesBefore": [
@@ -46686,11 +47002,19 @@
           "decision": "add",
           "confidence": "high",
           "reason": "The post's extended examples concern where Jesus appeared after death and how many women discovered the empty tomb."
+        },
+        {
+          "wpId": "50957",
+          "title": "Who Would Invent the Story of Women Finding the Empty Tomb?",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
         }
       ],
       "notes": [
         "Full-text audit completed; approved decisions applied.",
-        "Post-by-post topic-link audit for posts 1301-1500 updated this assignment."
+        "Post-by-post topic-link audit for posts 1301-1500 updated this assignment.",
+        "Ingestion run 20261111-20261215-review added full-text-reviewed posts."
       ]
     },
     {
@@ -47184,7 +47508,7 @@
       "auditSequence": 119,
       "status": "completed",
       "postCountBefore": 23,
-      "postCountAfter": 36,
+      "postCountAfter": 37,
       "descriptionBefore": "Covers Jesus' teachings, parables, and historical setting in relation to wealth, poverty, possessions, economic survival, and social class.",
       "descriptionRecommendation": "Covers Jesus' teachings, parables, and historical setting in relation to wealth, poverty, possessions, economic survival, and social class.",
       "categoriesBefore": [
@@ -47446,6 +47770,13 @@
           "decision": "add",
           "confidence": "high",
           "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
+        },
+        {
+          "wpId": "50928",
+          "title": "He Said It But He Didn’t Mean It.  An Intriguing Interpretation of Jesus’ Teachings",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
         }
       ],
       "notes": [
@@ -47456,7 +47787,8 @@
         "Post-by-post topic-link audit for audit sequence 1751-2000 updated this assignment.",
         "Ingestion run 20260817-20260823-20260823T122659Z added full-text-reviewed posts.",
         "Ingestion run 20260916-20261012-review added full-text-reviewed posts.",
-        "Ingestion run 20261012-20261110-review added full-text-reviewed posts."
+        "Ingestion run 20261012-20261110-review added full-text-reviewed posts.",
+        "Ingestion run 20261111-20261215-review added full-text-reviewed posts."
       ]
     },
     {
@@ -49762,7 +50094,7 @@
       "auditSequence": 131,
       "status": "completed",
       "postCountBefore": 21,
-      "postCountAfter": 23,
+      "postCountAfter": 24,
       "descriptionBefore": "Covers debates over orthodoxy and heresy in early Christianity, including early Christian diversity, Bauer's thesis, Eusebius, Marcion, adoptionist views, Jewish-Christian texts, and the rise of proto-orthodox Christianity.",
       "descriptionRecommendation": "Covers debates over orthodoxy and heresy in early Christianity, including early Christian diversity, Bauer's thesis, Eusebius, Marcion, adoptionist views, Jewish-Christian texts, and the rise of proto-orthodox Christianity.",
       "categoriesBefore": [
@@ -49932,12 +50264,20 @@
           "decision": "add",
           "confidence": "high",
           "reason": "The post centrally explains how proto-orthodox Christians interpreted texts and alternative narratives to counter adoptionist and docetic readings."
+        },
+        {
+          "wpId": "51127",
+          "title": "Early Gentile Christians Who Claimed Jesus Was a “Mere Man” (i.e., not God)",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
         }
       ],
       "notes": [
         "Full-text audit completed; approved decisions applied.",
         "Post-by-post topic-link audit for posts 501-700 updated this assignment.",
-        "Post-by-post topic-link audit for posts 701-900 updated this assignment."
+        "Post-by-post topic-link audit for posts 701-900 updated this assignment.",
+        "Ingestion run 20261111-20261215-review added full-text-reviewed posts."
       ]
     },
     {
@@ -52095,7 +52435,7 @@
       "auditSequence": 143,
       "status": "completed",
       "postCountBefore": 20,
-      "postCountAfter": 26,
+      "postCountAfter": 29,
       "descriptionBefore": "Posts on adoptionist Christology, especially views that Jesus was adopted, appointed, or declared God's Son at baptism, resurrection, or another point.",
       "descriptionRecommendation": "Posts on adoptionist Christology, especially views that Jesus was adopted, appointed, or declared God's Son at baptism, resurrection, or another point.",
       "categoriesBefore": [
@@ -52286,11 +52626,33 @@
           "decision": "add",
           "confidence": "high",
           "reason": "The post asks whether an earlier edition of Luke lacked chapters 1-2 and develops the adoptionist implications of that possibility."
+        },
+        {
+          "wpId": "51127",
+          "title": "Early Gentile Christians Who Claimed Jesus Was a “Mere Man” (i.e., not God)",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
+        },
+        {
+          "wpId": "51125",
+          "title": "The Ebionites: Jewish-Christians Who Did Not Think Jesus Was God",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
+        },
+        {
+          "wpId": "51058",
+          "title": "Did Jesus “Become” the Son of God?  Adoptionist Christologies",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
         }
       ],
       "notes": [
         "Full-text audit completed; approved decisions applied.",
-        "Post-by-post topic-link audit for posts 701-900 updated this assignment."
+        "Post-by-post topic-link audit for posts 701-900 updated this assignment.",
+        "Ingestion run 20261111-20261215-review added full-text-reviewed posts."
       ]
     },
     {
@@ -54471,7 +54833,7 @@
       "auditSequence": 156,
       "status": "completed",
       "postCountBefore": 18,
-      "postCountAfter": 22,
+      "postCountAfter": 23,
       "descriptionBefore": "Posts on class, status, labor, poverty, slavery, gender hierarchy, and social conditions in the ancient Mediterranean world.",
       "descriptionRecommendation": "Posts on class, status, labor, poverty, slavery, gender hierarchy, and social conditions in the ancient Mediterranean world.",
       "categoriesBefore": [
@@ -54641,13 +55003,21 @@
           "decision": "add",
           "confidence": "high",
           "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
+        },
+        {
+          "wpId": "51181",
+          "title": "Sex and Gender: They Ain’t What They Used To Be!",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
         }
       ],
       "notes": [
         "Full-text audit completed; approved decisions applied.",
         "Post-by-post topic-link audit for posts 701-900 updated this assignment.",
         "Ingestion run 2026-09-15-0907-to-0915 added full-text-reviewed posts.",
-        "Ingestion run 20261012-20261110-review added full-text-reviewed posts."
+        "Ingestion run 20261012-20261110-review added full-text-reviewed posts.",
+        "Ingestion run 20261111-20261215-review added full-text-reviewed posts."
       ]
     },
     {
@@ -56076,7 +56446,7 @@
       "auditSequence": 166,
       "status": "completed",
       "postCountBefore": 16,
-      "postCountAfter": 28,
+      "postCountAfter": 29,
       "descriptionBefore": "Covers traditions that Jesus appeared after death, including appearances to disciples, women, Paul, the Twelve, the five hundred, and questions about visions or hallucinations.",
       "descriptionRecommendation": "Covers traditions that Jesus appeared after death, including appearances to disciples, women, Paul, the Twelve, the five hundred, and questions about visions or hallucinations.",
       "categoriesBefore": [
@@ -56281,6 +56651,13 @@
           "decision": "add",
           "confidence": "high",
           "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
+        },
+        {
+          "wpId": "50955",
+          "title": "Were the Post-Resurrection Appearances of Jesus Rumors or Events?",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
         }
       ],
       "notes": [
@@ -56291,7 +56668,8 @@
         "Post-by-post topic-link audit for audit sequence 2851-3150 updated this assignment.",
         "Post-by-post topic-link audit for audit sequence 1751-2000 updated this assignment.",
         "Ingestion run 2026-09-15-0907-to-0915 added full-text-reviewed posts.",
-        "Ingestion run 20260916-20261012-review added full-text-reviewed posts."
+        "Ingestion run 20260916-20261012-review added full-text-reviewed posts.",
+        "Ingestion run 20261111-20261215-review added full-text-reviewed posts."
       ]
     },
     {
@@ -56764,7 +57142,7 @@
       "auditSequence": 170,
       "status": "completed",
       "postCountBefore": 16,
-      "postCountAfter": 25,
+      "postCountAfter": 26,
       "descriptionBefore": "Posts on Q as a proposed source behind material shared by Matthew and Luke, including its reconstruction, possible contents, and significance for the Synoptic Problem.",
       "descriptionRecommendation": "Posts on Q as a proposed source behind material shared by Matthew and Luke, including its reconstruction, possible contents, and significance for the Synoptic Problem.",
       "categoriesBefore": [
@@ -56948,10 +57326,18 @@
           "decision": "add",
           "confidence": "high",
           "reason": "The post substantially addresses the Synoptic literary relationship for which Q is a central proposed source."
+        },
+        {
+          "wpId": "51064",
+          "title": "2026 Annual Appeal Announcement – In Search of Q: A Counterpoint for CARE with Dr. Bart Ehrman & Dr. Mark Goodacre",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
         }
       ],
       "notes": [
-        "Full-text audit completed; approved decisions applied."
+        "Full-text audit completed; approved decisions applied.",
+        "Ingestion run 20261111-20261215-review added full-text-reviewed posts."
       ]
     },
     {
@@ -57460,7 +57846,7 @@
       "auditSequence": 174,
       "status": "completed",
       "postCountBefore": 16,
-      "postCountAfter": 18,
+      "postCountAfter": 19,
       "descriptionBefore": "Covers historical questions about Hebrew Bible narratives, including Moses, Exodus, David, conquest, Israelite origins, miracle stories, archaeology, and comparative evidence.",
       "descriptionRecommendation": "Covers historical questions about Hebrew Bible narratives, including Moses, Exodus, David, conquest, Israelite origins, miracle stories, archaeology, and comparative evidence.",
       "categoriesBefore": [
@@ -57603,12 +57989,20 @@
           "decision": "add",
           "confidence": "high",
           "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
+        },
+        {
+          "wpId": "50953",
+          "title": "Know Your Enemy: The Philistines and the Moabites in the Hebrew Bible",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
         }
       ],
       "notes": [
         "Full-text audit completed; approved decisions applied.",
         "Post-by-post topic-link audit for audit sequence 2851-3150 updated this assignment.",
-        "Ingestion run 20260916-20261012-review added full-text-reviewed posts."
+        "Ingestion run 20260916-20261012-review added full-text-reviewed posts.",
+        "Ingestion run 20261111-20261215-review added full-text-reviewed posts."
       ]
     },
     {
@@ -57771,7 +58165,7 @@
       "auditSequence": 176,
       "status": "completed",
       "postCountBefore": 16,
-      "postCountAfter": 20,
+      "postCountAfter": 21,
       "descriptionBefore": "Covers ethical reasoning, altruism, lying, war, Stoic moral thought, happiness, contentment, and broader questions about how people should live.",
       "descriptionRecommendation": "Covers ethical reasoning, altruism, lying, war, Stoic moral thought, happiness, contentment, and broader questions about how people should live.",
       "categoriesBefore": [
@@ -57927,13 +58321,21 @@
           "decision": "add",
           "confidence": "high",
           "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
+        },
+        {
+          "wpId": "50966",
+          "title": "Jesus and the Trolley Problem – Platinum Post by Douglas Wadeson MD",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
         }
       ],
       "notes": [
         "Full-text audit completed; approved decisions applied.",
         "Post-by-post topic-link audit for audit sequence 1751-2000 updated this assignment.",
         "Post-by-post topic-link audit for audit sequence 3951-4250 updated this assignment.",
-        "Ingestion run 20260817-20260823-20260823T122659Z added full-text-reviewed posts."
+        "Ingestion run 20260817-20260823-20260823T122659Z added full-text-reviewed posts.",
+        "Ingestion run 20261111-20261215-review added full-text-reviewed posts."
       ]
     },
     {
@@ -59642,7 +60044,7 @@
       "auditSequence": 190,
       "status": "completed",
       "postCountBefore": 13,
-      "postCountAfter": 14,
+      "postCountAfter": 15,
       "descriptionBefore": "Covers women in Jesus' life, teaching, social world, and Gospel traditions, including Mary Magdalene and women followers or patrons.",
       "descriptionRecommendation": "Covers women in Jesus' life, teaching, social world, and Gospel traditions, including Mary Magdalene and women followers or patrons.",
       "categoriesBefore": [
@@ -59757,13 +60159,21 @@
           "decision": "add",
           "confidence": "high",
           "reason": "The post concerns women in Gospel traditions about Jesus' empty tomb, not women's roles or leadership in early Christian communities."
+        },
+        {
+          "wpId": "50957",
+          "title": "Who Would Invent the Story of Women Finding the Empty Tomb?",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
         }
       ],
       "notes": [
         "Full-text audit completed; approved decisions applied.",
         "Post-by-post topic-link audit for posts 1101-1300 updated this assignment.",
         "Post-by-post topic-link audit for audit sequence 3651-3950 updated this assignment.",
-        "Post-by-post topic-link audit for audit sequence 3951-4250 updated this assignment."
+        "Post-by-post topic-link audit for audit sequence 3951-4250 updated this assignment.",
+        "Ingestion run 20261111-20261215-review added full-text-reviewed posts."
       ]
     },
     {
@@ -61841,7 +62251,7 @@
       "auditSequence": 208,
       "status": "completed",
       "postCountBefore": 11,
-      "postCountAfter": 21,
+      "postCountAfter": 22,
       "descriptionBefore": "Covers the relationship between historical study and theological claims, including whether theological truth depends on historical accuracy.",
       "descriptionRecommendation": "Covers the relationship between historical study and theological claims, including whether theological truth depends on historical accuracy.",
       "categoriesBefore": [
@@ -61997,13 +62407,21 @@
           "decision": "add",
           "confidence": "high",
           "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
+        },
+        {
+          "wpId": "50912",
+          "title": "Critical Scholars Who Keep the Faith: Guest Post by Dale Allison",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
         }
       ],
       "notes": [
         "Full-text audit completed; approved decisions applied.",
         "Post-by-post topic-link audit for audit sequence 2851-3150 updated this assignment.",
         "Post-by-post topic-link audit for audit sequence 3951-4250 updated this assignment.",
-        "Ingestion run 2026-09-15-0907-to-0915 added full-text-reviewed posts."
+        "Ingestion run 2026-09-15-0907-to-0915 added full-text-reviewed posts.",
+        "Ingestion run 20261111-20261215-review added full-text-reviewed posts."
       ]
     },
     {
@@ -63082,7 +63500,7 @@
       "auditSequence": 219,
       "status": "completed",
       "postCountBefore": 10,
-      "postCountAfter": 9,
+      "postCountAfter": 12,
       "descriptionBefore": "Posts on early Christian teachings about wealth, poverty, giving, and possessions, especially in texts such as the Shepherd of Hermas and the Didache.",
       "descriptionRecommendation": "Posts on early Christian teachings about wealth, poverty, giving, and possessions, especially in texts such as the Shepherd of Hermas and the Didache.",
       "categoriesBefore": [
@@ -63168,11 +63586,33 @@
           "decision": "add",
           "confidence": "high",
           "reason": "The post uses the Acts of Thomas to explain early Christian teaching on wealth, giving to the poor, and charitable action."
+        },
+        {
+          "wpId": "50932",
+          "title": "Another Early Christian Who Took Jesus at His Word: Basil the Great",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
+        },
+        {
+          "wpId": "50930",
+          "title": "Someone Who Took Jesus Literally: Anthony, “The Father of Monasticism”",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
+        },
+        {
+          "wpId": "50928",
+          "title": "He Said It But He Didn’t Mean It.  An Intriguing Interpretation of Jesus’ Teachings",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
         }
       ],
       "notes": [
         "Full-text audit completed; approved decisions applied.",
-        "Post-by-post topic-link audit for posts 1301-1500 updated this assignment."
+        "Post-by-post topic-link audit for posts 1301-1500 updated this assignment.",
+        "Ingestion run 20261111-20261215-review added full-text-reviewed posts."
       ]
     },
     {
@@ -63861,7 +64301,7 @@
       "auditSequence": 225,
       "status": "completed",
       "postCountBefore": 10,
-      "postCountAfter": 19,
+      "postCountAfter": 20,
       "descriptionBefore": "Covers visions, group visions, hallucinations, resurrection appearances, and questions about whether visionary experiences can be shared or historically evaluated.",
       "descriptionRecommendation": "Covers visions, group visions, hallucinations, resurrection appearances, and questions about whether visionary experiences can be shared or historically evaluated.",
       "categoriesBefore": [
@@ -64010,6 +64450,13 @@
           "decision": "add",
           "confidence": "high",
           "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
+        },
+        {
+          "wpId": "50955",
+          "title": "Were the Post-Resurrection Appearances of Jesus Rumors or Events?",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
         }
       ],
       "notes": [
@@ -64019,7 +64466,8 @@
         "Post-by-post topic-link audit for audit sequence 2851-3150 updated this assignment.",
         "Post-by-post topic-link audit for audit sequence 1751-2000 updated this assignment.",
         "Post-by-post topic-link audit for audit sequence 3951-4250 updated this assignment.",
-        "Ingestion run 2026-09-15-0907-to-0915 added full-text-reviewed posts."
+        "Ingestion run 2026-09-15-0907-to-0915 added full-text-reviewed posts.",
+        "Ingestion run 20261111-20261215-review added full-text-reviewed posts."
       ]
     },
     {
@@ -64352,7 +64800,7 @@
       "auditSequence": 229,
       "status": "completed",
       "postCountBefore": 9,
-      "postCountAfter": 9,
+      "postCountAfter": 10,
       "descriptionBefore": "Posts on Matthew's fulfillment citations and how Matthew presents Jesus as fulfilling scripture.",
       "descriptionRecommendation": "Posts on Matthew's fulfillment citations and how Matthew presents Jesus as fulfilling scripture.",
       "categoriesBefore": [
@@ -64425,10 +64873,18 @@
           "decision": "retain",
           "confidence": "high",
           "reason": "The full post treats Matthew's Use of Scripture as a primary or major sustained subject."
+        },
+        {
+          "wpId": "50918",
+          "title": "Questions About the Trinity, the Incarnation, and the Star of Bethlehem",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
         }
       ],
       "notes": [
-        "Full-text audit completed; approved decisions applied."
+        "Full-text audit completed; approved decisions applied.",
+        "Ingestion run 20261111-20261215-review added full-text-reviewed posts."
       ]
     },
     {
@@ -65732,7 +66188,7 @@
       "auditSequence": 244,
       "status": "completed",
       "postCountBefore": 8,
-      "postCountAfter": 12,
+      "postCountAfter": 13,
       "descriptionBefore": "Posts on the Son of Man sayings, including what the phrase meant, whether Jesus used it for himself, and its role in apocalyptic traditions.",
       "descriptionRecommendation": "Posts on the Son of Man sayings, including what the phrase meant, whether Jesus used it for himself, and its role in apocalyptic traditions.",
       "categoriesBefore": [
@@ -65825,12 +66281,20 @@
           "decision": "add",
           "confidence": "high",
           "reason": "The post uses Jesus' Son of Man sayings as its sustained case study for deciding what Jesus historically said."
+        },
+        {
+          "wpId": "51129",
+          "title": "Jesus’ Death, Resurrection, and Return: Intriguing Questions from Readers",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
         }
       ],
       "notes": [
         "Full-text audit completed; approved decisions applied.",
         "Post-by-post topic-link audit for posts 301-500 updated this assignment.",
-        "Post-by-post topic-link audit for posts 2001-2250 updated this assignment."
+        "Post-by-post topic-link audit for posts 2001-2250 updated this assignment.",
+        "Ingestion run 20261111-20261215-review added full-text-reviewed posts."
       ]
     },
     {
@@ -67551,7 +68015,7 @@
       "auditSequence": 289,
       "status": "completed",
       "postCountBefore": 0,
-      "postCountAfter": 5,
+      "postCountAfter": 6,
       "descriptionBefore": "Covers Bart's trade book Lost Christianities, including its presentation of competing early Christian groups and writings, the emergence of proto-orthodox Christianity and the New Testament canon, and the book's interviews and media reception.",
       "descriptionRecommendation": "Covers Bart's trade book Lost Christianities, including its presentation of competing early Christian groups and writings, the emergence of proto-orthodox Christianity and the New Testament canon, and the book's interviews and media reception.",
       "categoriesBefore": [
@@ -67595,11 +68059,19 @@
           "decision": "add",
           "confidence": "high",
           "reason": "The post shares an interview devoted to the book and its central argument about early Christian diversity."
+        },
+        {
+          "wpId": "51105",
+          "title": "The Many, Disparate Views of Christ Among Early Christians:  A New Thread!",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
         }
       ],
       "notes": [
         "Created after a conservative full-text review of five candidate posts; all five treat the book or its reception as a primary or sustained subject.",
-        "Removed the identically normalized Lost Christianities secondary keyword from wpId 8837."
+        "Removed the identically normalized Lost Christianities secondary keyword from wpId 8837.",
+        "Ingestion run 20261111-20261215-review added full-text-reviewed posts."
       ]
     },
     {
@@ -67728,7 +68200,7 @@
       "auditSequence": 291,
       "status": "completed",
       "postCountBefore": 0,
-      "postCountAfter": 11,
+      "postCountAfter": 12,
       "descriptionBefore": "Examines Jesus' baptism by John, its historical and apocalyptic significance, differences among the Gospel accounts, and textual and Christological debates surrounding the heavenly voice.",
       "descriptionRecommendation": "Examines Jesus' baptism by John, its historical and apocalyptic significance, differences among the Gospel accounts, and textual and Christological debates surrounding the heavenly voice.",
       "categoriesBefore": [
@@ -67815,13 +68287,21 @@
           "decision": "add",
           "confidence": "high",
           "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
+        },
+        {
+          "wpId": "51058",
+          "title": "Did Jesus “Become” the Son of God?  Adoptionist Christologies",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
         }
       ],
       "notes": [
         "Created after a conservative full-text review; posts using the baptism only as supporting evidence for another subject were excluded.",
         "Removed the identically normalized Baptism of Jesus secondary keyword from wpId 9297.",
         "Updated both linked category descriptions to identify Jesus' baptism explicitly.",
-        "Ingestion run 20260831-20260907-20260907T161704Z added full-text-reviewed posts."
+        "Ingestion run 20260831-20260907-20260907T161704Z added full-text-reviewed posts.",
+        "Ingestion run 20261111-20261215-review added full-text-reviewed posts."
       ]
     },
     {
