@@ -27,9 +27,11 @@ if ( ! defined( 'ABSPATH' ) ) { exit( 1 ); }
 		'topics' => array( $topic ), 'topicRationales' => array( array( 'topic' => $topic, 'rationale' => 'The post develops this subject throughout its substantive discussion.' ) ),
 		'secondaryKeywords' => array(), 'newSecondaryKeywords' => array(), 'status' => 'ready', 'reviewNotes' => array(),
 	);
-	$http = static function ( $pre, $args, $url ) use ( &$calls, &$scenario, &$current_id, $proposal, $service, $assert ): array|WP_Error {
+	$outage = null;
+	$http = static function ( $pre, $args, $url ) use ( &$calls, &$scenario, &$current_id, &$outage, $proposal, $service, $assert ): array|WP_Error {
 		if ( str_ends_with( $url, '/embeddings' ) ) {
 			++$calls['vector'];
+			if ( 'reject-vector' === $scenario ) return $outage;
 			$active = $service->latest_for_post( $current_id );
 			if ( 'manual-recovery' !== $scenario ) {
 				$assert( Automation::busy( $active ), 'Automatic ownership ended before vector generation.' );
@@ -40,6 +42,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit( 1 ); }
 		}
 		if ( ! str_ends_with( $url, '/responses' ) ) return new WP_Error( 'unexpected_http', 'Unexpected request in automatic publishing test.' );
 		++$calls['analysis'];
+		if ( 'reject-metadata' === $scenario ) return $outage;
 		$draft = $service->latest_for_post( $current_id );
 		Post_Ingestion_Queue::process( (int) $draft['id'] );
 		$assert( is_wp_error( $service->reanalyze( (int) $draft['id'] ) ), 'Manual regeneration raced the automatic worker.' );
@@ -221,6 +224,54 @@ if ( ! defined( 'ABSPATH' ) ) { exit( 1 ); }
 		$assert( ! is_wp_error( $recovered ), 'Stalled automatic vector could not be retried manually.' );
 		$assert_same( 'complete', $recovered['embedding_status'], 'Retried automatic vector did not complete.' );
 		$assert( ! Automation::active( $recovered ), 'Retried vector reactivated a stalled automatic job.' );
+
+		// A rejected generation needs review. A failed vector needs only a vector retry.
+		$failures = require __DIR__ . '/api-failure-fixtures.php';
+		foreach ( $failures as $reason => $outage ) {
+			foreach ( array( 'metadata', 'vector' ) as $stage ) {
+				$case = $stage . ': ' . $reason;
+				$scenario = 'reject-' . $stage;
+				$before = $calls;
+				$id = $create( 'automatic' );
+				$publish( $id );
+				$attempt = $process( $id );
+				$draft_id = (int) $attempt['id'];
+				$vector = 'vector' === $stage;
+				$assert_same( 'publish', get_post_status( $id ), 'Upstream failure changed publication: ' . $case );
+				$assert( ! str_contains( wp_json_encode( $attempt ), 'private-test-detail' ), 'Provider details persisted in draft: ' . $case );
+				$assert_same( $vector ? 'approved' : 'error', $attempt['status'], 'Unexpected failure state: ' . $case );
+				if ( $vector ) {
+					$assert_same( 'pending', $attempt['embedding_status'], 'Vector is not retryable: ' . $case );
+				} else {
+					$assert_same( 'attention', $attempt['automatic_status'], 'Publisher cannot recover: ' . $case );
+					$assert( ! empty( $attempt['error_message'] ), 'Missing publisher error: ' . $case );
+				}
+
+				Post_Ingestion_Queue::process( $draft_id );
+				$assert_same( $before['analysis'] + 1, $calls['analysis'], 'Duplicate generation after failure: ' . $case );
+				$assert_same( $before['vector'] + (int) $vector, $calls['vector'], 'Unexpected vector after failure: ' . $case );
+				$scenario = 'manual-recovery';
+				if ( $vector ) {
+					$done = $service->retry_embedding( $draft_id );
+					$assert( ! is_wp_error( $done ) && $attempt['approved_post_id'] === $done['approved_post_id'], 'Vector retry replaced the article: ' . $case );
+				} else {
+					$ready = $service->reanalyze( $draft_id );
+					$assert( ! is_wp_error( $ready ) && 'ready' === $ready['status'], 'Retry skipped manual review: ' . $case );
+					$done = $service->approve( $draft_id, true );
+				}
+				$assert( ! is_wp_error( $done ) && 'approved' === $done['status'] && 'complete' === $done['embedding_status'], 'Recovery did not finish: ' . $case );
+				Post_Ingestion_Queue::process( $draft_id );
+				$assert_same( $before['analysis'] + ( $vector ? 1 : 2 ), $calls['analysis'], 'Recovery repeated generation: ' . $case );
+				$assert_same( $before['vector'] + ( $vector ? 2 : 1 ), $calls['vector'], 'Recovery repeated vector work: ' . $case );
+				$usage = $wpdb->get_results( $wpdb->prepare( 'SELECT purpose, request_succeeded, cost_known, error_code FROM %i WHERE post_id=%d', $tables['ai_usage'], $id ), ARRAY_A );
+				$failed = array_values( array_filter( $usage, static fn( $row ) => ! $row['request_succeeded'] ) );
+				$assert_same( 3, count( $usage ), 'Attempt history does not match requests: ' . $case );
+				$assert_same( 1, count( $failed ), 'Expected one failed attempt: ' . $case );
+				$assert_same( $vector ? 'post_embedding' : 'metadata_generation', $failed[0]['purpose'], 'Incorrect failed stage: ' . $case );
+				$assert( ! $failed[0]['cost_known'] && ! empty( $failed[0]['error_code'] ), 'Missing usage must not be reported as a known cost: ' . $case );
+			}
+		}
+		echo "Publishing API recovery: four failures at both stages, explicit recovery, queue replay and cost history: OK\n";
 
 		// With no stored site option, both queuing and the fresh worker check use Automatic.
 		delete_option( Publishing::OPTION );

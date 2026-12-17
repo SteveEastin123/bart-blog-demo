@@ -4,11 +4,20 @@ const { spawnSync } = require('node:child_process');
 const path = require('node:path');
 
 const modulePath = path.join(__dirname, 'browser-config.cjs');
-function config(base) {
-  return spawnSync(process.execPath, ['-e', `console.log(JSON.stringify(require(${JSON.stringify(modulePath)})))`], {
-    encoding: 'utf8', env: { ...process.env, EHRMAN_TEST_BASE_URL: base },
+function config(base, engine = '') {
+  const script = `const c = require(${JSON.stringify(modulePath)}); console.log(JSON.stringify({base:c.base, output:c.outputFor("results")}))`;
+  return spawnSync(process.execPath, ['-e', script], {
+    encoding: 'utf8', env: { ...process.env, EHRMAN_TEST_BASE_URL: base, EHRMAN_TEST_BROWSER: engine },
   });
 }
+test('browser results stay separate and unsupported browsers are rejected', () => {
+  const results = engine => JSON.parse(config('', engine).stdout).output;
+  assert.equal(results('edge'), results(''));
+  for (const engine of ['firefox', 'webkit']) {
+    assert.equal(results(engine), path.join(path.dirname(results('')), engine, 'results'));
+  }
+  assert.notEqual(config('', '../other').status, 0);
+});
 test('browser tests retain default and accept isolated loopback ports', () => {
   assert.equal(JSON.parse(config('').stdout).base, 'http://localhost:8086');
   assert.equal(JSON.parse(config('http://localhost:49123/').stdout).base, 'http://localhost:49123');

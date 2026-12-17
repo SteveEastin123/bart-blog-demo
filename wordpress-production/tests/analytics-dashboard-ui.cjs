@@ -3,10 +3,9 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
-const { chromium } = require('../../node_modules/playwright-core');
 
 const root = path.resolve(__dirname, '../..');
-const { base, outputFor, composeFile } = require('./browser-config.cjs');
+const { base, launchBrowser, outputFor, composeFile } = require('./browser-config.cjs');
 const rootUrl = base + '/wp-admin/admin.php?page=ehrman-ai-analytics';
 const url = rootUrl + '&tab=ask-ai';
 const output = outputFor('analytics-dashboard-ui');
@@ -18,7 +17,7 @@ const output = outputFor('analytics-dashboard-ui');
     'exec', '-T', 'wordpress', 'printenv', 'WORDPRESS_ADMIN_USER', 'WORDPRESS_ADMIN_PASSWORD'],
   { cwd: root, encoding: 'utf8' }).trimEnd().split(/\r?\n/);
   assert.equal(credentials.length, 2);
-  const browser = await chromium.launch({ channel: 'msedge', headless: true });
+  const browser = await launchBrowser();
   const context = await browser.newContext({ reducedMotion: 'reduce' });
   const page = await context.newPage();
   const errors = [];

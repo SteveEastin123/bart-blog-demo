@@ -543,6 +543,20 @@ failure recovery, native-post ownership, publication visibility, restoration,
 and deletion during an in-flight embedding request. It uses a shared placeholder
 key and does not make a paid AI request.
 
+The API recovery tests simulate invalid credentials (401), insufficient
+credit and rate limiting (both 429), and a connection lost after sending
+the request. Each case runs during metadata generation, post vector creation,
+Ask AI question embedding, and result review. They check that retrying a
+failed step does not repeat an already successful step. A failed review
+returns broader matches; failed metadata generation requires publisher
+review after regeneration. Failed vector creation retains the approved
+metadata for a vector-only retry.
+
+These tests count requests, check recorded attempts and verify that provider
+details do not appear in reader notices or publisher drafts. They cannot
+determine whether a provider billed an interrupted request. If no usage
+was returned, check the provider's records before treating that call as free.
+
 The audience tests simulate WordPress tag assignment and removal errors.
 Preview tests use WordPress's shortcode parser with simulated access decisions
 for both supported rule formats. Text appended after the closing shortcode

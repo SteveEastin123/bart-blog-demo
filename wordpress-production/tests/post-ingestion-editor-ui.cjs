@@ -3,8 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
-const { chromium } = require('../../node_modules/playwright-core');
-const { base, outputFor, composeFile } = require('./browser-config.cjs');
+const { base, launchBrowser, outputFor, composeFile } = require('./browser-config.cjs');
 const root = path.resolve(__dirname, '../..');
 const output = outputFor('post-ingestion-editor-ui');
 const docker = args => execFileSync('docker', ['compose', '-f', composeFile, 'exec', '-T', 'wordpress', ...args], { cwd: root, encoding: 'utf8' }).trim();
@@ -19,7 +18,7 @@ const topicNames = JSON.parse(fs.readFileSync(path.join(root, 'data/index/ehrman
   const postId = Number(cli(['post', 'create', '--post_type=post', '--post_status=draft', '--post_title=Metadata panel regression fixture', '--post_content=Temporary editor fixture with no real AI requests.', '--porcelain']));
   assert(Number.isInteger(postId) && postId > 0);
   const credentials = docker(['printenv', 'WORDPRESS_ADMIN_USER', 'WORDPRESS_ADMIN_PASSWORD']).split(/\r?\n/);
-  const browser = await chromium.launch({ channel: 'msedge', headless: true });
+  const browser = await launchBrowser();
   const context = await browser.newContext({ viewport: { width: 1440, height: 1100 } });
   const page = await context.newPage();
   let acceptDialog = true;
@@ -93,6 +92,8 @@ const topicNames = JSON.parse(fs.readFileSync(path.join(root, 'data/index/ehrman
     if (await toggle.getAttribute('aria-expanded') !== 'true') await toggle.click();
     if (waitForMetadata) {
       await page.waitForFunction(() => !document.querySelector('.ehrman-ingestion-editor')?.textContent.includes('Loading post metadata...'));
+      // Let WordPress finish its own REST requests before navigating away from the editor.
+      await page.waitForLoadState('networkidle');
     }
   }
   async function reloadState() {
@@ -395,6 +396,8 @@ const topicNames = JSON.parse(fs.readFileSync(path.join(root, 'data/index/ehrman
 
     record.draft = { ...original, newSecondaryKeywords: ['New Keyword Fixture'], reviewNotes: ['Confirm this new label.'] };
     await reloadState();
+    // Gutenberg may still be resolving the saved post after the panel appears.
+    await button('Approve and Add to Search').and(page.locator('button:enabled')).waitFor({ timeout: 8000 });
     assert(await button('Approve and Add to Search').isEnabled());
     assert.equal(await panel.getByRole('checkbox').count(), 0);
     assert.equal(await panel.getByText('Proposed New Keywords', { exact: true }).count(), 0);

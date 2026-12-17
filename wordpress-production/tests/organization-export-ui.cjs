@@ -3,8 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
-const { chromium } = require('playwright-core');
-const { base, outputFor, composeFile } = require('./browser-config.cjs');
+const { base, launchBrowser, outputFor, composeFile } = require('./browser-config.cjs');
 const output = outputFor('organization-export-ui');
 const root = path.resolve(__dirname, '../..');
 const docker = args => execFileSync('docker', ['compose', '-f', composeFile, 'exec', '-T', 'wordpress', ...args], { cwd: root, encoding: 'utf8' }).trim();
@@ -14,7 +13,7 @@ const endpoint = base + '/wp-admin/admin-post.php';
 
 (async () => {
   cli(['eval', 'if (!defined("WP_HTTP_BLOCK_EXTERNAL") || !WP_HTTP_BLOCK_EXTERNAL || !defined("DISABLE_WP_CRON") || !DISABLE_WP_CRON) throw new RuntimeException("Export tests require an isolated site.");']);
-  const browser = await chromium.launch({ channel: 'msedge', headless: true });
+  const browser = await launchBrowser();
   const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, reducedMotion: 'reduce' });
   const page = await context.newPage();
   const errors = []; const external = [];

@@ -81,6 +81,22 @@ desktop/mobile browser checks, installation, developer-test delivery and
 backup/restore checks. Logs and a consolidated `report.txt`/`report.json` are
 saved under `.tmp/full-regression/`. Paid AI calls are disabled.
 
+The browser checks default to Microsoft Edge. To repeat them on Firefox or
+WebKit, install the matching Playwright engines once, then choose one browser
+per run. Each run uses a separate test database and report.
+
+```powershell
+node .\node_modules\playwright-core\cli.js install firefox webkit
+.\wordpress-production\verify-all.ps1 -Browser firefox
+.\wordpress-production\verify-all.ps1 -Browser webkit
+```
+
+For individual browser scripts, set `EHRMAN_TEST_BROWSER` to `edge`, `firefox`
+or `webkit` in the isolated test environment. Run scripts sequentially on
+each database: publisher tests create temporary posts that change list counts.
+Mobile checks resize the viewport. WebKit is not a substitute for a final
+check in Safari on an actual Apple device.
+
 An approved search baseline is required: the default local path is
 `.tmp/test-tools-approved-baseline.json`; supply `-BaselinePath` elsewhere.
 Never replace a failing baseline with the current output just to pass tests.
@@ -146,7 +162,7 @@ composer check
 
 GitHub Actions runs static checks and production-equivalent database regressions
 on MariaDB only. The Oracle MySQL compatibility job and local build configuration
-have been retired. `verify-all.ps1` adds the local Edge browser workflows and
+have been retired. `verify-all.ps1` adds the local browser workflows and
 approved-baseline comparison, also on MariaDB.
 
 ## Data Maintenance

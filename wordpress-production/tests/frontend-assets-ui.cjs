@@ -2,10 +2,9 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { chromium } = require('playwright-core');
 const { PNG } = require('../../node_modules/playwright-core/lib/utilsBundle');
 
-const { base, outputFor } = require('./browser-config.cjs');
+const { base, launchBrowser, outputFor } = require('./browser-config.cjs');
 const output = outputFor('frontend-assets-ui');
 const capture = process.argv.includes('--capture-before');
 const compare = process.argv.includes('--compare-before');
@@ -17,7 +16,7 @@ assert(!baselineAssets || capture, 'Original-asset overrides are only allowed wh
 
 (async () => {
   fs.mkdirSync(output, { recursive: true });
-  const browser = await chromium.launch({ headless: true, channel: 'msedge' });
+  const browser = await launchBrowser();
   const errors = [];
   const snapshots = [];
   const pixelDifferences = [];

@@ -2,11 +2,10 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { chromium } = require('../../node_modules/playwright-core');
 // Use the PNG reader bundled with the existing browser-test dependency.
 const { PNG } = require('../../node_modules/playwright-core/lib/utilsBundle');
 
-const { base, outputFor } = require('./browser-config.cjs');
+const { base, launchBrowser, outputFor } = require('./browser-config.cjs');
 const output = outputFor('search-page-ui');
 const capture = process.argv.includes('--capture-before');
 const compare = process.argv.includes('--compare-before');
@@ -15,7 +14,7 @@ const beforeFile = path.join(output, 'before.json');
 
 (async () => {
   fs.mkdirSync(output, { recursive: true });
-  const browser = await chromium.launch({ channel: 'msedge', headless: true });
+  const browser = await launchBrowser();
   let blockedCalls = 0;
   const errors = [];
   const snapshots = [];

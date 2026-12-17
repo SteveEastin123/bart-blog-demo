@@ -82,6 +82,31 @@ This local command does not deploy Render, run live OpenAI calls, grade relevanc
 or test Oracle MySQL. CI database checks also use MariaDB only; browser tests
 still run locally. The narrower scripts below remain available.
 
+### Upgrade And Performance
+
+With the local WordPress and MariaDB images already built and full Git
+history available, run this separate check from the repository root:
+
+```powershell
+.\wordpress-production\verify-upgrade-performance.ps1
+```
+
+The script loads the archive from the local image once under plugin 0.10.15,
+replaces the active plugin with 0.12.0 and then the committed version at HEAD,
+and verifies the data again on reload and reactivation. It checks an existing
+draft, custom settings, analytics, topic relationships, post links and vectors.
+The WordPress posts are test records based on imported titles, dates and
+summaries. This is not a rehearsal of the separate post-linking command.
+
+Each workload measures 20 local HTTP requests at each concurrency level
+(one and two), after warm-up. Use `-Samples` to change the sample size.
+Compare medians and 95th percentiles on the same machine. The timings include
+WordPress, MariaDB and response generation, not browser rendering, internet
+latency or OpenAI response time. Ask AI uses simulated API responses.
+The runner removes its temporary stack and volumes even on failure.
+If Docker has exhausted the default address pools, pass a free private
+subnet, for example `-Subnet 10.253.115.0/24`.
+
 ### Existing Demo Checks
 
 The test-only comparison service is delivered separately in `developer-tests/`.

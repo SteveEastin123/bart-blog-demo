@@ -2,8 +2,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { chromium } = require('../../node_modules/playwright-core');
-const { base, outputFor } = require('./browser-config.cjs');
+const { base, launchBrowser, outputFor } = require('./browser-config.cjs');
 const output = outputFor('demo-navigation-ui');
 const choices = [['Browse Topics', 'browse-topics'], ['Keyword Search', 'keyword-search'], ['Ask AI', 'ask-ai']];
 const viewports = [1920, 1440, 1280, 1024, 768, 390, 320];
@@ -11,6 +10,7 @@ const viewports = [1920, 1440, 1280, 1024, 768, 390, 320];
 async function checkNavigation(page, width, current = null) {
   await page.mouse.move(0, 0);
   const nav = page.getByRole('navigation', { name: 'Primary navigation', exact: true });
+  await nav.waitFor();
   assert.deepEqual(await nav.locator(':scope > *').allTextContents(),
     ['Join!', 'Recent Posts', 'Browse Topics', 'Keyword Search', 'Ask AI', 'Forum', 'About Blog', 'About Bart', 'Help']);
   assert.deepEqual(await nav.locator('a').allTextContents(), choices.map(([label]) => label));
@@ -67,9 +67,18 @@ async function checkNavigation(page, width, current = null) {
 
 (async () => {
   fs.mkdirSync(output, { recursive: true });
-  const browser = await chromium.launch({ channel: 'msedge', headless: true });
+  const browser = await launchBrowser();
   const errors = [];
   try {
+    // Some WebKit hosts skip ordinary links with Tab. Compare with plain HTML
+    // before testing the menu, so a site-specific focus regression still fails.
+    const probe = await browser.newPage();
+    await probe.setContent('<a href="#one">First</a><a href="#two">Next</a>');
+    await probe.locator('a').first().focus();
+    await probe.keyboard.press('Tab');
+    const tabsToLinks = await probe.locator('a').last().evaluate(el => el === document.activeElement);
+    await probe.close();
+    if (!tabsToLinks) assert.equal(browser.browserType().name(), 'webkit', 'Unexpected native link tab order');
     for (const width of viewports) {
       const context = await browser.newContext({ viewport: { width, height: 950 } });
       const page = await context.newPage();
@@ -98,7 +107,12 @@ async function checkNavigation(page, width, current = null) {
       }
       await search.locator('a').first().focus();
       for (const [label] of choices.slice(1)) {
-        await page.keyboard.press('Tab');
+        if (tabsToLinks) await page.keyboard.press('Tab');
+        else {
+          const next = search.getByRole('link', { name: label, exact: true });
+          assert.equal(await next.evaluate(link => link.tabIndex), 0);
+          await next.focus();
+        }
         assert(await search.getByRole('link', { name: label, exact: true }).evaluate(el => el === document.activeElement));
       }
       assert(await search.locator('a').last().evaluate(el => parseFloat(getComputedStyle(el).outlineWidth) >= 2));
@@ -137,7 +151,7 @@ async function checkNavigation(page, width, current = null) {
     await plain.close();
     assert.deepEqual(errors, []);
     console.log(JSON.stringify({ status: 'passed', viewports, sharedHeader: true, activePage: true,
-      keyboard: true, noJavaScript: true, disabledPlaceholders: true, linkAffordances: true, stableHover: true, paidCalls: 0 }));
+      tabsToLinks, enterActivation: true, noJavaScript: true, disabledPlaceholders: true, linkAffordances: true, stableHover: true, paidCalls: 0 }));
   } finally {
     await browser.close();
   }

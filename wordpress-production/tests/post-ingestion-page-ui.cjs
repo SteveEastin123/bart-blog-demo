@@ -3,10 +3,9 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
-const { chromium } = require('../../node_modules/playwright-core');
 
 const root = path.resolve(__dirname, '../..');
-const { base, outputFor, composeFile } = require('./browser-config.cjs');
+const { base, launchBrowser, outputFor, composeFile } = require('./browser-config.cjs');
 const url = base + '/wp-admin/admin.php?page=ehrman-post-ingestion';
 const output = outputFor('post-ingestion-page-ui');
 // Optional old/new HTML from the temporary, transaction-scoped parity harness.
@@ -18,7 +17,7 @@ const samples = process.argv[2] ? JSON.parse(fs.readFileSync(process.argv[2], 'u
     'exec', '-T', 'wordpress', 'printenv', 'WORDPRESS_ADMIN_USER', 'WORDPRESS_ADMIN_PASSWORD'],
   { cwd: root, encoding: 'utf8' }).trimEnd().split(/\r?\n/);
   assert.equal(credentials.length, 2);
-  const browser = await chromium.launch({ channel: 'msedge', headless: true });
+  const browser = await launchBrowser();
   const context = await browser.newContext({ reducedMotion: 'reduce' });
   const page = await context.newPage();
   const errors = [];
@@ -152,8 +151,11 @@ const samples = process.argv[2] ? JSON.parse(fs.readFileSync(process.argv[2], 'u
     assert.equal(new URL(guide.url()).origin, new URL(base).origin);
     assert.equal(await guide.locator('table[aria-label="Quick Guide"] a').count(), 6);
     assert.equal(await guide.getByRole('heading', { name: '1. Introduction', exact: true }).count(), 1);
-    assert.equal(await guide.locator('nav[aria-label="Table of Contents"] a').count(), 26);
-    assert.equal(await guide.getByRole('heading', { name: '2.4 Add a video and supporting text', exact: true }).count(), 1);
+    const contents = guide.locator('nav[aria-label="Table of Contents"] a');
+    const headings = guide.locator('h2[id], h3');
+    assert.equal(await contents.count(), 28);
+    assert.deepEqual(await contents.allInnerTexts(), await headings.allInnerTexts(), 'Contents must match guide headings in reading order.');
+    assert.equal(await guide.getByRole('heading', { name: '2.4 What happens after publication', exact: true }).count(), 1);
     assert.equal(await guide.getByRole('heading', { name: '7. Guide & System Info', exact: true }).count(), 1);
     assert(await guide.locator('img').evaluateAll(images => images.length > 0 && images.every(image => image.complete && image.naturalWidth > 0)));
     await guide.close();

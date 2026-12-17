@@ -60,7 +60,29 @@ $cleanup_calls     = 0;
 $cleanup_mode      = 'success';
 $cleanup_expected  = array();
 $cleanup_seed_id   = wp_generate_uuid4();
-$cleanup_http      = static function ( $preempt, $args, $url ) use ( &$cleanup_calls, &$cleanup_mode, &$cleanup_expected, &$cleanup_caches, $assert, $assert_same ) {
+$candidate_rows    = static fn( $posts ) => array_map( static fn( $post ) => array(
+	'id' => (string) $post['id'], 'title' => sanitize_text_field( $post['title'] ),
+	'summary' => sanitize_text_field( $post['search_summary'] ?: $post['description'] ),
+), $posts );
+$query_calls       = 0;
+$outage            = null;
+$cleanup_http      = static function ( $preempt, $args, $url ) use ( &$cleanup_calls, &$cleanup_mode, &$cleanup_expected, &$cleanup_caches, &$query_calls, &$outage, $assert, $assert_same ) {
+	if ( 'https://api.openai.com/v1/embeddings' === $url && null !== $outage ) {
+		++$query_calls;
+		if ( 'reject-query' === $cleanup_mode ) {
+			return $outage;
+		}
+		$vector = array_fill( 0, Embedding_Service::dimensions(), 0.0 );
+		$vector[0] = 1.0;
+		return array(
+			'response' => array( 'code' => 200 ), 'headers' => array(),
+			'body' => wp_json_encode( array(
+				'model' => Embedding_Service::model_id(),
+				'data' => array( array( 'index' => 0, 'embedding' => $vector ) ),
+				'usage' => array( 'prompt_tokens' => 12, 'total_tokens' => 12 ),
+			) ),
+		);
+	}
 	++$cleanup_calls;
 	$assert_same( 'https://api.openai.com/v1/responses', $url, 'Unexpected HTTP call, including uncached embeddings.' );
 	$body = json_decode( $args['body'], true );
@@ -72,6 +94,9 @@ $cleanup_http      = static function ( $preempt, $args, $url ) use ( &$cleanup_c
 	$assert_same( $cleanup_expected, $posts, 'Review did not receive the original ordered candidate titles/summaries.' );
 	$question = substr( $parts[0], strlen( "Reader question:\n" ) );
 	$cleanup_caches[] = AI_Search_Cache::review_key( $question, wp_json_encode( $posts ), AI_Settings::model_id() );
+	if ( 'reject-review' === $cleanup_mode ) {
+		return $outage;
+	}
 	if ( 'error' === $cleanup_mode ) {
 		return new WP_Error( 'test_unavailable', 'Simulated provider outage.' );
 	}
@@ -99,7 +124,7 @@ try {
 		$cleanup_caches[] = $key;
 		$candidates = $service->search( $question, $cleanup_seed_id );
 		$assert( ! is_wp_error( $candidates ) && count( $candidates['posts'] ) >= 2, 'Could not retrieve test candidates from the existing index.' );
-		$cleanup_expected = array_map( static fn( $post ) => array( 'id' => (string) $post['id'], 'title' => sanitize_text_field( $post['title'] ), 'summary' => sanitize_text_field( $post['search_summary'] ?: $post['description'] ) ), $candidates['posts'] );
+		$cleanup_expected = $candidate_rows( $candidates['posts'] );
 		$request = new WP_REST_Request( 'POST', '/ehrman-discovery/v1/semantic-search' );
 		$request->set_param( 'question', $question );
 		$response = $controller->semantic_search( $request );
@@ -148,6 +173,45 @@ try {
 	$assert_same( '0', (string) $recorded['result_recorded'], 'Failed retrieval was recorded as a completed search.' );
 	$assert_same( $failed->get_error_code(), $recorded['error_code'], 'Retrieval error code was not recorded.' );
 	$assert_same( 4, $cleanup_calls, 'Unexpected number of mocked review calls.' );
+
+	// Fail the query, then the review, then recover the same question.
+	$service = new Semantic_Search_Service( new Embedding_Service( 'test-only-key' ) );
+	$controller = new Semantic_Ask_AI_REST_Controller( new AI_Candidate_Reviewer( 'test-only-key', AI_Settings::model_id() ), $service );
+	$failures = require __DIR__ . '/api-failure-fixtures.php';
+	foreach ( $failures as $reason => $outage ) {
+		$question = 'Recovery regression ' . wp_generate_uuid4();
+		$cleanup_questions[] = $question;
+		$key = AI_Search_Cache::vector_key( $question );
+		$cleanup_caches[] = $key;
+		$queries_before = $query_calls;
+		$reviews_before = $cleanup_calls;
+		$cleanup_mode = 'reject-query';
+		$failed = $service->search( $question, $cleanup_seed_id );
+		$assert( is_wp_error( $failed ) && 502 === $failed->get_error_data()['status'], 'Unexpected query error: ' . $reason );
+		$assert( ! str_contains( $failed->get_error_message(), 'private-test-detail' ), 'Ask AI exposed provider details.' );
+		$assert_same( false, get_transient( $key ), 'Failed query cached a bad vector: ' . $reason );
+		$assert_same( $queries_before + 1, $query_calls, 'Failed question was automatically repeated.' );
+
+		$cleanup_mode = 'reject-review';
+		$candidates = $service->search( $question, $cleanup_seed_id );
+		$assert( ! is_wp_error( $candidates ) && count( $candidates['posts'] ) >= 2, 'Query did not recover: ' . $reason );
+		$cleanup_expected = $candidate_rows( $candidates['posts'] );
+		$request = new WP_REST_Request( 'POST', '/ehrman-discovery/v1/semantic-search' );
+		$request->set_param( 'question', $question );
+		$fallback = $controller->semantic_search( $request );
+		$assert( $fallback instanceof WP_REST_Response, 'Query retry failed: ' . $reason );
+		$data = $fallback->get_data();
+		$assert( ! $data['refined'] && ! empty( $data['notice'] ), 'Missing fallback notice: ' . $reason );
+		$assert_same( array_slice( $candidates['posts'], 0, Search_Service::POSTS_PER_PAGE ), $data['posts'], 'Fallback changed matches: ' . $reason );
+		$assert( ! str_contains( wp_json_encode( $data ), 'private-test-detail' ), 'Fallback disclosed provider details.' );
+		$assert_same( $reviews_before + 1, $cleanup_calls, 'Failed review was automatically repeated.' );
+		$cleanup_mode = 'success';
+		$retry = $controller->semantic_search( $request );
+		$assert( $retry instanceof WP_REST_Response && $retry->get_data()['refined'], 'Review did not recover: ' . $reason );
+		$assert_same( $queries_before + 2, $query_calls, 'Review retry regenerated an existing question vector.' );
+		$assert_same( $reviews_before + 2, $cleanup_calls, 'Review recovery made an unexpected number of calls.' );
+	}
+	echo "Ask AI recovery: four query and review failures, broader results, safe notices and vector reuse: OK\n";
 } finally {
 	remove_filter( 'pre_http_request', $cleanup_http, PHP_INT_MAX );
 	foreach ( $cleanup_caches as $key ) {

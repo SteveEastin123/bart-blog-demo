@@ -3,8 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
-const { chromium } = require('playwright-core');
-const { base, outputFor, composeFile } = require('./browser-config.cjs');
+const { base, launchBrowser, outputFor, composeFile } = require('./browser-config.cjs');
 const output = outputFor('organization-deletion-ui');
 const root = path.resolve(__dirname, '../..');
 const docker = args => execFileSync('docker', ['compose', '-f', composeFile, 'exec', '-T', 'wordpress', ...args], { cwd: root, encoding: 'utf8' }).trim();
@@ -22,7 +21,7 @@ const scopes = { 'subject-areas': 'subject_area', categories: 'category', topics
   const before = JSON.parse(cli('echo wp_json_encode(EhrmanBlogDiscovery\\Database::counts());'));
   const fixtures = JSON.parse(cli(prefix + `$tag=wp_generate_uuid4();$out=array();$path=$wpdb->get_var("SELECT id FROM {$t['browse_paths']} WHERE slug='browse-topics'");foreach(array('subject_areas','categories','topics') as $key){$row=array('name'=>'Deletion UI '.$key.' '.$tag,'slug'=>'delete-ui-'.$tag,'description'=>'Disposable deletion test.');if($key==='subject_areas')$row['browse_path_id']=$path;$wpdb->insert($t[$key],$row);$out[str_replace('_','-',$key)]=(int)$wpdb->insert_id;}echo wp_json_encode($out);`));
   const exists = (tab, id) => cli(prefix + `echo $wpdb->get_var("SELECT COUNT(*) FROM {$t['${tab.replaceAll('-', '_')}']} WHERE id=${id}");`) === '1';
-  const browser = await chromium.launch({ channel: 'msedge', headless: true });
+  const browser = await launchBrowser();
   const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, reducedMotion: 'reduce' });
   const page = await context.newPage(); const errors = [];
   page.on('pageerror', error => errors.push(error.message));
@@ -79,7 +78,11 @@ const scopes = { 'subject-areas': 'subject_area', categories: 'category', topics
         if (!label || !description) return false;
         const labelText = firstCharacter(label.querySelector('strong'));
         const descriptionText = firstCharacter(description);
-        return Math.abs(labelText.top - descriptionText.top) <= 2 && descriptionText.left > label.getBoundingClientRect().right;
+        // Bold and regular font metrics differ slightly across engines. Check
+        // that the first glyphs share a line, not that their top pixels match.
+        const overlap = Math.min(labelText.bottom, descriptionText.bottom) - Math.max(labelText.top, descriptionText.top);
+        return overlap >= 0.8 * Math.min(labelText.height, descriptionText.height)
+          && descriptionText.left > label.getBoundingClientRect().right;
       }));
       assert.equal(inlineDescriptions.length, 4);
       assert(inlineDescriptions.every(Boolean), 'Each description must start beside its radio label');
@@ -169,6 +172,7 @@ const scopes = { 'subject-areas': 'subject_area', categories: 'category', topics
       assert((await unconfirmed.text()).includes('Invalid organization action')); assert(exists(tab, id));
       await page.getByRole('link', { name: 'Cancel', exact: true }).click(); assert(exists(tab, id));
       await page.getByRole('button', { name: 'Delete', exact: true }).click();
+      await page.getByRole('heading', { name: 'Confirm deletion', exact: true }).waitFor();
       for (const width of [1440, 390]) {
         await page.setViewportSize({ width, height: 1000 });
         assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), tab + ' confirmation overflow');
@@ -176,6 +180,8 @@ const scopes = { 'subject-areas': 'subject_area', categories: 'category', topics
       }
       await page.getByRole('button', { name: 'Permanently Delete', exact: true }).click();
       await page.getByText('Item deleted. Posts and other organization items were not deleted.', { exact: true }).waitFor();
+      // Leaving immediately cancels WordPress's pending user-preferences request in WebKit.
+      await page.waitForLoadState('networkidle');
       assert(!exists(tab, id));
       if (tab === 'subject-areas') {
         assert(exists('categories', fixtures.categories), 'Subject-area deletion deleted its category');

@@ -3,7 +3,9 @@ param(
     [string]$PythonExecutable = 'python',
     [string]$NodeExecutable = 'node',
     [string]$PhpExecutable = '',
-    [string]$BaselinePath = '.tmp/test-tools-approved-baseline.json'
+    [string]$BaselinePath = '.tmp/test-tools-approved-baseline.json',
+    [ValidateSet('edge', 'firefox', 'webkit')]
+    [string]$Browser = 'edge'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -20,13 +22,14 @@ $steps = @('preflight', 'runner-tests', 'canonical-data', 'landing-assets', 'fro
     'browser-frontend-assets-ui', 'browser-demo-navigation-ui', 'browser-search-page-ui', 'browser-browse-sort-ui', 'browser-browse-retirement-ui', 'browser-analytics-dashboard-ui',
     'browser-post-ingestion-page-ui', 'browser-post-ingestion-progress-ui', 'browser-post-ingestion-editor-ui', 'browser-post-publisher-ui', 'browser-post-ingestion-revision-ui', 'browser-topic-organization-ui', 'browser-organization-export-ui', 'browser-organization-deletion-ui', 'browser-ask-ai-retirement-ui', 'production-only-browser',
     'served-landing', 'data-integrity', 'backup-restore', 'diff-check', 'cleanup')
-$report = New-RegressionReport $work $steps ([ordered]@{ project = $project; database = 'MariaDB (compose.local.yaml)'; baseline = $BaselinePath })
+$report = New-RegressionReport $work $steps ([ordered]@{ project = $project; database = 'MariaDB (compose.local.yaml)'; baseline = $BaselinePath; browser = $Browser })
 $environment = @{
     COMPOSE_PROJECT_NAME = $project
     WORDPRESS_PRODUCTION_TEST_BIND = '127.0.0.1'
     WORDPRESS_PRODUCTION_TEST_PORT = ''
     WORDPRESS_SITE_URL = ''
     EHRMAN_MIGRATION_ISOLATED = '1'
+    EHRMAN_TEST_BROWSER = $Browser.ToLowerInvariant()
     # Enable the UI for mocked browser requests; outbound WordPress HTTP stays blocked.
     OPENAI_API_KEY = 'regression-placeholder-not-a-real-api-key'
     EHRMAN_DISCOVERY_POST_SOURCE = 'json'
@@ -138,9 +141,9 @@ try {
     Invoke-RegressionStep $report 'initial-installation' {
         & (Join-Path $PSScriptRoot 'verify-installation.ps1') -ComposeFile $compose -PythonExecutable $PythonExecutable -BaselinePath $baseline
     }
-    foreach ($browser in @('frontend-assets-ui', 'demo-navigation-ui', 'search-page-ui', 'browse-sort-ui', 'browse-retirement-ui', 'analytics-dashboard-ui', 'post-ingestion-page-ui', 'post-ingestion-progress-ui', 'post-ingestion-editor-ui', 'post-publisher-ui', 'post-ingestion-revision-ui', 'topic-organization-ui', 'organization-export-ui', 'organization-deletion-ui', 'ask-ai-retirement-ui')) {
-        Invoke-RegressionStep $report "browser-$browser" {
-            Invoke-RegressionCommand $NodeExecutable @("wordpress-production/tests/$browser.cjs")
+    foreach ($browserTest in @('frontend-assets-ui', 'demo-navigation-ui', 'search-page-ui', 'browse-sort-ui', 'browse-retirement-ui', 'analytics-dashboard-ui', 'post-ingestion-page-ui', 'post-ingestion-progress-ui', 'post-ingestion-editor-ui', 'post-publisher-ui', 'post-ingestion-revision-ui', 'topic-organization-ui', 'organization-export-ui', 'organization-deletion-ui', 'ask-ai-retirement-ui')) {
+        Invoke-RegressionStep $report "browser-$browserTest" {
+            Invoke-RegressionCommand $NodeExecutable @("wordpress-production/tests/$browserTest.cjs")
         }
     }
     Invoke-RegressionStep $report 'production-only-browser' {

@@ -2,11 +2,10 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { chromium } = require('../../node_modules/playwright-core');
-const { base, outputFor } = require('./browser-config.cjs');
+const { base, launchBrowser, outputFor } = require('./browser-config.cjs');
 
 (async () => {
-  const browser = await chromium.launch({ channel: 'msedge', headless: true });
+  const browser = await launchBrowser();
   const output = outputFor('browse-retirement-ui');
   fs.mkdirSync(output, { recursive: true });
   try {

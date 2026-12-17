@@ -2,15 +2,14 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { chromium } = require('../../node_modules/playwright-core');
 
-const { base, outputFor } = require('./browser-config.cjs');
+const { base, launchBrowser, outputFor } = require('./browser-config.cjs');
 const output = outputFor('ask-ai-retirement-ui');
 const productionOnly = process.argv.includes('--production-only');
 
 (async () => {
   fs.mkdirSync(output, { recursive: true });
-  const browser = await chromium.launch({ headless: true, channel: 'msedge' });
+  const browser = await launchBrowser();
   try {
     const context = await browser.newContext();
     const page = await context.newPage();

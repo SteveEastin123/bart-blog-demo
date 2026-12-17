@@ -11,13 +11,23 @@ module.exports = async function checkPublicPreview({ cli, output, browser, conte
   const errors = []; page.on('pageerror', error => errors.push(error.message));
   let id;
   const save = async (target = page, selector = '#save-post') => {
-    await Promise.all([target.waitForNavigation({ waitUntil: 'domcontentloaded', timeout: 60000 }), target.locator(selector).click()]);
+    const control = target.locator(selector);
+    await target.waitForLoadState('load');
+    await control.focus();
+    await Promise.all([target.waitForNavigation({ waitUntil: 'domcontentloaded', timeout: 60000 }), control.click()]);
     await target.locator('#ehrman-post-public-preview').waitFor();
   };
   const content = () => cli(['post', 'get', String(id), '--field=post_content']);
   const visibleWords = () => cli(['eval', `$c=get_post(${id})->post_content;$p=explode(EhrmanBlogDiscovery\\Post_Public_Preview_Content::START,$c)[0];echo str_word_count(wp_strip_all_tags($p));`]);
   const panel = page.locator('#ehrman-post-public-preview');
   const button = name => panel.getByRole('button', { name, exact: true });
+  const openCode = async () => {
+    // Bring the editor back into view before interacting with WordPress's sticky tabs.
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.waitForFunction(() => scrollY === 0 && window.tinymce?.get('content')?.initialized);
+    await page.locator('#content-html').click();
+    await page.locator('#content').waitFor({ state: 'visible' });
+  };
   const editContent = () => page.evaluate(() => {
     const e = tinymce.get('content'); return e && !e.isHidden() ? e.getContent() : document.getElementById('content').value;
   });
@@ -86,7 +96,7 @@ module.exports = async function checkPublicPreview({ cli, output, browser, conte
     const positions = await page.evaluate(() => ['#postdivrich', '#ehrman-post-transcript', '#ehrman-post-public-preview'].map(s => document.querySelector(s).getBoundingClientRect().toJSON()));
     assert(positions[0].bottom <= positions[1].top && positions[1].bottom <= positions[2].top, 'Transcript panel is not between Post and Public Preview Cutoff.');
     await page.locator('#title').fill('Public preview regression fixture');
-    await page.locator('#content-html').click();
+    await openCode();
     const article = `<p>${'Introduction '.repeat(60)}</p><p><strong>${'Discussion '.repeat(50)}</strong></p><p>${'Conclusion '.repeat(40)}</p>`;
     await page.locator('#content').fill(article); await save();
     assert(!content().includes('[standardcta]'), 'Save inserted codes without a button.');
@@ -128,37 +138,38 @@ module.exports = async function checkPublicPreview({ cli, output, browser, conte
     await checkHighlight(); await save(); assert.equal(visibleWords(), '40');
     for (const width of [1440, 390, 320]) {
       await page.setViewportSize({ width, height: 1100 });
+      // WordPress adjusts the sticky editor toolbar asynchronously after a resize.
+      await page.waitForFunction(() => document.documentElement.scrollWidth <= innerWidth + 2, null, { timeout: 5000 });
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2));
       await panel.scrollIntoViewIfNeeded();
       assert(await panel.evaluate(node => node.scrollWidth <= node.clientWidth + 1));
       await panel.screenshot({ path: path.join(output, `preview-controls-${width}.png`) });
     }
     await page.setViewportSize({ width: 1440, height: 1100 });
-    await page.locator('#content-html').click();
+    await openCode();
     const wrapped = await editContent();
     await page.locator('#content').fill('<p>Added opening words.</p>' + wrapped); await save();
     assert.equal(visibleWords(), '43', 'Routine editing recalculated the cutoff.');
     await action('Update Cutoff'); await save(); assert.equal(visibleWords(), '40');
     // A slow response may not overwrite edits made while the request was running.
-    let release; let started;
-    const waiting = new Promise(resolve => { started = resolve; });
+    let release;
+    const gate = new Promise(resolve => { release = resolve; });
+    const isPreview = request => request.postData()?.includes('action=ehrman_public_preview');
     const routeHandler = async route => {
-      if (!route.request().postData()?.includes('action=ehrman_public_preview')) return route.continue();
-      const response = await route.fetch();
-      await new Promise(resolve => { release = resolve; started(); });
-      await route.fulfill({ response });
+      if (isPreview(route.request())) await gate;
+      await route.continue();
     };
     await page.route('**/admin-ajax.php', routeHandler);
     try {
-      await button('Update Cutoff').click(); await waiting;
-      await page.locator('#content-html').click();
+      await Promise.all([page.waitForRequest(isPreview), button('Update Cutoff').click()]);
+      await openCode();
       await page.locator('#content').fill((await page.locator('#content').inputValue()) + '<p>Newer unsaved ending.</p>');
       const pendingUrl = page.url();
       await page.locator('#save-post').click(); assert.equal(page.url(), pendingUrl);
       release();
       await page.waitForFunction(() => document.querySelector('[data-preview-status]').textContent.startsWith('The article or preview settings changed.'));
       assert((await editContent()).includes('Newer unsaved ending.'), 'Stale response overwrote newer edits.');
-    } finally { if (release) release(); await page.unroute('**/admin-ajax.php', routeHandler); }
+    } finally { release(); await page.unroute('**/admin-ajax.php', routeHandler); }
     await save(page, '#publish');
     assert.equal(cli(['post', 'get', String(id), '--field=post_status']), 'publish', 'Missing MemberPress blocked publication.');
     assert(await warning.isVisible(), 'Published cutoff lost its availability warning.');

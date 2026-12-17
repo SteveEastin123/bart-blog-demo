@@ -3,8 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
-const { chromium } = require('../../node_modules/playwright-core');
-const { base, outputFor, composeFile } = require('./browser-config.cjs');
+const { base, launchBrowser, outputFor, composeFile } = require('./browser-config.cjs');
 const root = path.resolve(__dirname, '../..');
 const docker = args => execFileSync('docker', ['compose', '-f', composeFile, 'exec', '-T', 'wordpress', ...args], { cwd: root, encoding: 'utf8' }).trim();
 const cli = args => docker(['wp', ...args, '--allow-root']);
@@ -188,7 +187,7 @@ async function checkOrganization(subjectAreas) {
   const baseline = JSON.parse(cli(['eval', 'echo wp_json_encode(EhrmanBlogDiscovery\\Database::counts());']));
   const cache = JSON.parse(cli(['eval', 'echo wp_json_encode(get_option("ehrman_discovery_ai_cache_version", false));']));
   const categories = JSON.parse(cli(['eval', 'echo wp_json_encode((new EhrmanBlogDiscovery\\Topic_Organization_Service())->categories());']));
-  const browser = await chromium.launch({ channel: 'msedge', headless: true });
+  const browser = await launchBrowser();
   // Avoid WordPress core view-transition errors during rapid headless navigation.
   const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, reducedMotion: 'reduce' });
   const page = await context.newPage();
@@ -201,6 +200,7 @@ async function checkOrganization(subjectAreas) {
   try {
     const credentials = docker(['printenv', 'WORDPRESS_ADMIN_USER', 'WORDPRESS_ADMIN_PASSWORD']).split(/\r?\n/);
     await page.goto(base + '/wp-login.php');
+    await page.waitForFunction(() => document.activeElement?.id === 'user_login');
     await page.locator('#user_login').fill(credentials[0]);
     await page.locator('#user_pass').fill(credentials[1]);
     credentials.fill('');
@@ -385,6 +385,7 @@ async function checkOrganization(subjectAreas) {
     }
     await page.locator('#ebd-find-topic').fill(name);
     await page.locator('#ebd-find-topic').press('Enter');
+    await page.waitForURL(destination => destination.searchParams.get('s') === name);
     assert.equal(await page.locator('.ehrman-organization__topics tbody tr').count(), 1);
     assert.match(await page.locator('.ehrman-organization__topics tbody').innerText(), new RegExp(name));
     await page.getByRole('link', { name: 'Add ' + singular, exact: true }).click();
@@ -401,6 +402,7 @@ async function checkOrganization(subjectAreas) {
     await native.goto(url);
     await native.locator('#ebd-find-topic').fill('paul');
     await native.getByRole('button', { name: 'Search ' + plural, exact: true }).click();
+    await native.waitForURL(destination => destination.searchParams.get('s') === 'paul');
     assert.equal(new URL(native.url()).searchParams.get('s'), 'paul');
     assert(await native.locator('.ehrman-organization__topics tbody tr').count() > 0, 'No-JS search failed');
     await native.goto(url + '&action=new');
@@ -421,9 +423,10 @@ async function checkOrganization(subjectAreas) {
     assert.equal(await native.locator('.ehrman-organization__topics').count(), 0);
     await native.locator('#ebd-find-topic').fill(name);
     await native.getByRole('button', { name: 'Search ' + plural, exact: true }).click();
+    await native.waitForURL(destination => destination.searchParams.get('s') === name);
     assert.equal(await native.locator('.ehrman-organization__topics tbody tr').count(), subjectAreas ? 2 : 1);
     await native.locator('.ehrman-organization__topics tbody tr').filter({ has: native.getByRole('cell', { name, exact: true }) }).getByRole('link', { name: 'Edit Relationships', exact: true }).click();
-    assert(await native.locator('#ebd-topic-categories').isVisible(), 'Native fallback is unavailable');
+    await native.locator('#ebd-topic-categories').waitFor({ state: 'visible' });
     await native.locator('#ebd-topic-categories').selectOption([String(categories[0].id)]);
     await native.getByRole('button', { name: 'Save Category Links', exact: true }).click();
     await native.locator('.notice-success').waitFor();
@@ -458,7 +461,7 @@ async function checkCategories() {
   const topics = JSON.parse(cli(['eval', 'echo wp_json_encode(array_values(array_filter((new EhrmanBlogDiscovery\\Topic_Organization_Service())->topics(), array(EhrmanBlogDiscovery\\Topic_Organization_Service::class,"editable"))));']));
   const read = id => JSON.parse(cli(['eval', `echo wp_json_encode((new EhrmanBlogDiscovery\\Category_Organization_Service())->category(${id}));`]));
   const allCategories = JSON.parse(cli(['eval', 'echo wp_json_encode((new EhrmanBlogDiscovery\\Category_Organization_Service())->categories());']));
-  const browser = await chromium.launch({ channel: 'msedge', headless: true });
+  const browser = await launchBrowser();
   const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, reducedMotion: 'reduce' });
   const page = await context.newPage();
   const errors = [];
@@ -480,6 +483,7 @@ async function checkCategories() {
   try {
     const credentials = docker(['printenv', 'WORDPRESS_ADMIN_USER', 'WORDPRESS_ADMIN_PASSWORD']).split(/\r?\n/);
     await page.goto(base + '/wp-login.php');
+    await page.waitForFunction(() => document.activeElement?.id === 'user_login');
     await page.locator('#user_login').fill(credentials[0]);
     await page.locator('#user_pass').fill(credentials[1]);
     credentials.fill('');

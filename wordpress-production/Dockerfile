@@ -86,6 +86,8 @@ COPY --chown=www-data:www-data wordpress-production/tests/post-publishing-flow.p
     /opt/ehrman-tests/post-publishing-flow.php
 COPY --chown=www-data:www-data wordpress-production/tests/ask-ai-cleanup-tests.php \
     /opt/ehrman-tests/ask-ai-cleanup-tests.php
+COPY --chown=www-data:www-data wordpress-production/tests/api-failure-fixtures.php \
+    /opt/ehrman-tests/api-failure-fixtures.php
 COPY --chown=www-data:www-data wordpress-production/tests/analytics-dashboard-tests.php \
     /opt/ehrman-tests/analytics-dashboard-tests.php
 COPY --chown=www-data:www-data wordpress-production/tests/metadata-cost-tests.php \

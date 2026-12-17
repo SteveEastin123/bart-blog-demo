@@ -3,8 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
-const { chromium } = require('../../node_modules/playwright-core');
-const { base, outputFor, composeFile } = require('./browser-config.cjs');
+const { base, launchBrowser, outputFor, composeFile } = require('./browser-config.cjs');
 const root = path.resolve(__dirname, '../..');
 const output = outputFor('post-ingestion-progress-ui');
 const url = base + '/wp-admin/admin.php?page=ehrman-post-ingestion';
@@ -17,7 +16,7 @@ const cli = args => docker(['wp', ...args, '--allow-root']);
   assert(Number.isInteger(authorId) && authorId > 0);
   const approvalEnabled = cli(['eval', 'echo EhrmanBlogDiscovery\\Post_Ingestion_Service::database_is_authoritative() ? "1" : "0";']) === '1';
   fs.mkdirSync(output, { recursive: true });
-  const browser = await chromium.launch({ channel: 'msedge', headless: true });
+  const browser = await launchBrowser();
   // Exercise redirects and mocked deadlines without WordPress core navigation animations.
   const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, reducedMotion: 'reduce' });
   const page = await context.newPage();

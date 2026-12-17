@@ -2,14 +2,13 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { chromium } = require('../../node_modules/playwright-core');
-const { base, outputFor } = require('./browser-config.cjs');
+const { base, launchBrowser, outputFor } = require('./browser-config.cjs');
 const output = outputFor('browse-sort-ui');
 const key = 'ebd.browseTopicSort';
 
 (async () => {
   fs.mkdirSync(output, { recursive: true });
-  const browser = await chromium.launch({ channel: 'msedge', headless: true });
+  const browser = await launchBrowser();
   const errors = [];
   let apiCalls = 0;
   try {
@@ -17,13 +16,19 @@ const key = 'ebd.browseTopicSort';
     await context.route('**/wp-json/**', route => { apiCalls++; return route.abort(); });
     const page = await context.newPage();
     page.on('pageerror', error => errors.push(error.message));
+    // A navigation can commit before Firefox finishes loading the next page.
+    // Wait for the destination before inspecting the list or resizing the tab.
+    const follow = async link => {
+      const destination = await link.evaluate(a => a.href);
+      await Promise.all([link.page().waitForURL(destination, { waitUntil: 'load' }), link.click()]);
+    };
     const targets = [];
     for (const number of [1, 2]) {
       await page.goto(`${base}/browse-topics-${number}/`);
       targets.push({ name: `browse-${number}-subjects`, url: page.url(), level: 'subjects' });
-      await page.locator('main a[href*="ebd_subject="]').first().click();
+      await follow(page.locator('main a[href*="ebd_subject="]').first());
       targets.push({ name: `browse-${number}-categories`, url: page.url(), level: 'categories' });
-      await page.locator('main a[href*="ebd_category="]').first().click();
+      await follow(page.locator('main a[href*="ebd_category="]').first());
       targets.push({ name: `browse-${number}-topics`, url: page.url(), level: 'topics' });
     }
     const readItems = target => target.locator('[data-ebd-browse-list] > li').evaluateAll(items => items.map(item => ({
@@ -60,7 +65,7 @@ const key = 'ebd.browseTopicSort';
         assert(await page.locator('.ebd-item-description').first().isVisible());
         await page.screenshot({ path: path.join(output, `${name}-posts-${width}.png`), fullPage: true });
         assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2));
-        await page.locator('[data-ebd-browse-list] a').first().click();
+        await follow(page.locator('[data-ebd-browse-list] a').first());
         if (level === 'topics') {
           assert.equal(await page.locator('[data-ebd-browse-sort]').count(), 0);
           assert.equal(await page.locator('[data-ebd-results]').count(), 1);
@@ -108,7 +113,7 @@ const key = 'ebd.browseTopicSort';
       await plainPage.goto(url);
       assert.deepEqual(await readItems(plainPage), mostPosts(alphabeticalByUrl.get(url)));
       assert(!(await plainPage.locator('[data-ebd-browse-sort-control]').isVisible()));
-      await plainPage.locator('[data-ebd-browse-list] a').first().click();
+      await follow(plainPage.locator('[data-ebd-browse-list] a').first());
       assert.equal(await plainPage.locator(level === 'topics' ? '[data-ebd-results]' : '[data-ebd-browse-list]').count(), 1);
     }
     await plain.close();
