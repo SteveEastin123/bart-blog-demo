@@ -13,8 +13,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 $page_id = (int) get_option( 'ehrman_discovery_page_ask_ai', 0 );
 $assert( $page_id > 0, 'The managed Ask AI page is missing.' );
-$assert_same( 'Ask AI', get_the_title( $page_id ), 'The managed page retained a numbered title.' );
-$assert_same( home_url( '/ask-ai/' ), get_permalink( $page_id ), 'The canonical Ask AI URL is incorrect.' );
 $original_post = $GLOBALS['post'] ?? null;
 $new_page = static function ( string $slug, string $shortcode ): int {
 	$result = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Old search title', 'post_name' => $slug, 'post_content' => wp_slash( "Reader's introduction. " . $shortcode . ' Additional content.' ) ), true );
@@ -59,6 +57,7 @@ foreach ( array( 'fresh', 'legacy-only', 'both', 'stale-option', 'unrelated-cano
 		$managed = get_post( $managed_id );
 		$assert( $managed instanceof WP_Post && 'ask-ai' === $managed->post_name, 'Upgrade did not create the canonical page: ' . $scenario );
 		$assert_same( 'Ask AI', $managed->post_title, 'Upgrade did not rename the title.' );
+		$assert_same( home_url( '/ask-ai/' ), get_permalink( $managed_id ), 'Default Ask AI URL is incorrect.' );
 		$assert_same( 'publish', $managed->post_status, 'Upgrade lost the published page.' );
 		$assert( has_shortcode( $managed->post_content, 'ehrman_ask_ai' ), 'Upgrade did not install the canonical shortcode.' );
 		if ( $legacy_id > 0 ) {

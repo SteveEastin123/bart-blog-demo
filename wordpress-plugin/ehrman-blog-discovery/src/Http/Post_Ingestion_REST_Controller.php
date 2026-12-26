@@ -50,7 +50,7 @@ final class Post_Ingestion_REST_Controller {
 	}
 
 	/**
-	 * Requires an administrator who can edit the selected post.
+	 * Requires a publisher who can edit the selected post.
 	 *
 	 * WordPress cookie authentication also requires the standard REST nonce.
 	 *
@@ -59,7 +59,7 @@ final class Post_Ingestion_REST_Controller {
 	 */
 	public static function permission( WP_REST_Request $request ) {
 		$post_id = self::request_post_id( $request );
-		if ( ! current_user_can( 'manage_options' ) || ! current_user_can( 'edit_post', $post_id ) ) {
+		if ( ! Post_Ingestion_Access::can_manage( $post_id ) ) {
 			return new WP_Error(
 				'ehrman_ingestion_forbidden',
 				__( 'You are not allowed to manage search metadata for this post.', 'ehrman-blog-discovery' ),

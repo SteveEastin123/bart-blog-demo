@@ -38,12 +38,22 @@ $search_page_dom = static function ( string $html ): DOMXPath {
 };
 add_filter( 'pre_http_request', $search_page_block_http );
 try {
-	$_SERVER['REQUEST_URI'] = '/keyword-search/?ebd_keyword%5B%5D=Paul&ebd_term_mode%5B%5D=topic&ebd_sort=newest&ebd_page=5';
+	$keyword_url  = $search_page_urls['keyword_search'];
+	$browse_url   = $search_page_urls['browse_topics'];
+	$keyword_path = wp_parse_url( $keyword_url, PHP_URL_PATH );
+	$dom = $search_page_dom( do_shortcode( '[ehrman_ask_ai]' ) );
+	$assert_same( $search_page_urls['ask_ai'], $dom->evaluate( 'string(//form[@data-ebd-semantic-form]/@action)' ), 'Ask AI submits to the wrong page.' );
+	$dom = $search_page_dom( do_shortcode( '[ehrman_keyword_search]' ) );
+	$assert_same( $keyword_url, $dom->evaluate( 'string(//form[@data-ebd-search-form]/@action)' ), 'Keyword Search submits to the wrong page.' );
+	$dom = $search_page_dom( do_shortcode( '[ehrman_browse_topics]' ) );
+	$subject_url = $dom->evaluate( 'string((//ul[@data-ebd-browse-list]/li/a)[1]/@href)' );
+	$assert_same( $browse_url, remove_query_arg( 'ebd_subject', $subject_url ), 'Subject links point to the wrong Browse Topics page.' );
+	$_SERVER['REQUEST_URI'] = $keyword_path . '?ebd_keyword%5B%5D=Paul&ebd_term_mode%5B%5D=topic&ebd_sort=newest&ebd_page=5';
 	$all_terms = array( 'Paul', 'Jesus', 'Luke', 'Atonement' );
 	foreach ( range( 0, 4 ) as $size ) {
 		$terms = array_slice( $all_terms, 0, $size );
 		foreach ( array( 'ranked', 'newest', 'oldest', 'invalid' ) as $sort ) {
-			$dom = $search_page_dom( $search_page_render( 'search_panel', array( $terms, array(), $sort, true, '/keyword-search/' ) ) );
+			$dom = $search_page_dom( $search_page_render( 'search_panel', array( $terms, array(), $sort, true, $keyword_url ) ) );
 			$assert_same( $size, $dom->query( '//input[@name="ebd_keyword[]"]' )->length, 'Selected term count changed.' );
 			$assert_same( $size, $dom->query( '//input[@name="ebd_term_mode[]"]' )->length, 'Selected terms lost their modes.' );
 			$assert_same( max( 0, 3 - $size ), $dom->query( '//span[@class="ebd-keyword-slot ebd-keyword-empty"]' )->length, 'Empty term slots changed.' );
@@ -126,6 +136,7 @@ try {
 		$assert_same( $page_number === 5 ? 2 : 1, $dom->query( '//*[@class="ebd-pagination-ellipsis"]' )->length, 'Pagination gaps changed.' );
 		foreach ( $dom->query( '//nav//a' ) as $link ) {
 			$href = $link->getAttribute( 'href' );
+			$assert_same( $keyword_path, wp_parse_url( $href, PHP_URL_PATH ), 'Pagination left the Keyword Search page.' );
 			parse_str( (string) wp_parse_url( $href, PHP_URL_QUERY ), $query );
 			$assert_same( array( 'Paul' ), $query['ebd_keyword'], 'Pagination lost search terms.' );
 			$assert_same( array( 'topic' ), $query['ebd_term_mode'], 'Pagination lost term modes.' );
@@ -134,12 +145,12 @@ try {
 		}
 	}
 	foreach ( array( '', 'missing-category' ) as $category ) {
-		$dom = $search_page_dom( $search_page_render( 'render_keyword_search', array( array(), array(), 'ranked', 1, $category, '/keyword-search/' ) ) );
+		$dom = $search_page_dom( $search_page_render( 'render_keyword_search', array( array(), array(), 'ranked', 1, $category, $keyword_url ) ) );
 		$assert_same( '', trim( $dom->evaluate( 'string(//*[@data-ebd-results])' ) ), 'Initial search unexpectedly shows results.' );
 		$assert_same( '', $dom->evaluate( 'string(//*[@data-ebd-category]/@value)' ), 'Invalid page category was not cleared.' );
 	}
 	$expected = ( new Search_Service() )->search( array( 'Textual Variants' ), 'ranked', '', '', 2, Search_Service::POSTS_PER_PAGE, array( 'topic' ) );
-	$dom = $search_page_dom( $search_page_render( 'render_keyword_search', array( array( 'Textual Variants' ), array( 'topic' ), 'ranked', 2, '', '/keyword-search/' ) ) );
+	$dom = $search_page_dom( $search_page_render( 'render_keyword_search', array( array( 'Textual Variants' ), array( 'topic' ), 'ranked', 2, '', $keyword_url ) ) );
 	$actual_titles = array();
 	foreach ( $dom->query( '//a[@class="ebd-post-title"]' ) as $link ) {
 		$actual_titles[] = $link->textContent;
@@ -151,7 +162,7 @@ try {
 		new Search_Service(),
 		new Discovery_Markup(),
 		$renderer,
-		static fn( array $args = array() ): string => add_query_arg( $args, '/browse-topics/' )
+		static fn( array $args = array() ): string => add_query_arg( $args, $browse_url )
 	);
 	$assert_browse_list = static function ( string $html, array $records, string $parameter, array $context = array() ) use ( $search_page_dom, $assert_same ): void {
 		usort( $records, static fn( array $a, array $b ): int => strnatcasecmp( $a['name'], $b['name'] ) );

@@ -23,7 +23,7 @@
           ["<a href=\"#settings\"><b><u>Blog Search > Settings</u></b></a>","Set publishing defaults, choose which editor panels open, and control deletion."],
           ["<a href=\"#system-status\"><b><u>Blog Search > Guide &amp; System Info</u></b></a>","Read or download this guide and check system information."]
         ]},
-        {"type": "p", "text": "Use your WordPress account to sign in to these management screens. If a menu or action is unavailable, ask your site administrator."},
+        {"type": "p", "text": "<b>WordPress roles:</b> Authors can publish and manage metadata for their own posts. Editors can also work on other writers' posts. Only Administrators see Manage Topics, AI Analytics, Settings and Guide &amp; System Info."},
         {"type": "note", "text": "Screenshots use a demonstration site. Your theme, available controls, and report totals may differ."}
       ]
     },
@@ -32,7 +32,7 @@
       "intro": "Open Posts > Add Post. On a desktop, the article is in the main column and Publish is in the right sidebar. On a smaller screen the panes may stack.",
       "blocks": [
         {"type": "h2", "text": "Title, Author, and Post"},
-        {"type": "p", "text": "Enter the <b>Title</b> readers will see, select the WordPress <b>Author</b>, and write or paste the article in <b>Post</b>."},
+        {"type": "p", "text": "Fill in <b>Title</b> and <b>Post</b>. Check <b>Author</b> if shown. Otherwise, WordPress uses your account."},
         {"type": "image", "file": "editor-map.png", "height": 210, "caption": "The article on the left and the Publish pane on the right."},
         {"type": "h2", "text": "Add Media (optional)"},
         {"type": "p", "text": "If you want to include an image, audio, or video in your post, place the cursor where you want it to appear and select <b>Add Media</b>. Choose <b>Upload files</b>, <b>Media Library</b>, or <b>Insert from URL</b>, then select <b>Insert into post</b>."},
@@ -162,7 +162,7 @@
         ]},
         {"type": "h2", "text": "Changing approved metadata"},
         {"type": "p", "text": "Open the approved record and use <b>Edit Metadata</b> to revise it, or <b>Regenerate Metadata</b> for a fresh proposal. Review and select <b>Approve Changes</b>. The previous live metadata remains in use until the revision is approved."},
-        {"type": "note", "text": "Updating the article does not automatically regenerate its metadata. Save or update the article first. If the plugin reports that the source changed, regenerate from the saved post. An imported record without an editable local WordPress post may be view-only; ask your administrator."}
+        {"type": "note", "text": "Updating an article does not regenerate metadata. Save the article first, then regenerate if the source changed. If an imported article is missing, ask an administrator to check its WordPress link. Only administrators see unlinked records."}
       ]
     },
     {

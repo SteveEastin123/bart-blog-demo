@@ -45,7 +45,7 @@ final class Post_Metadata_Text {
 				'show_in_rest'      => false,
 				'revisions_enabled' => true,
 				'sanitize_callback' => 'sanitize_textarea_field',
-				'auth_callback'     => static fn( $allowed, $key, $id ): bool => current_user_can( 'manage_options' ) && current_user_can( 'edit_post', Database::integer( $id ) ),
+				'auth_callback'     => static fn( $allowed, $key, $id ): bool => Post_Ingestion_Access::can_manage( Database::integer( $id ) ),
 			)
 		);
 	}
@@ -162,7 +162,7 @@ final class Post_Metadata_Text {
 	/** Shows the fallback when JavaScript is unavailable or the server rejected publication. */
 	public static function notice(): void {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only warning with no submitted values rendered.
-		if ( isset( $_GET['ehrman_needs_text'] ) && current_user_can( 'manage_options' ) ) {
+		if ( isset( $_GET['ehrman_needs_text'] ) && current_user_can( Post_Ingestion_Access::CAPABILITY ) ) {
 			echo '<div class="notice notice-warning"><p>' . esc_html__( 'Post saved as a draft, not published. Automatic metadata requires article text or a transcript. Add text or choose Manual before publishing.', 'ehrman-blog-discovery' ) . '</p></div>';
 		}
 	}

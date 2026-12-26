@@ -1,6 +1,6 @@
 <?php
 /**
- * Protected actions for the administrator Post Metadata page.
+ * Protected actions for the Post Metadata page.
  *
  * @package EhrmanBlogDiscovery
  */
@@ -44,7 +44,7 @@ final class Post_Ingestion_Admin_Actions {
 			self::authorize( 'ehrman_ingestion_reanalyze' );
 			$draft = self::selected_draft();
 			$post  = Post_Ingestion_Post_Source::published_post( $draft );
-			if ( is_wp_error( $post ) || null === $post || ! current_user_can( 'edit_post', $post->ID ) ) {
+			if ( is_wp_error( $post ) || null === $post || ! Post_Ingestion_Access::can_manage( $post->ID ) ) {
 				self::redirect_with_notice( Database::integer( $draft['id'] ), false, __( 'Regeneration requires an editable, published WordPress post.', 'ehrman-blog-discovery' ) );
 			}
 			return array(
@@ -72,7 +72,7 @@ final class Post_Ingestion_Admin_Actions {
 		self::authorize( 'ehrman_ingestion_create_metadata' );
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Nonce checked above; absint validates the trusted identifier, never submitted post content.
 		$post_id = isset( $_POST['post_id'] ) ? absint( Database::text( wp_unslash( $_POST['post_id'] ) ) ) : 0;
-		if ( ! current_user_can( 'edit_post', $post_id ) ) {
+		if ( ! Post_Ingestion_Access::can_manage( $post_id ) ) {
 			wp_die( esc_html__( 'You are not allowed to manage search metadata for this post.', 'ehrman-blog-discovery' ), '', array( 'response' => 403 ) );
 		}
 		$post = Post_Ingestion_Post_Source::published_post( array( 'wordpress_post_id' => $post_id ) );
@@ -99,18 +99,14 @@ final class Post_Ingestion_Admin_Actions {
 	/** Handles proposal revisions or final approval. */
 	public static function handle_proposal(): void {
 		self::authorize( 'ehrman_ingestion_proposal' );
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Nonce verified above; Database::text normalizes the value before absint validates it.
-		$draft_id = isset( $_POST['draft_id'] ) ? absint( Database::text( wp_unslash( $_POST['draft_id'] ) ) ) : 0;
+		$draft    = self::authorized_draft();
+		$draft_id = Database::integer( $draft['id'] );
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Nonce verified above; Database::text normalizes the value before sanitize_key validates it.
 		$intent   = isset( $_POST['ingestion_intent'] ) ? sanitize_key( Database::text( wp_unslash( $_POST['ingestion_intent'] ) ) ) : 'save';
 		$service  = new Post_Ingestion_Service();
 		$input    = self::posted_values();
 		$revision = Database::text( $input['revision'] ?? null );
-		$draft    = $service->draft( $draft_id );
-		if ( null === $draft ) {
-			self::redirect_with_notice( 0, false, __( 'The pending ingestion draft was not found.', 'ehrman-blog-discovery' ) );
-		}
-		$input = Post_Ingestion_Review_Workflow::review_input( $draft, $input );
+		$input    = Post_Ingestion_Review_Workflow::review_input( $draft, $input );
 		if ( is_wp_error( $input ) ) {
 			self::redirect_with_notice( $draft_id, false, $input->get_error_message() );
 		}
@@ -160,14 +156,28 @@ final class Post_Ingestion_Admin_Actions {
 	}
 
 	/**
+	 * Resolve ownership from the stored draft, never a submitted post ID.
+	 *
+	 * @return array<string,mixed> Authorized draft.
+	 */
+	private static function authorized_draft(): array {
+		$input = self::posted_values();
+		$draft = ( new Post_Ingestion_Service() )->draft( absint( Database::text( $input['draft_id'] ?? null ) ) );
+		if ( null === $draft || ! Post_Ingestion_Access::can_access_record( $draft ) ) {
+			wp_die( esc_html__( 'You are not allowed to manage search metadata for this post.', 'ehrman-blog-discovery' ), '', array( 'response' => 403 ) );
+		}
+		return $draft;
+	}
+
+	/**
 	 * Validates the submitted record and revision token.
 	 *
 	 * @return array<string,mixed> Selected record.
 	 */
 	private static function selected_draft(): array {
 		$input = self::posted_values();
-		$draft = ( new Post_Ingestion_Service() )->draft( absint( Database::text( $input['draft_id'] ?? null ) ) );
-		if ( null === $draft || ! hash_equals( Post_Ingestion_Review_Workflow::revision( $draft ), Database::text( $input['revision'] ?? null ) ) ) {
+		$draft = self::authorized_draft();
+		if ( ! hash_equals( Post_Ingestion_Review_Workflow::revision( $draft ), Database::text( $input['revision'] ?? null ) ) ) {
 			self::redirect_with_notice( Database::integer( $draft['id'] ?? null ), false, __( 'The metadata record changed. Reload it before continuing.', 'ehrman-blog-discovery' ) );
 		}
 		return $draft;
@@ -176,8 +186,7 @@ final class Post_Ingestion_Admin_Actions {
 	/** Handles a vector-generation retry. */
 	public static function handle_retry_embedding(): void {
 		self::authorize( 'ehrman_ingestion_retry_embedding' );
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Nonce verified above; Database::text normalizes the value before absint validates it.
-		$draft_id = isset( $_POST['draft_id'] ) ? absint( Database::text( wp_unslash( $_POST['draft_id'] ) ) ) : 0;
+		$draft_id = Database::integer( self::authorized_draft()['id'] );
 		$result   = ( new Post_Ingestion_Service() )->retry_embedding( $draft_id );
 		if ( is_wp_error( $result ) ) {
 			self::redirect_with_notice( $draft_id, false, $result->get_error_message() );
@@ -199,13 +208,13 @@ final class Post_Ingestion_Admin_Actions {
 	}
 
 	/**
-	 * Verifies administrator capability and a request-specific nonce.
+	 * Verifies publisher capability and a request-specific nonce.
 	 *
 	 * @param string $nonce_action Nonce action name.
 	 */
 	private static function authorize( string $nonce_action ): void {
-		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'You are not allowed to manage post ingestion.', 'ehrman-blog-discovery' ) );
+		if ( ! current_user_can( Post_Ingestion_Access::CAPABILITY ) ) {
+			wp_die( esc_html__( 'You are not allowed to manage post ingestion.', 'ehrman-blog-discovery' ), '', array( 'response' => 403 ) );
 		}
 		check_admin_referer( $nonce_action );
 	}
@@ -240,7 +249,7 @@ final class Post_Ingestion_Admin_Actions {
 		exit;
 	}
 
-	/** Returns the current administrator's notice key. */
+	/** Returns the current publisher's notice key. */
 	public static function notice_key(): string {
 		return 'ehrman_ingestion_notice_' . get_current_user_id();
 	}

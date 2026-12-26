@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "archiveRoot": "ehrman-discovery-developer-tests",
   "files": {
-    "README.md": "developer-tests/README.md",
+    "README.md": "developer-tests/HANDOFF.md",
     "capture.php": "developer-tests/capture.php",
     "run-regressions.php": "developer-tests/run-regressions.php",
     "compare.py": "developer-tests/compare.py",

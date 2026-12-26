@@ -14,16 +14,16 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-/** Keeps unapproved search metadata visible until an administrator resolves it. */
+/** Keeps unapproved search metadata visible to the publishers who can review it. */
 final class Post_Ingestion_Admin_Status {
 	private const COLUMN = 'ehrman_search_metadata';
 
 	/**
 	 * Cached number of proposals awaiting review.
 	 *
-	 * @var int|null
+	 * @var array<int,int> Counts keyed by current user.
 	 */
-	private static ?int $review_count = null;
+	private static array $review_counts = array();
 
 	/**
 	 * Cached ingestion records for the posts on the current list screen.
@@ -59,7 +59,7 @@ final class Post_Ingestion_Admin_Status {
 
 	/** Shows a persistent notice while proposals require review or approval. */
 	public static function render_review_notice(): void {
-		if ( ! current_user_can( 'manage_options' ) ) {
+		if ( ! current_user_can( Post_Ingestion_Access::CAPABILITY ) ) {
 			return;
 		}
 		$screen = get_current_screen();
@@ -89,7 +89,7 @@ final class Post_Ingestion_Admin_Status {
 	 * @return array<string,string> Updated columns.
 	 */
 	public static function add_post_column( array $columns ): array {
-		if ( ! current_user_can( 'manage_options' ) ) {
+		if ( ! current_user_can( Post_Ingestion_Access::CAPABILITY ) ) {
 			return $columns;
 		}
 		$updated = array();
@@ -112,7 +112,7 @@ final class Post_Ingestion_Admin_Status {
 	 * @param int    $post_id WordPress post identifier.
 	 */
 	public static function render_post_column( string $column, int $post_id ): void {
-		if ( self::COLUMN !== $column || ! current_user_can( 'manage_options' ) ) {
+		if ( self::COLUMN !== $column || ! Post_Ingestion_Access::can_manage( $post_id ) ) {
 			return;
 		}
 		$records = self::records_for_current_list( $post_id );
@@ -137,10 +137,12 @@ final class Post_Ingestion_Admin_Status {
 
 	/** Returns the cached number of proposals awaiting review. */
 	private static function review_count(): int {
-		if ( null === self::$review_count ) {
-			self::$review_count = current_user_can( 'manage_options' ) ? ( new Post_Ingestion_Service() )->review_count() : 0;
+		if ( ! current_user_can( Post_Ingestion_Access::CAPABILITY ) ) {
+			return 0;
 		}
-		return self::$review_count;
+		$user_id = get_current_user_id();
+
+		return self::$review_counts[ $user_id ] ??= ( new Post_Ingestion_Service() )->review_count();
 	}
 
 	/**
@@ -167,7 +169,7 @@ final class Post_Ingestion_Admin_Status {
 	}
 
 	/**
-	 * Returns the administrator-facing workflow label for one ingestion record.
+	 * Returns the publisher-facing workflow label for one ingestion record.
 	 *
 	 * @param int                 $post_id WordPress post identifier.
 	 * @param array<string,mixed> $record  Ingestion record.

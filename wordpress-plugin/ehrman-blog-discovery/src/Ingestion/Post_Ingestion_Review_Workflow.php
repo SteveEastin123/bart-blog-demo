@@ -1,6 +1,6 @@
 <?php
 /**
- * Administrator review and approval of post-ingestion proposals.
+ * Publisher review and approval of post-ingestion proposals.
  *
  * @package EhrmanBlogDiscovery
  */
@@ -67,7 +67,7 @@ final class Post_Ingestion_Review_Workflow {
 	}
 
 	/**
-	 * Stores administrator revisions without modifying the live index.
+	 * Stores publisher revisions without modifying the live index.
 	 *
 	 * @param int                 $draft_id Draft identifier.
 	 * @param array<string,mixed> $input    Revised proposal fields.

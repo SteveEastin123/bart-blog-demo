@@ -171,7 +171,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit( 1 ); }
 			$id = $create( 'automatic' ); $publish( $id ); $before = $calls;
 			if ( 'json' === $guard ) putenv( 'EHRMAN_DISCOVERY_POST_SOURCE=json' );
 			if ( 'revoked-mode' === $guard ) update_post_meta( $id, Publishing::META, 'manual' );
-			if ( 'revoked-permission' === $guard ) ( new WP_User( $user_id ) )->set_role( 'editor' );
+			if ( 'revoked-permission' === $guard ) ( new WP_User( $user_id ) )->set_role( 'contributor' );
 			if ( 'missing-key' === $guard ) putenv( 'OPENAI_API_KEY=' );
 			if ( 'changed-before-start' === $guard ) wp_update_post( array( 'ID' => $id, 'post_title' => 'Edited before the job started' ) );
 			if ( 'content-changed-before-start' === $guard ) wp_update_post( array( 'ID' => $id, 'post_content' => '<p>Substantively changed before generation.</p>' ) );
@@ -183,7 +183,8 @@ if ( ! defined( 'ABSPATH' ) ) { exit( 1 ); }
 			putenv( 'EHRMAN_DISCOVERY_POST_SOURCE=mysql' ); putenv( 'OPENAI_API_KEY=automatic-placeholder-key' );
 		}
 
-		// A scheduled post retains its administrator's authorization without a logged-in cron user.
+		// A scheduled post retains its author's authorization without a logged-in cron user.
+		( new WP_User( $user_id ) )->set_role( 'author' ); wp_set_current_user( 0 ); wp_set_current_user( $user_id );
 		foreach ( array( false, true ) as $restore ) {
 			$id = $create( 'automatic' );
 			$date = gmdate( 'Y-m-d H:i:s', time() + DAY_IN_SECONDS );
@@ -203,6 +204,14 @@ if ( ! defined( 'ABSPATH' ) ) { exit( 1 ); }
 			$result = $process( $id ); $assert_same( 'approved', $result['status'], 'Scheduled automatic approval failed.' );
 			wp_set_current_user( $user_id );
 		}
+
+		$id = $create( 'automatic' ); $publish( $id ); $before = $calls;
+		$other = (int) get_users( array( 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ) )[0];
+		wp_set_current_user( $other ); wp_update_post( array( 'ID' => $id, 'post_author' => $other ) );
+		$result = $process( $id );
+		$assert_same( $before, $calls, 'A reassigned post used its previous author authorization.' );
+		$assert( 'approved' !== $result['status'], 'Previous author automatically approved a reassigned post.' );
+		( new WP_User( $user_id ) )->set_role( 'administrator' ); wp_set_current_user( $user_id );
 
 		// Stalled queue jobs remain visible and can be recovered through manual generation.
 		$id = $create( 'automatic' ); $publish( $id ); $draft = $service->latest_for_post( $id );
@@ -286,11 +295,14 @@ if ( ! defined( 'ABSPATH' ) ) { exit( 1 ); }
 		$assert_same( null, $service->latest_for_post( $id ), 'Manual override queued work under the installation default.' );
 
 		$id = $create();
-		( new WP_User( $user_id ) )->set_role( 'editor' ); wp_set_current_user( 0 ); wp_set_current_user( $user_id );
+		( new WP_User( $user_id ) )->set_role( 'contributor' ); wp_set_current_user( 0 ); wp_set_current_user( $user_id );
 		$request = new WP_REST_Request( 'POST', '/wp/v2/posts/' . $id );
 		$request->set_body_params( array( 'meta' => array( Publishing::META => 'automatic' ) ) );
-		$assert_same( 403, rest_get_server()->dispatch( $request )->get_status(), 'Nonadministrator changed the automatic publishing preference.' );
+		$assert_same( 403, rest_get_server()->dispatch( $request )->get_status(), 'Contributor changed the automatic publishing preference.' );
 		$assert_same( 'inherit', get_post_meta( $id, Publishing::META, true ), 'Rejected mode change was persisted.' );
+		( new WP_User( $user_id ) )->set_role( 'author' ); wp_set_current_user( 0 ); wp_set_current_user( $user_id );
+		$assert_same( 200, rest_get_server()->dispatch( $request )->get_status(), 'Author cannot select automatic publishing.' );
+		$assert_same( 'automatic', get_post_meta( $id, Publishing::META, true ), 'Author mode change was not persisted.' );
 	} finally {
 		remove_filter( 'pre_http_request', $http, 99 );
 		foreach ( $posts as $id ) { wp_clear_scheduled_hook( 'publish_future_post', array( $id ) ); wp_delete_post( $id, true ); $wpdb->delete( $tables['ai_usage'], array( 'post_id' => $id ) ); }

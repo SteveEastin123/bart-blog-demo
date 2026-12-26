@@ -12,6 +12,8 @@ if ( ! defined( 'ABSPATH' ) ) { exit( 1 ); }
 
 $assert( false !== $wpdb->query( 'START TRANSACTION' ), 'Could not start worklist test transaction.' );
 $worklist = new Post_Ingestion_Worklist();
+$worklist_user = get_current_user_id();
+wp_set_current_user( (int) get_users( array( 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ) )[0] );
 $worklist_posts = array();
 try {
 	for ( $i = 0; $i < 103; ++$i ) {
@@ -59,11 +61,24 @@ try {
 	$insert_index( $worklist_posts[1], null, $foreign_url );
 	$assert_same( false, $worklist->is_indexed( $worklist_posts[1] ), 'A foreign source ID was treated as a native ID.' );
 	$assert_same( 102, $worklist->page( $filters )['total'], 'Foreign source ID hid a missing local post.' );
-	$insert_index( 999999979, $worklist_posts[2], 'https://foreign-source.example/explicit-native-link/' );
+	$linked_id = $insert_index( 999999979, $worklist_posts[2], 'https://foreign-source.example/explicit-native-link/' );
 	$assert_same( true, $worklist->is_indexed( $worklist_posts[2] ), 'Explicit native ownership was ignored.' );
 	$assert_same( 101, $worklist->page( $filters )['total'], 'Explicitly indexed local post remained missing.' );
 	$assert_same( 'Existing summary.', $worklist->indexed_post( $imported_id )['search_summary'], 'Imported metadata cannot be inspected.' );
 	$assert_same( null, $worklist->indexed_post( 2147483647 ), 'Unknown indexed record did not return null.' );
+	$manager = get_current_user_id();
+	$writer = wp_insert_user( array( 'user_login' => 'index-writer-' . wp_generate_uuid4(), 'user_pass' => wp_generate_password(), 'role' => 'author' ) );
+	$assert( ! is_wp_error( $writer ), 'Could not create import role fixture.' );
+	wp_update_post( array( 'ID' => $worklist_posts[0], 'post_author' => $writer ) );
+	wp_set_current_user( $writer );
+	$assert_same( null, $worklist->indexed_post( $imported_id ), 'A matching source ID granted access to an unlinked import.' );
+	$assert_same( null, $worklist->indexed_post( $linked_id ), 'Another writer could inspect a linked import.' );
+	wp_set_current_user( $manager );
+	wp_update_post( array( 'ID' => $worklist_posts[2], 'post_author' => $writer ) );
+	wp_set_current_user( $writer );
+	$assert_same( 'Existing summary.', $worklist->indexed_post( $linked_id )['search_summary'], 'Owner cannot inspect linked metadata.' );
+	$assert_same( 1, $worklist->page( array( 'search' => 'Imported worklist fixture' ) )['total'], 'Author import list did not respect explicit links.' );
+	wp_set_current_user( $manager );
 	wp_update_post( array( 'ID' => $worklist_posts[3], 'post_status' => 'draft' ) );
 	$assert_same( 100, $worklist->page( $filters )['total'], 'Unpublished post appears as needing generation.' );
 
@@ -163,5 +178,6 @@ try {
 } finally {
 	$wpdb->query( 'ROLLBACK' );
 	wp_cache_flush();
+	wp_set_current_user( $worklist_user );
 }
 echo "Metadata worklist: bounded pagination, latest native status, preserved history, filters, identity and lifecycle states: OK\n";

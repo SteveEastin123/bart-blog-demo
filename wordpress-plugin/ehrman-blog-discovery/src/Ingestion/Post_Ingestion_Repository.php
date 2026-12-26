@@ -88,7 +88,7 @@ final class Post_Ingestion_Repository {
 	 *
 	 * @param array<string,mixed> $post Validated source.
 	 * @param string              $hash Vocabulary fingerprint.
-	 * @param int                 $user_id Authorizing administrator.
+	 * @param int                 $user_id Authorizing publisher.
 	 * @param int                 $post_id Native WordPress post.
 	 * @param bool                $automatic Whether to queue automatic approval.
 	 * @return int|WP_Error Created draft or a duplicate/storage error.
@@ -255,7 +255,7 @@ final class Post_Ingestion_Repository {
 	}
 
 	/**
-	 * Stores administrator revisions to a pending proposal.
+	 * Stores publisher revisions to a pending proposal.
 	 *
 	 * @param array<string,mixed> $draft Expected pending record.
 	 * @param string              $proposal_json Encoded proposal.
@@ -411,7 +411,7 @@ final class Post_Ingestion_Repository {
 		return $latest;
 	}
 
-	/** Returns the number of proposals requiring administrator review. */
+	/** Counts only proposals in the current publisher's worklist. */
 	public function review_count(): int {
 		$wpdb  = Database::client();
 		$table = Database::tables()['ingestion_drafts'];
@@ -419,7 +419,8 @@ final class Post_Ingestion_Repository {
 		if ( ! is_string( $sql ) ) {
 			return 0;
 		}
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Prepared immediately above; table identifier and statuses are trusted arguments.
+		$sql .= ' AND ' . Post_Ingestion_Access::record_scope_sql();
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Query and publisher scope are prepared above.
 		return Database::integer( $wpdb->get_var( $sql ) );
 	}
 

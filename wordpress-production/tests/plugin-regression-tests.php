@@ -107,11 +107,11 @@ try {
 		$assert( str_contains( $info, '<h1>Guide &amp; System Info</h1>' ), 'The guide and system information heading is missing.' );
 		$assert( strpos( $info, 'Ehrman Blog Publisher Guide' ) < strpos( $info, 'System Information' ), 'Documentation must precede system information.' );
 		foreach ( array( 'html', 'pdf' ) as $extension ) {
-			$guide = 'docs/ehrman_blog_publisher_guide.' . $extension;
+			$guide = 'docs/Ehrman-Blog-Publisher-Guide.' . $extension;
 			$assert( is_readable( EHRMAN_DISCOVERY_PLUGIN_DIR . $guide ), 'The plugin is missing its bundled ' . $extension . ' guide.' );
 			$assert( str_contains( $info, esc_url( EHRMAN_DISCOVERY_PLUGIN_URL . $guide ) ), 'Guide link does not use the installed plugin URL.' );
 		}
-		$assert( str_contains( $info, 'download="ehrman_blog_publisher_guide.pdf"' ), 'The PDF download attribute is missing.' );
+		$assert( str_contains( $info, 'download="Ehrman-Blog-Publisher-Guide.pdf"' ), 'The PDF download attribute is missing.' );
 	}
 } finally {
 	wp_set_current_user( $status_user );
@@ -168,25 +168,45 @@ $assert( ! str_contains( $taxonomy_ask_ai_markup, 'data-ebd-question-interpret' 
 $assert( str_contains( $semantic_ask_ai_markup, 'data-ebd-semantic-form' ), 'The semantic Ask AI shortcode lost its question form.' );
 $assert( str_contains( $semantic_ask_ai_markup, 'data-ebd-semantic-submit' ), 'The semantic Ask AI shortcode lost its submit control.' );
 
+/* Check the installed pages independently of their menu placement or parent. */
+$search_page_urls = array();
+foreach ( array( 'ask_ai', 'keyword_search', 'browse_topics' ) as $page_key ) {
+	$managed_id = (int) get_option( 'ehrman_discovery_page_' . $page_key, 0 );
+	$assert( $managed_id > 0 && 'page' === get_post_type( $managed_id ) && 'publish' === get_post_status( $managed_id ), "Missing published search page: $page_key." );
+	$permalink = get_permalink( $managed_id );
+	$assert( is_string( $permalink ) && '' !== $permalink, "Missing permalink for $page_key." );
+	$assert_same( $managed_id, url_to_postid( $permalink ), "The URL for $page_key does not resolve to its page. Check for conflicting WordPress routes." );
+	$search_page_urls[ $page_key ] = $permalink;
+}
+$assert_same( 3, count( array_unique( $search_page_urls ) ), 'Search pages must have distinct permalinks.' );
+
 /* Redirects retain the question but discard old request IDs, terms and targets. */
 $original_get = $_GET;
 $original_uri = $_SERVER['REQUEST_URI'] ?? null;
 try {
+	// The controller captures the query at construction. Use a fresh instance per request.
+	$ask_url = $search_page_urls['ask_ai'];
 	$_GET = array( 'ebd_question' => 'mustard seed', 'ebd_ai_request' => 'old-id', 'redirect_to' => 'https://example.invalid/', 'ebd_keyword' => array( 'Paul' ) );
 	foreach ( array( 'ask-a-question', 'ask-ai-1', 'ask-ai-2', 'ask-ai-3' ) as $slug ) {
-		$_SERVER['REQUEST_URI'] = '/' . $slug . '/';
-		$target                = ( new Page_Controller() )->retired_ask_ai_target();
-		$assert_same( home_url( '/ask-ai/?ebd_question=mustard%20seed' ), $target, 'Retired URL did not redirect safely.' );
+		$_SERVER['REQUEST_URI'] = wp_parse_url( home_url( '/' . $slug . '/' ), PHP_URL_PATH );
+		$assert_same( add_query_arg( 'ebd_question', 'mustard%20seed', $ask_url ), ( new Page_Controller() )->retired_ask_ai_target(), 'Retired URL did not redirect safely.' );
 	}
-	$_SERVER['REQUEST_URI'] = '/ask-ai/';
-	$assert_same( '', ( new Page_Controller() )->retired_ask_ai_target(), 'Ask AI would redirect to itself.' );
-	$_SERVER['REQUEST_URI'] = '/keyword-search/';
-	$assert_same( '', ( new Page_Controller() )->retired_ask_ai_target(), 'Keyword Search would be redirected.' );
-	$_SERVER['REQUEST_URI'] = '/ask-ai-2/';
+	foreach ( $search_page_urls as $url ) {
+		$_SERVER['REQUEST_URI'] = wp_parse_url( $url, PHP_URL_PATH );
+		$controller = new Page_Controller();
+		$assert_same( '', $controller->retired_ask_ai_target(), 'A current search page would redirect to Ask AI.' );
+		$assert_same( '', $controller->retired_browse_target(), 'A current search page would redirect to Browse Topics.' );
+	}
+	$_SERVER['REQUEST_URI'] = wp_parse_url( home_url( '/ask-ai-2/' ), PHP_URL_PATH );
 	$_GET                  = array( 'ebd_question' => 'mustard & faith? #meaning' );
-	$assert_same( home_url( '/ask-ai/?ebd_question=mustard%20%26%20faith%3F%20%23meaning' ), ( new Page_Controller() )->retired_ask_ai_target(), 'Question punctuation was not URL-encoded.' );
+	$assert_same( add_query_arg( 'ebd_question', 'mustard%20%26%20faith%3F%20%23meaning', $ask_url ), ( new Page_Controller() )->retired_ask_ai_target(), 'Question punctuation was not URL-encoded.' );
 	$_GET                  = array( 'ebd_question' => array( 'invalid' ) );
-	$assert_same( home_url( '/ask-ai/' ), ( new Page_Controller() )->retired_ask_ai_target(), 'Malformed question was preserved in a redirect.' );
+	$assert_same( $ask_url, ( new Page_Controller() )->retired_ask_ai_target(), 'Malformed question was preserved in a redirect.' );
+	$_GET = array( 'ebd_category' => 'historical-jesus', 'redirect_to' => 'https://example.invalid/' );
+	foreach ( array( 'browse-topics-1', 'browse-topics-2' ) as $slug ) {
+		$_SERVER['REQUEST_URI'] = wp_parse_url( home_url( '/' . $slug . '/' ), PHP_URL_PATH );
+		$assert_same( add_query_arg( 'ebd_category', 'historical-jesus', $search_page_urls['browse_topics'] ), ( new Page_Controller() )->retired_browse_target(), 'Retired browse URL did not preserve the category safely.' );
+	}
 } finally {
 	$_GET = $original_get;
 	if ( null === $original_uri ) {
@@ -394,6 +414,8 @@ try {
 }
 
 /* Verify vocabulary reads and approval with a pending vector when the API key is absent. */
+$review_user = get_current_user_id();
+wp_set_current_user( (int) $status_admins[0] );
 $original_source   = getenv( 'EHRMAN_DISCOVERY_POST_SOURCE' );
 $original_key      = getenv( 'OPENAI_API_KEY' );
 $ingestion         = new Post_Ingestion_Service();
@@ -674,6 +696,7 @@ try {
 	false === $original_key ? putenv( 'OPENAI_API_KEY' ) : putenv( 'OPENAI_API_KEY=' . $original_key );
 }
 
+wp_set_current_user( $review_user );
 /* Verify the post-editor bridge is permission-protected and exposes safe workflow state. */
 $editor_user_id  = 0;
 $editor_post_id  = 0;
@@ -710,6 +733,11 @@ try {
 	$editor_request = new WP_REST_Request( 'GET' );
 	$editor_request->set_param( 'post_id', (int) $editor_post_id );
 	$assert_same( true, Post_Ingestion_REST_Controller::permission( $editor_request ), 'An administrator could not access the post ingestion editor endpoint.' );
+
+	// Exercise manual generation, approval, revisions and vector retry as the post's Author.
+	( new WP_User( $editor_user_id ) )->set_role( 'author' );
+	wp_set_current_user( 0 ); wp_set_current_user( $editor_user_id );
+	$assert_same( true, Post_Ingestion_REST_Controller::permission( $editor_request ), 'Author cannot access their own post.' );
 
 	putenv( 'OPENAI_API_KEY=' );
 	$unconfigured = Post_Ingestion_REST_Controller::analyze( $editor_request );

@@ -13,15 +13,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /** Adds the protected Post Metadata panel to the post editor. */
 final class Post_Ingestion_Editor {
-	/** Registers administrator-only editor assets. */
+	/** Registers publisher editor assets. */
 	public static function register(): void {
 		add_action( 'enqueue_block_editor_assets', array( self::class, 'enqueue_assets' ) );
 	}
 
-	/** Enqueues the Gutenberg document panel for administrators editing posts. */
+	/** Enqueues the Gutenberg document panel for publishers editing posts. */
 	public static function enqueue_assets(): void {
 		$screen = get_current_screen();
-		if ( null === $screen || 'post' !== $screen->post_type || ! current_user_can( 'manage_options' ) ) {
+		if ( null === $screen || 'post' !== $screen->post_type || ! Post_Ingestion_Access::can_manage( (int) get_the_ID() ) ) {
 			return;
 		}
 		self::enqueue_metadata();

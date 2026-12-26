@@ -60,7 +60,7 @@ final class Post_Ingestion_Worklist {
 		$filters = self::filters( $input );
 		$wpdb    = Database::client();
 		$source  = $this->source_sql( 'all' !== $filters['status'] );
-		$where   = array( '1=1' );
+		$where   = array( Post_Ingestion_Access::record_scope_sql() );
 		if ( 'attention' === $filters['status'] ) {
 			$where[] = "workflow_status IN ('not_generated','needs_text','needs_approval','failed')";
 		} elseif ( 'all' !== $filters['status'] ) {
@@ -115,8 +115,8 @@ final class Post_Ingestion_Worklist {
 	public function indexed_post( int $id ): ?array {
 		$wpdb   = Database::client();
 		$tables = Database::tables();
-		$post   = Database::associative_row( $wpdb->get_row( $wpdb->prepare( 'SELECT title,url,description,search_summary FROM %i WHERE id=%d', $tables['external_posts'], $id ), ARRAY_A ) );
-		if ( null === $post ) {
+		$post   = Database::associative_row( $wpdb->get_row( $wpdb->prepare( 'SELECT wordpress_post_id,title,url,description,search_summary FROM %i WHERE id=%d', $tables['external_posts'], $id ), ARRAY_A ) );
+		if ( null === $post || ! Post_Ingestion_Access::can_access_record( $post ) ) {
 			return null;
 		}
 		$post['topics']   = implode( ', ', Database::strings( $wpdb->get_col( $wpdb->prepare( 'SELECT t.name FROM %i pt JOIN %i t ON t.id=pt.topic_id WHERE pt.post_id=%d ORDER BY t.name', $tables['post_topics'], $tables['topics'], $id ) ) ) );

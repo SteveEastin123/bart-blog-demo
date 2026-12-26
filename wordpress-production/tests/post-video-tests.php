@@ -89,7 +89,10 @@ use EhrmanBlogDiscovery\Post_Ingestion_Post_Source as Source;
 		$assert( ! is_wp_error( $editor_id ), 'Could not create authorization fixture.' );
 		wp_set_current_user( $editor_id );
 		$assert( current_user_can( 'edit_post', $id ), 'Editor fixture should have native editing permission.' );
-		$assert_same( false, $preview( $id )['success'], 'Non-administrator preview accepted.' );
+		$assert_same( true, $preview( $id )['success'], 'Editor could not preview video on an editable draft.' );
+		( new WP_User( $editor_id ) )->set_role( 'author' );
+		wp_set_current_user( 0 ); wp_set_current_user( $editor_id );
+		$assert_same( false, $preview( $id )['success'], 'Author could preview video on an unrelated draft.' );
 		wp_set_current_user( 0 );
 		$assert_same( false, $preview( $id )['success'], 'Anonymous preview accepted.' );
 	} finally {

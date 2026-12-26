@@ -88,7 +88,7 @@ final class Post_Publication_Confirmation {
 	/** Shows the actual automatic job state, without waiting for or starting AI work. */
 	public static function publication_notice(): void {
 		$screen = get_current_screen();
-		if ( null === $screen || 'edit-post' !== $screen->id || ! current_user_can( 'manage_options' ) ) {
+		if ( null === $screen || 'edit-post' !== $screen->id || ! current_user_can( Post_Ingestion_Access::CAPABILITY ) ) {
 			return;
 		}
 		$post_id = isset( $_GET['ehrman_published'] ) && is_string( $_GET['ehrman_published'] ) ? absint( sanitize_text_field( wp_unslash( $_GET['ehrman_published'] ) ) ) : 0;

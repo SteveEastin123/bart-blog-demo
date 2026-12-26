@@ -60,7 +60,7 @@ final class Post_Ingestion_Publishing_Settings {
 					),
 				),
 				'sanitize_callback' => static fn( $value ): string => in_array( $value, array( 'manual', 'automatic' ), true ) ? $value : 'inherit',
-				'auth_callback'     => static fn( $allowed, $key, $post_id ): bool => current_user_can( 'manage_options' ) && current_user_can( 'edit_post', Database::integer( $post_id ) ),
+				'auth_callback'     => static fn( $allowed, $key, $post_id ): bool => Post_Ingestion_Access::can_manage( Database::integer( $post_id ) ),
 			)
 		);
 	}

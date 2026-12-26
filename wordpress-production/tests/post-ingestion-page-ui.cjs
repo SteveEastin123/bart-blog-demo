@@ -162,9 +162,9 @@ const samples = process.argv[2] ? JSON.parse(fs.readFileSync(process.argv[2], 'u
     const downloadPromise = page.waitForEvent('download');
     await page.getByRole('link', { name: 'Download PDF', exact: true }).click();
     const download = await downloadPromise;
-    assert.equal(download.suggestedFilename(), 'ehrman_blog_publisher_guide.pdf');
+    assert.equal(download.suggestedFilename(), 'Ehrman-Blog-Publisher-Guide.pdf');
     const downloaded = fs.readFileSync(await download.path());
-    const bundledPdf = fs.readFileSync(path.join(root, 'wordpress-plugin/ehrman-blog-discovery/docs/ehrman_blog_publisher_guide.pdf'));
+    const bundledPdf = fs.readFileSync(path.join(root, 'wordpress-plugin/ehrman-blog-discovery/docs/Ehrman-Blog-Publisher-Guide.pdf'));
     assert(downloaded.equals(bundledPdf), 'Downloaded guide differs from the packaged PDF');
     assert.equal(downloaded.subarray(0, 5).toString(), '%PDF-');
     await page.setViewportSize({ width: 1440, height: 1000 });

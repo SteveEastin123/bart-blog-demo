@@ -124,7 +124,7 @@ final class Post_Video {
 		$post = get_post( $id );
 		// Autosave can turn a new auto-draft into a draft before its first explicit save.
 		if ( ! $post instanceof \WP_Post || 'post' !== $post->post_type || has_blocks( $post->post_content )
-			|| ! current_user_can( 'manage_options' ) || ! current_user_can( 'edit_post', $id ) ) {
+			|| ! Post_Ingestion_Access::can_manage( $id ) ) {
 			wp_send_json_error( array( 'message' => __( 'You cannot add a video to this post.', 'ehrman-blog-discovery' ) ), 403 );
 		}
 		// Preserve input until the structured parser extracts and validates the URL.

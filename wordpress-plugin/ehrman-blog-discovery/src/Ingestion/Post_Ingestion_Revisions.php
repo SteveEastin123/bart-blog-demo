@@ -34,7 +34,7 @@ final class Post_Ingestion_Revisions {
 		if ( is_wp_error( $post ) ) {
 			return $post;
 		}
-		if ( null === $post || ! current_user_can( 'manage_options' ) || ! current_user_can( 'edit_post', $post->ID ) ) {
+		if ( null === $post || ! Post_Ingestion_Access::can_manage( $post->ID ) ) {
 			return new WP_Error( 'ehrman_ingestion_forbidden', __( 'Revisions require an editable, published WordPress post linked to this metadata.', 'ehrman-blog-discovery' ) );
 		}
 		$validator = new Post_Ingestion_Validator();

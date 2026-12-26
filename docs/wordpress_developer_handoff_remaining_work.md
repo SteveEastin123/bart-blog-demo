@@ -5,8 +5,8 @@ This checklist tracks the work required before providing the Ehrman Blog Discove
 Handoff target: plugin **1.0.0**, database schema **1.16.0**.
 Implemented capabilities below are distinct from final packaging and acceptance
 tasks. This is not confirmation of the version currently deployed on Render.
-The owner confirmed that publishers have the required permissions; no role or
-capability changes are requested.
+Verify the staff's WordPress permissions on the sandbox using sections 3 and
+5.4 of the Developer Guide. No role changes are made during installation.
 
 ## Existing Foundation
 
@@ -19,7 +19,7 @@ The plugin already provides:
   been retired; no feedback endpoint, controls, filters, or CSV column are delivered.
 - Title-and-summary vector generation and semantic retrieval.
 - Versioned, compressed vector export and transactional, idempotent import by WordPress post ID.
-- An administrator-only metadata workflow with analysis, review, approval,
+- A post-scoped publisher workflow with analysis, review, approval,
   safe revisions of approved records, audit evidence, and vector generation.
 - A Post Metadata panel in the normal WordPress post editor with protected
   endpoints, foreground metadata generation, one approval for AI-selected topics
@@ -59,7 +59,7 @@ Implemented in plugin 0.10.6 as `wp ehrman-discovery install-data`. It validates
 the combined package before installation, coordinates metadata/vector writes in
 one transaction, verifies coverage, and preserves identical reruns. Replacement
 requires explicit consent; later database edits and database-authoritative mode
-are protected. See the installation guide in `wordpress_developer_handoff_package.md`.
+are protected. See Step 3 of `START-HERE.md` in the extracted handoff package.
 Final acceptance still requires running it against the approved production environment.
 
 Historical verification on October 25, 2026 passed on a fresh isolated MariaDB site:
@@ -175,7 +175,7 @@ substitute for acceptance of the exact archives and data delivered.
 - Verify the receiving team's WordPress, PHP, MariaDB, theme, REST access,
   foreground-request timeouts, and cron configuration. Test declared minimum
   versions or explicitly revise the supported-version statement.
-- Rehearse the [Add Post transition](wordpress_developer_handoff_package.md#add-post-transition)
+- Rehearse the [Add Post transition](wordpress_developer_handoff_package.md#54-add-post-transition)
   on staging. Document which legacy controls to disable and how to restore
   them. Keep the old extension available until the publishers sign off.
 - Test a fresh WordPress installation and an upgrade from the current plugin version.

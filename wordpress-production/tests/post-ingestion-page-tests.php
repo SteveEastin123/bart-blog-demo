@@ -11,6 +11,8 @@ use EhrmanBlogDiscovery\Post_Ingestion_Repository;
 use EhrmanBlogDiscovery\Post_Ingestion_Post_Source;
 use EhrmanBlogDiscovery\Post_Ingestion_Review_Workflow;
 use EhrmanBlogDiscovery\Post_Ingestion_Validator;
+use EhrmanBlogDiscovery\Post_Ingestion_Worklist;
+use EhrmanBlogDiscovery\Post_Ingestion_Admin_Status;
 use EhrmanBlogDiscovery\Template;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -271,6 +273,76 @@ try {
 		return get_transient( $page_notice_key );
 	};
 	$body = array_merge( $fields, array( 'draft_id' => $native_draft, 'revision' => $revision ) );
+	// A valid nonce is not permission to use another publisher's record.
+	$writer = wp_insert_user( array( 'user_login' => 'worklist-' . wp_generate_uuid4(), 'user_pass' => wp_generate_password(), 'role' => 'author' ) );
+	$assert( ! is_wp_error( $writer ), 'Could not create worklist author.' );
+	$worklist = new Post_Ingestion_Worklist();
+	$other_title = get_the_title( $native );
+	$check_admin_screens = static function () use ( $assert_same ): void {
+		ob_start();
+		try {
+			EhrmanBlogDiscovery\Topic_Organization_Page::render();
+			EhrmanBlogDiscovery\AI_Analytics_Page::render();
+			EhrmanBlogDiscovery\Plugin::instance()->render_admin_page();
+			EhrmanBlogDiscovery\Plugin::instance()->render_information_page();
+			$assert_same( '', ob_get_contents(), 'Publisher gained access to administrator screens.' );
+		} finally {
+			ob_end_clean();
+		}
+	};
+	$blocked_redirect = static function () { throw new RuntimeException( 'Unexpected metadata redirect instead of access denial.' ); };
+	add_filter( 'wp_die_handler', $die );
+	add_filter( 'wp_redirect', $blocked_redirect, 0 );
+	try {
+		wp_set_current_user( $writer );
+		$check_admin_screens();
+		$own_post = wp_insert_post( array( 'post_title' => 'Worklist role test', 'post_content' => 'An article by another user.', 'post_status' => 'publish', 'post_author' => $writer, 'meta_input' => array( '_ehrman_metadata_mode' => 'manual' ) ) );
+		$assert( $own_post > 0, 'Could not create author worklist fixture.' );
+		$assert_same( 1, $worklist->page( array() )['total'], 'Author saw posts or imported records belonging to others.' );
+		$assert_same( 0, $worklist->page( array( 'status' => 'needs_approval', 'search' => $other_title ) )['total'], 'Filtering disclosed an unrelated draft.' );
+		$assert_same( 0, $repository->review_count(), 'Author saw another publisher review count.' );
+		$assert_same( 'Post Metadata', Post_Ingestion_Admin_Status::menu_title( 'Post Metadata' ), 'Menu badge disclosed unrelated records.' );
+		$assert( ! str_contains( $page_render( $native_draft ), $other_title ), 'Direct draft link exposed another publisher record.' );
+		$assert( ! str_contains( $page_render( $id ), 'Ingestion page fixture' ), 'Unlinked legacy metadata disclosed to Author.' );
+		foreach ( array( 'create_metadata', 'proposal', 'reanalyze', 'edit_metadata', 'retry_embedding', 'discard' ) as $action ) {
+			$nonce_action = 'ehrman_ingestion_' . $action;
+			$_POST = array_merge( $body, array( 'action' => $nonce_action, '_wpnonce' => wp_create_nonce( $nonce_action ), 'post_id' => 'create_metadata' === $action ? $native : $own_post ) );
+			$_REQUEST = $_POST;
+			$denied = false;
+			try { do_action( 'admin_post_' . $nonce_action ); }
+			catch ( RuntimeException $error ) {
+				if ( 'metadata-action-denied' !== $error->getMessage() ) { throw $error; }
+				$denied = true;
+			}
+			$assert( $denied, 'Author managed another writer post through ' . $action );
+		}
+		foreach ( array( '', '/analyze', '/reanalyze', '/edit-metadata', '/approve', '/cancel-revision', '/retry-embedding' ) as $suffix ) {
+			$request = new WP_REST_Request( '' === $suffix ? 'GET' : 'POST', '/ehrman-discovery/v1/ingestion/post/' . $native . $suffix );
+			$assert_same( 403, rest_get_server()->dispatch( $request )->get_status(), 'Unrelated draft accessible by REST: ' . $suffix );
+		}
+		$assert_same( $pending, $repository->draft( $native_draft ), 'Unauthorized requests altered a record.' );
+		$_POST = array();
+		wp_set_current_user( $page_admin );
+		wp_update_post( array( 'ID' => $native, 'post_author' => $writer ) );
+		wp_set_current_user( $writer );
+		$assert_same( 1, $repository->review_count(), 'Reassignment did not transfer pending metadata to its new Author.' );
+		$assert( str_contains( $page_render( $native_draft ), $other_title ), 'Author cannot see a draft created by an administrator for their post.' );
+		wp_set_current_user( $page_admin );
+		wp_update_post( array( 'ID' => $native, 'post_author' => $page_admin ) );
+		( new WP_User( $writer ) )->set_role( 'editor' );
+		wp_set_current_user( $writer );
+		$check_admin_screens();
+		$assert( str_contains( $page_render( $native_draft ), $other_title ), 'Editor cannot review another publisher draft.' );
+		$assert_same( 1, $worklist->page( array( 'search' => $other_title ) )['total'], 'Editor cannot find another publisher draft.' );
+		$assert_same( 0, $page_http_calls, 'Role checks made an external request.' );
+	} finally {
+		wp_set_current_user( $page_admin );
+		remove_filter( 'wp_die_handler', $die );
+		remove_filter( 'wp_redirect', $blocked_redirect, 0 );
+		$_POST = $page_saved_post;
+		$_REQUEST = $page_saved_request;
+	}
+	echo "Publisher scope: worklist, assignment, counts, direct links, six form actions and seven REST routes: OK\n";
 	// Tools and the editor share validation for existing-vocabulary additions and removals.
 	$removal_proposal = $valid_proposal;
 	$extra_topic = current( array_filter( $vocabulary['topics'], static fn( $item ) => 'Ignore' !== $item['name'] && $topic_name !== $item['name'] ) )['name'];

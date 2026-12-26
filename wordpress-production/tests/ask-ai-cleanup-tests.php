@@ -111,7 +111,11 @@ $cleanup_http      = static function ( $preempt, $args, $url ) use ( &$cleanup_c
 	);
 };
 add_filter( 'pre_http_request', $cleanup_http, PHP_INT_MAX, 3 );
+$cleanup_address = $_SERVER['REMOTE_ADDR'] ?? null;
 try {
+	// Staging rate-limits each reader. Keep consecutive CLI runs independent of one another and real readers.
+	$_SERVER['REMOTE_ADDR'] = '2001:db8::' . implode( ':', str_split( substr( $cleanup_seed_id, 0, 8 ), 4 ) );
+	$cleanup_caches[] = 'ebd_ai_semantic_rate_' . hash( 'sha256', $_SERVER['REMOTE_ADDR'] );
 	$service    = new Semantic_Search_Service();
 	$controller = new Semantic_Ask_AI_REST_Controller( new AI_Candidate_Reviewer( 'test-only-key', AI_Settings::model_id() ), $service );
 	foreach ( array( 'success', 'empty', 'error', 'invalid' ) as $cleanup_mode ) {
@@ -213,6 +217,11 @@ try {
 	}
 	echo "Ask AI recovery: four query and review failures, broader results, safe notices and vector reuse: OK\n";
 } finally {
+	if ( null === $cleanup_address ) {
+		unset( $_SERVER['REMOTE_ADDR'] );
+	} else {
+		$_SERVER['REMOTE_ADDR'] = $cleanup_address;
+	}
 	remove_filter( 'pre_http_request', $cleanup_http, PHP_INT_MAX );
 	foreach ( $cleanup_caches as $key ) {
 		delete_transient( $key );

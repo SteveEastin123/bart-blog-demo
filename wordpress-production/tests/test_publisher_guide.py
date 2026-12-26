@@ -32,15 +32,15 @@ class GuideParser(HTMLParser):
 
 class PublisherGuideTests(unittest.TestCase):
     def test_packaged_copies_match(self):
-        for path in (ROOT / "docs/user-guide/ehrman_blog_publisher_guide.html",
-                     ROOT / "output/pdf/ehrman_blog_publisher_guide.pdf"):
+        for path in (ROOT / "docs/user-guide/Ehrman-Blog-Publisher-Guide.html",
+                     ROOT / "output/pdf/Ehrman-Blog-Publisher-Guide.pdf"):
             with self.subTest(format=path.suffix):
                 self.assertEqual(path.read_bytes(), (PLUGIN_DOCS / path.name).read_bytes())
-        self.assertTrue((PLUGIN_DOCS / "ehrman_blog_publisher_guide.pdf").read_bytes().startswith(b"%PDF-"))
+        self.assertTrue((PLUGIN_DOCS / "Ehrman-Blog-Publisher-Guide.pdf").read_bytes().startswith(b"%PDF-"))
 
     def test_guide_is_self_contained_and_has_current_navigation(self):
         source = json.loads((ROOT / "docs/user-guide/guide.json").read_text(encoding="utf-8"))
-        html = (PLUGIN_DOCS / "ehrman_blog_publisher_guide.html").read_text(encoding="utf-8")
+        html = (PLUGIN_DOCS / "Ehrman-Blog-Publisher-Guide.html").read_text(encoding="utf-8")
         self.assertIn("<title>Ehrman Blog Publisher Guide</title>", html)
         self.assertNotIn("Settings and Status", html)
         self.assertIn("Blog Search > Settings", html)
@@ -114,7 +114,7 @@ class PublisherGuideTests(unittest.TestCase):
         self.assertEqual("guide-buttons.png", blocks[1]["file"])
         self.assertEqual("system-information", blocks[2]["id"])
         self.assertEqual("7.2 View system information", blocks[2]["text"])
-        html = (PLUGIN_DOCS / "ehrman_blog_publisher_guide.html").read_text(encoding="utf-8")
+        html = (PLUGIN_DOCS / "Ehrman-Blog-Publisher-Guide.html").read_text(encoding="utf-8")
         self.assertIn('<h3 id="system-information">7.2 View system information</h3>', html)
         self.assertIn('width="260"', html)
         for phrase in ("Use the right screen for the question", "When to contact your site administrator",
@@ -159,7 +159,7 @@ class PublisherGuideTests(unittest.TestCase):
         targets = {p["id"]: p["title"].split()[0] for p in self.pages.values()}
         targets.update({b["id"]: b["text"].split()[0] for p in self.pages.values()
                         for b in p["blocks"] if "id" in b})
-        html = (PLUGIN_DOCS / "ehrman_blog_publisher_guide.html").read_text(encoding="utf-8")
+        html = (PLUGIN_DOCS / "Ehrman-Blog-Publisher-Guide.html").read_text(encoding="utf-8")
         refs = re.findall(r'<a href="#([^"]+)">Section (\d+\.\d+)</a>', html)
         self.assertTrue(refs)
         for target, label in refs:

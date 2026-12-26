@@ -52,7 +52,7 @@ final class Post_Publisher {
 	 * @param WP_Post $post Native post.
 	 */
 	private static function can_edit( WP_Post $post ): bool {
-		return 'post' === $post->post_type && current_user_can( 'manage_options' ) && current_user_can( 'edit_post', $post->ID );
+		return 'post' === $post->post_type && Post_Ingestion_Access::can_manage( $post->ID );
 	}
 
 	/**
@@ -217,7 +217,7 @@ final class Post_Publisher {
 	 * @param WP_Post $post Native post.
 	 */
 	public static function author_field( WP_Post $post ): void {
-		if ( ! self::uses_form( $post ) ) {
+		if ( ! self::uses_form( $post ) || ! current_user_can( 'edit_others_posts' ) ) {
 			return;
 		}
 		echo '<div id="ehrman-post-author">';

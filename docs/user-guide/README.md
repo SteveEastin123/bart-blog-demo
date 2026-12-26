@@ -39,8 +39,8 @@ and major sections. Keep the existing type sizes when adjusting page layouts.
 
 ## Deliverables
 
-- `../../output/pdf/ehrman_blog_publisher_guide.pdf`: sharing/printing copy.
-- `ehrman_blog_publisher_guide.html`: self-contained, editable HTML, including images.
+- `../../output/pdf/Ehrman-Blog-Publisher-Guide.pdf`: sharing/printing copy.
+- `Ehrman-Blog-Publisher-Guide.html`: self-contained, editable HTML, including images.
 - `guide.json`: canonical wording and page structure for rebuilding both formats.
 - `images/`: screenshots from the local WordPress editor and management screens.
 

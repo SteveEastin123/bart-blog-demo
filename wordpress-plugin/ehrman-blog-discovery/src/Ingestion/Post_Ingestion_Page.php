@@ -80,7 +80,7 @@ final class Post_Ingestion_Page {
 	 * @param string $hook Current admin page.
 	 */
 	public static function enqueue_review( string $hook ): void {
-		if ( ! Admin_Menu::is_screen( self::PAGE_SLUG, $hook ) || ! current_user_can( 'manage_options' ) ) {
+		if ( ! Admin_Menu::is_screen( self::PAGE_SLUG, $hook ) || ! current_user_can( Post_Ingestion_Access::CAPABILITY ) ) {
 			return;
 		}
 		$path = EHRMAN_DISCOVERY_PLUGIN_DIR . 'assets/js/post-ingestion-review.js';
@@ -91,13 +91,16 @@ final class Post_Ingestion_Page {
 
 	/** Renders metadata history and retained review and recovery actions. */
 	public static function render(): void {
-		if ( ! current_user_can( 'manage_options' ) ) {
+		if ( ! current_user_can( Post_Ingestion_Access::CAPABILITY ) ) {
 			return;
 		}
 		$service = new Post_Ingestion_Service();
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Read-only navigation; Database::text normalizes the value before absint validates it.
 		$draft_id = isset( $_GET['draft'] ) ? absint( Database::text( wp_unslash( $_GET['draft'] ) ) ) : 0;
 		$draft    = $draft_id > 0 ? $service->draft( $draft_id ) : null;
+		if ( null !== $draft && ! Post_Ingestion_Access::can_access_record( $draft ) ) {
+			$draft = null;
+		}
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Read-only filters are normalized by the worklist before query/display.
 		$input      = Database::associative_row( wp_unslash( $_GET ) ) ?? array();
 		$worklist   = new Post_Ingestion_Worklist();
@@ -147,7 +150,7 @@ final class Post_Ingestion_Page {
 		$native_id  = Database::integer( $draft['wordpress_post_id'] ?? null );
 		$latest     = $service->latest_for_post( $native_id );
 		$parent_id  = Database::integer( $draft['revision_parent_id'] ?? null );
-		$can_revise = $native_id > 0 && 'publish' === get_post_status( $native_id ) && current_user_can( 'edit_post', $native_id ) && Database::integer( $latest['id'] ?? null ) === $draft_id;
+		$can_revise = $native_id > 0 && 'publish' === get_post_status( $native_id ) && Post_Ingestion_Access::can_manage( $native_id ) && Database::integer( $latest['id'] ?? null ) === $draft_id;
 		return array(
 			'is_revision'      => $parent_id > 0,
 			'automatic'        => Post_Ingestion_Automation::active( $draft ),

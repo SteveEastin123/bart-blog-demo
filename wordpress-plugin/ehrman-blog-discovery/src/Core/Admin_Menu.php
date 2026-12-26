@@ -39,7 +39,7 @@ final class Admin_Menu {
 		add_menu_page(
 			__( 'Post Metadata', 'ehrman-blog-discovery' ),
 			__( 'Blog Search', 'ehrman-blog-discovery' ),
-			'manage_options',
+			Post_Ingestion_Access::CAPABILITY,
 			self::METADATA,
 			array( Post_Ingestion_Page::class, 'render' ),
 			'dashicons-search'
@@ -52,8 +52,9 @@ final class Admin_Menu {
 			self::INFORMATION  => array( __( 'Guide & System Info', 'ehrman-blog-discovery' ), array( Plugin::instance(), 'render_information_page' ) ),
 		);
 		foreach ( $pages as $slug => $page ) {
-			$label = self::METADATA === $slug ? Post_Ingestion_Admin_Status::menu_title( $page[0] ) : $page[0];
-			$hook  = add_submenu_page( self::METADATA, $page[0], $label, 'manage_options', $slug, $page[1] );
+			$label      = self::METADATA === $slug ? Post_Ingestion_Admin_Status::menu_title( $page[0] ) : $page[0];
+			$capability = self::METADATA === $slug ? Post_Ingestion_Access::CAPABILITY : 'manage_options';
+			$hook       = add_submenu_page( self::METADATA, $page[0], $label, $capability, $slug, $page[1] );
 			if ( false !== $hook ) {
 				self::$screens[ $slug ] = $hook;
 			}
@@ -84,7 +85,7 @@ final class Admin_Menu {
 		if ( 'tools.php' !== $pagenow || ! in_array( $page, array( self::METADATA, self::ORGANIZATION, self::ANALYTICS, self::SETTINGS, self::INFORMATION ), true ) ) {
 			return;
 		}
-		if ( ! current_user_can( 'manage_options' ) ) {
+		if ( ! current_user_can( self::METADATA === $page ? Post_Ingestion_Access::CAPABILITY : 'manage_options' ) ) {
 			wp_die( esc_html__( 'You are not allowed to access this page.', 'ehrman-blog-discovery' ), '', array( 'response' => 403 ) );
 		}
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Query values are URL-encoded, not executed; destinations validate their own inputs.

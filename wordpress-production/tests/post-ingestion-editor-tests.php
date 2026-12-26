@@ -48,16 +48,20 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 	$user = new WP_User( $editor_user_id );
 	try {
-		foreach ( array( 'editor', 'anonymous' ) as $role ) {
-			$user->set_role( 'editor' );
+		foreach ( array( 'author', 'editor' ) as $role ) {
+			$user->set_role( $role );
+			wp_set_current_user( 0 ); wp_set_current_user( $editor_user_id );
+			$assert_same( 200, $server->dispatch( new WP_REST_Request( 'GET', $base ) )->get_status(), 'Authorized publisher cannot open metadata: ' . $role );
+		}
+		foreach ( array( 'contributor', 'subscriber', 'anonymous' ) as $role ) {
 			wp_set_current_user( 0 );
-			if ( 'editor' === $role ) {
+			if ( 'anonymous' !== $role ) {
+				$user->set_role( $role );
 				wp_set_current_user( $editor_user_id );
-				$assert( current_user_can( 'edit_post', $editor_post_id ), 'Non-admin fixture cannot edit its own post.' );
 			}
 			foreach ( $actions as $suffix => $callback ) {
 				$response = $server->dispatch( new WP_REST_Request( '' === $suffix ? 'GET' : 'POST', $base . $suffix ) );
-				$assert_same( 403, $response->get_status(), 'An ingestion route allowed a non-administrator.' );
+				$assert_same( 403, $response->get_status(), 'An ingestion route allowed ' . $role );
 				$assert_same( 'ehrman_ingestion_forbidden', $response->get_data()['code'], 'Permission error contract changed.' );
 			}
 		}
@@ -95,5 +99,5 @@ if ( ! defined( 'ABSPATH' ) ) {
 		$copy->post_content = '';
 		$assert_same( true, Post_Ingestion_Post_Source::source_changed( $copy, $normalized ), 'Invalid current input matched a stored draft.' );
 	}
-	echo "Post-editor contracts: seven protected routes, safe status, admin-only access and saved-source comparison: OK\n";
+	echo "Post-editor contracts: seven protected routes, safe status, publisher permissions and saved-source comparison: OK\n";
 } )();

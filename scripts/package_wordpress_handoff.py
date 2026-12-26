@@ -14,6 +14,7 @@ import subprocess
 from zipfile import ZipFile, ZIP_DEFLATED
 
 import package_wordpress_tests
+from build_wordpress_developer_guide import build as build_guide
 
 ROOT = Path(__file__).resolve().parents[1]
 PLUGIN = "ehrman-blog-discovery"
@@ -21,9 +22,8 @@ SOURCE = ROOT / "wordpress-plugin" / PLUGIN
 DATA = ("ehrman_post_search_index.json", "ehrman_post_topics.json",
         "ehrman_post_categories.json", "ehrman_post_subject_areas.json",
         "ehrman_post_embeddings.jsonl.gz")
-DOCS = ("wordpress_developer_handoff_package.md", "wordpress_post_ingestion_handoff.md",
-        "wordpress_topic_organization.md", "wordpress_portable_vector_index.md",
-        "wordpress_developer_handoff_remaining_work.md", "wordpress_ai_cost_analytics.md")
+GUIDE = ROOT / "docs/wordpress_developer_handoff_package.md"
+DEVELOPER_PDF = "Ehrman-Blog-Developer-Guide.pdf"
 TESTS = "ehrman-discovery-developer-tests.zip"
 
 
@@ -48,7 +48,7 @@ def plugin_files():
                 PLUGIN + ".php", "readme.txt", "uninstall.php"):
             files[rel.as_posix()] = path.read_bytes()
     for required in (PLUGIN + ".php", "src/Core/Autoloader.php",
-                     "docs/ehrman_blog_publisher_guide.html", "docs/ehrman_blog_publisher_guide.pdf"):
+                     "docs/Ehrman-Blog-Publisher-Guide.html", "docs/Ehrman-Blog-Publisher-Guide.pdf"):
         if required not in files:
             raise ValueError(f"Missing runtime file: {required}")
     if not any(name.startswith("assets/vendor/pdfmake/") for name in files):
@@ -76,15 +76,11 @@ def prepare(folder):
             archive.write(path, path.relative_to(SOURCE.parent).as_posix())
     for name in DATA:
         copy(ROOT / "data/index" / name, folder / "ehrman-data" / name)
-    for name in DOCS:
-        copy(ROOT / "docs" / name, folder / "docs" / name)
+    copy(GUIDE, folder / "START-HERE.md")
+    build_guide(folder / "START-HERE.md", folder / DEVELOPER_PDF, version)
     for ext in ("pdf", "html"):
-        name = f"ehrman_blog_publisher_guide.{ext}"
+        name = f"Ehrman-Blog-Publisher-Guide.{ext}"
         copy(SOURCE / "docs" / name, folder / "docs/user-guide" / name)
-    for name in ("docs/user-guide/README.md", "developer-tests/README.md",
-                 f"wordpress-plugin/{PLUGIN}/assets/README.md"):
-        copy(ROOT / name, folder / name)
-    copy(ROOT / "docs/wordpress_installation_quickstart.md", folder / "START-HERE.md")
     posts = json.loads((folder / "ehrman-data" / DATA[0]).read_bytes())
     with gzip.open(folder / "ehrman-data" / DATA[-1], "rt", encoding="utf-8") as stream:
         header = json.loads(next(stream))
@@ -93,7 +89,8 @@ def prepare(folder):
         raise ValueError("Unexpected vector count")
     info = {"plugin": version, "sourceCommit": git("rev-parse", "HEAD"),
             "posts": len(posts), "newest": posts[0]["dateText"], "oldest": posts[-1]["dateText"],
-            "vectors": vectors, "pluginFiles": {k: digest(v) for k, v in files.items()}}
+            "vectors": vectors, "pluginFiles": {k: digest(v) for k, v in files.items()},
+            "guideFiles": {n: digest((folder / n).read_bytes()) for n in ("START-HERE.md", DEVELOPER_PDF)}}
     (folder / "release.json").write_text(json.dumps(info, indent=2) + "\n", encoding="utf-8")
     print(version, len(files), "runtime files;", len(posts), "posts;", vectors, "vectors")
 
@@ -110,12 +107,12 @@ def finish(folder, reference, approved):
         hashes = {name.removeprefix(PLUGIN + "/"): digest(archive.read(name)) for name in archive.namelist()}
         if hashes != info["pluginFiles"]:
             raise ValueError("Runtime changed after preparation")
-    allowed = {"release.json", "plugin-source.zip", PLUGIN + ".zip", "START-HERE.md",
-               "developer-tests/README.md", f"wordpress-plugin/{PLUGIN}/assets/README.md",
-               "docs/user-guide/README.md", "docs/user-guide/ehrman_blog_publisher_guide.pdf",
-               "docs/user-guide/ehrman_blog_publisher_guide.html"}
+    if info["guideFiles"] != {n: digest((folder / n).read_bytes()) for n in ("START-HERE.md", DEVELOPER_PDF)}:
+        raise ValueError("Developer guide changed after preparation")
+    allowed = {"release.json", "plugin-source.zip", PLUGIN + ".zip", "START-HERE.md", DEVELOPER_PDF,
+               "docs/user-guide/Ehrman-Blog-Publisher-Guide.pdf",
+               "docs/user-guide/Ehrman-Blog-Publisher-Guide.html"}
     allowed.update("ehrman-data/" + name for name in DATA)
-    allowed.update("docs/" + name for name in DOCS)
     if allowed != {p.relative_to(folder).as_posix() for p in folder.rglob("*") if p.is_file()}:
         raise ValueError("Unexpected or missing file in the handoff directory")
     package_wordpress_tests.build(folder / TESTS, reference)

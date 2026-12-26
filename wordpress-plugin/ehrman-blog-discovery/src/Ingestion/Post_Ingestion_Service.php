@@ -176,12 +176,12 @@ final class Post_Ingestion_Service {
 	 * Persists an authorized publication snapshot without calling AI in the publish request.
 	 *
 	 * @param \WP_Post $post Published native post.
-	 * @param int      $user_id Authorizing administrator.
+	 * @param int      $user_id Authorizing publisher.
 	 * @return int|WP_Error Queued draft or validation error.
 	 */
 	public function queue_automatic( \WP_Post $post, int $user_id ): int|WP_Error {
-		if ( 'publish' !== $post->post_status || ! user_can( $user_id, 'manage_options' ) || ! user_can( $user_id, 'edit_post', $post->ID ) ) {
-			return new WP_Error( 'ehrman_ingestion_forbidden', __( 'Automatic metadata requires an authorized administrator and a published post.', 'ehrman-blog-discovery' ) );
+		if ( 'publish' !== $post->post_status || ! Post_Ingestion_Access::can_manage( $post->ID, $user_id ) ) {
+			return new WP_Error( 'ehrman_ingestion_forbidden', __( 'Automatic metadata requires a published post and permission to publish and edit it.', 'ehrman-blog-discovery' ) );
 		}
 		$input = $this->validator->validate_submission( Post_Ingestion_Post_Source::input( $post ) );
 		if ( is_wp_error( $input ) ) {
@@ -274,7 +274,7 @@ final class Post_Ingestion_Service {
 	}
 
 	/**
-	 * Stores administrator revisions without modifying the live index.
+	 * Stores publisher revisions without modifying the live index.
 	 *
 	 * @param int                 $draft_id Draft identifier.
 	 * @param array<string,mixed> $input    Revised proposal fields.
@@ -416,7 +416,7 @@ final class Post_Ingestion_Service {
 		return $this->repository->latest_for_source_wp_ids( $source_wp_ids );
 	}
 
-	/** Returns the number of proposals requiring administrator review. */
+	/** Returns the number of proposals awaiting the current publisher's review. */
 	public function review_count(): int {
 		return $this->repository->review_count();
 	}

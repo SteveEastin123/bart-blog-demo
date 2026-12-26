@@ -54,7 +54,7 @@ final class Post_Ingestion_Automation {
 			return;
 		}
 		$actor = get_current_user_id();
-		if ( user_can( $actor, 'manage_options' ) && user_can( $actor, 'edit_post', $post_id ) ) {
+		if ( Post_Ingestion_Access::can_manage( $post_id, $actor ) ) {
 			update_post_meta( $post_id, self::ACTOR_META, $actor );
 		} elseif ( 0 === $actor && null !== $before && 'future' === $before->post_status ) {
 			$actor = Database::integer( get_post_meta( $post_id, self::ACTOR_META, true ) );
@@ -67,8 +67,8 @@ final class Post_Ingestion_Automation {
 			|| 'automatic' !== Post_Ingestion_Publishing_Settings::mode( $post_id ) ) {
 			return;
 		}
-		if ( ! user_can( $actor, 'manage_options' ) || ! user_can( $actor, 'edit_post', $post_id ) ) {
-			update_post_meta( $post_id, self::ERROR_META, __( 'Automatic metadata requires an administrator authorized to edit this post. Create metadata manually.', 'ehrman-blog-discovery' ) );
+		if ( ! Post_Ingestion_Access::can_manage( $post_id, $actor ) ) {
+			update_post_meta( $post_id, self::ERROR_META, __( 'Automatic metadata requires permission to publish posts and edit this post. Create metadata manually.', 'ehrman-blog-discovery' ) );
 			return;
 		}
 		try {
@@ -88,7 +88,7 @@ final class Post_Ingestion_Automation {
 	}
 
 	/**
-	 * Runs the persisted job without impersonating a logged-in administrator.
+	 * Runs the persisted job without impersonating the publisher.
 	 *
 	 * @param int $draft_id Queued ingestion record.
 	 */
@@ -158,7 +158,7 @@ final class Post_Ingestion_Automation {
 		return $id > 0 && 'running' === ( $draft['automatic_status'] ?? '' )
 			&& Post_Ingestion_Settings::database_is_authoritative()
 			&& 'automatic' === Post_Ingestion_Publishing_Settings::mode( $id, true )
-			&& user_can( $actor, 'manage_options' ) && user_can( $actor, 'edit_post', $id );
+			&& Post_Ingestion_Access::can_manage( $id, $actor );
 	}
 
 	/**
@@ -193,7 +193,7 @@ final class Post_Ingestion_Automation {
 	 * Keeps a failed automatic attempt visible without affecting approved data.
 	 *
 	 * @param int    $draft_id Attempt identifier.
-	 * @param string $message Safe administrator-facing error.
+	 * @param string $message Safe publisher-facing error.
 	 */
 	private static function fail( int $draft_id, string $message ): void {
 		$wpdb = Database::client();

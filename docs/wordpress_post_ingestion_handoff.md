@@ -1,6 +1,6 @@
 # WordPress Post Ingestion Handoff
 
-This guide describes the administrator workflow that prepares newly published
+This guide describes the publisher workflow that prepares newly published
 WordPress posts for the Ehrman Blog Discovery index. It is intended for the
 development team that will install, operate, and maintain the production
 plugin.
@@ -18,7 +18,7 @@ secondary keywords, review evidence, and a title-and-summary vector.
 
 Analysis produces a validated proposal before live discovery data changes.
 Automatic mode is the installation default. It approves a valid proposal and
-creates its vector after first publication. Manual mode requires administrator
+creates its vector after first publication. Manual mode requires publisher
 review and approval.
 Database-managed approval is enabled by default;
 no source-mode setting is needed for production. Explicit JSON-managed mode locks
@@ -109,8 +109,8 @@ for review; saving drafts, scheduling, and updating published posts keep their
 normal destinations. Scheduled publication still relies on the cron runner.
 
 Automatic mode requires a working WordPress cron runner, database-managed mode,
-the shared OpenAI key, and an administrator authorized to edit the post.
-Scheduled publication retains the authorizing administrator from the saved post.
+the shared OpenAI key, and a publisher authorized to edit the post.
+Scheduled publication retains the authorizing publisher from the saved post.
 Permissions, the effective mode, the saved post and vocabulary are rechecked
 before approval. Changing the site default does not process existing posts.
 Source comparisons apply the same validation and text normalization used when
@@ -137,14 +137,20 @@ Saved site and post preferences are preserved. No upgrade starts a bulk job.
 
 ## Add Post Form
 
-**Posts > Add Post** uses WordPress's built-in classic editor for administrators
-with `manage_options` and permission to edit the post. No Classic Editor plugin
+**Posts > Add Post** uses WordPress's built-in classic editor for staff
+with `publish_posts` and permission to edit the post. No Classic Editor plugin
 or separate storage system is required. WordPress handles drafts, previews,
 scheduling, revisions, post IDs and permalinks.
 
+Authors can generate, review, approve and revise metadata on their own posts.
+Editors can do the same on other writers' posts. Ownership follows the current
+WordPress author, not the byline in the import. Only administrators see unlinked
+records, Manage Topics, AI Analytics, Settings and Guide & System Info.
+
 ### Main column
 
-The writing area contains **Title**, **Author** and **Post**, followed by
+The writing area contains **Title**, **Author** (when the publisher can
+edit others' posts) and **Post**, followed by
 **Audio/Video Transcript (optional)**, **Public Preview Cutoff** and
 **Post Metadata**. The transcript is private; see the text requirements above.
 
@@ -178,8 +184,7 @@ before saving. If the editor cannot verify the setup, it warns that
 the full article may be public. The warning does not block publishing,
 scheduling, or updating a post. Damaged plugin-managed cutoff codes still
 block publication. Verify the public and member views on staging, including
-scheduled posts. See
-[open Add Post decisions](wordpress_developer_handoff_remaining_work.md#open-decisions-add-post).
+scheduled posts. See the [membership and public preview checks](wordpress_developer_handoff_package.md#55-membership-and-public-previews).
 
 ### Publish sidebar
 
@@ -211,9 +216,9 @@ only the mode counts as an unsaved edit; switching back clears that change.
 
 New posts remember this editor when the form opens, before native autosave can
 promote an auto-draft to a draft. Explicit form saves also retain that preference.
-Video previews check administrator and post-editing permissions independently
+Video previews check publishing and post-editing permissions independently
 of this screen preference, including for older already-open autosaved drafts.
-Existing unmarked posts, Pages, custom post types, non-administrators, and posts containing
+Existing unmarked posts, Pages, custom post types, non-publishers, and posts containing
 block markup retain their existing editor. This avoids silently converting
 existing block content. The form hides standard category/tag and miscellaneous
 boxes without removing stored values. With JavaScript enabled, remaining boxes
@@ -225,9 +230,9 @@ The metadata box reuses the block editor's existing metadata component and
 protected REST endpoints. Unsaved post changes disable metadata actions; manual
 generation displays progress and review inline. Automatic publication retains
 the existing background worker. Without JavaScript, WordPress handles form
-submissions and metadata actions remain available from **Post Metadata**. The
-[Save Draft browser check](wordpress_developer_handoff_remaining_work.md#open-browser-test-save-draft-without-javascript)
-is still open.
+submissions and metadata actions remain available from **Post Metadata**.
+If publishers work without JavaScript, test **Save Draft** on staging after
+changing the preview word count. Reopen the draft and confirm the change persisted.
 
 Implementation: `Post_Publisher` configures the editor and verifies submissions.
 `Post_Public_Preview` and `Post_Metadata_Text` check the pending form save.
@@ -295,7 +300,7 @@ inline review and responsive layouts in `post-publisher-tests.php` and
    nonsemantic methods. Use **Retry Vector** after correcting the API or
    network problem.
 
-The panel still requires a saved, published post, administrator permissions and
+The panel still requires a saved, published post, publisher permissions and
 database-authoritative mode for approval. Merely opening it never starts a paid
 AI request. Later revisions are explicit actions, not automatic regeneration
 after subsequent content edits.
@@ -369,7 +374,7 @@ filters and retains access to records older than the former 100-row limit.
 
 The normal post editor remains the primary workflow. Administrators may also
 select **Create Metadata** for an unprocessed published post on the worklist.
-This nonce-protected POST checks administrator and post-edit permissions, reads
+This nonce-protected POST checks publishing and post-edit permissions, reads
 the saved post server-side, and opens a progress screen immediately with the post
 title, a spinner, and **Creating metadata...**. After the screen is displayed, its
 client makes the protected REST analysis request and waits for completion.
@@ -430,11 +435,10 @@ Metadata created from the WordPress editor explicitly records its native
 `wordpress_post_id`. Imported records retain a separate `source_wp_id`; these
 IDs are not assumed to refer to local WordPress posts in a demo installation.
 Existing unlinked records are not automatically reassigned during upgrade.
-An administrator's installation operator can explicitly run the separate
-`wp ehrman-discovery link-posts` preview/apply workflow described in
-`wordpress_developer_handoff_package.md`. It verifies preserved IDs, titles and
-permalink paths, then records imported baselines without AI work or a new
-publisher approval. Linked imported posts use the same revision, regeneration,
+For the `wp ehrman-discovery link-posts` preview and apply commands, see
+Step 4 of `START-HERE.md` in the extracted handoff package. The linker verifies
+preserved IDs, titles and permalink paths, then records imported baselines
+without AI work or a new publisher approval. Linked imported posts use the same revision, regeneration,
 visibility and deletion behavior as editor-created metadata. Our external demo
 skips linking. Unresolved/imported unlinked records remain external and read-only.
 
@@ -499,7 +503,7 @@ retries or bypass validation. Automatic mode uses the same validator.
 
 ## Security And Data Retention
 
-- Every editor REST action requires an authenticated administrator who can
+- Every editor REST action requires an authenticated publisher who can
   edit the specific post.
 - WordPress REST nonces protect browser requests; the fallback forms use
   action-specific nonces.
@@ -507,7 +511,7 @@ retries or bypass validation. Automatic mode uses the same validator.
   post text.
 - Full post text exists only in a pending ingestion draft and is deleted after
   approval. It is not included in the portable vector package.
-- API errors shown to administrators are sanitized and do not expose the key.
+- API errors shown to publishers are sanitized and do not expose the key.
 
 ## Verification
 

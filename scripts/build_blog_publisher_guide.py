@@ -16,8 +16,8 @@ from reportlab.platypus import Image, ListFlowable, ListItem, Paragraph, Table, 
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "docs/user-guide"
-PDF = ROOT / "output/pdf/ehrman_blog_publisher_guide.pdf"
-HTML = SOURCE / "ehrman_blog_publisher_guide.html"
+PDF = ROOT / "output/pdf/Ehrman-Blog-Publisher-Guide.pdf"
+HTML = SOURCE / "Ehrman-Blog-Publisher-Guide.html"
 PLUGIN_DOCS = ROOT / "wordpress-plugin/ehrman-blog-discovery/docs"
 WIDTH, HEIGHT = 612, 792
 MARGIN = 46
