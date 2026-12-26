@@ -1,7 +1,7 @@
 {
   "version": 1,
   "createdAt": "2026-07-31",
-  "updatedAt": "2026-12-15",
+  "updatedAt": "2026-12-26",
   "auditOrder": "linked post count descending, then topic name",
   "sourceFiles": [
     "data/index/ehrman_post_search_index.json",
@@ -8487,7 +8487,7 @@
       "auditSequence": 9,
       "status": "completed",
       "postCountBefore": 78,
-      "postCountAfter": 90,
+      "postCountAfter": 91,
       "descriptionBefore": "Posts focused on the Gospel of John, including its authorship, distinctive theology, historical reliability, signs, symbolism, and portrayal of Jesus.",
       "descriptionRecommendation": "Posts examine the Gospel of John, including its authorship, sources, manuscript tradition, historical reliability, community setting, distinctive theology, signs, and portrayal of Jesus.",
       "categoriesBefore": [
@@ -9105,6 +9105,13 @@
           "decision": "add",
           "confidence": "high",
           "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
+        },
+        {
+          "wpId": "51257",
+          "title": "Jesus as God But Not Human: Already in the New Testament?",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
         }
       ],
       "notes": [
@@ -9121,7 +9128,8 @@
         "Post-by-post topic-link audit for posts 2251-2550 updated this assignment.",
         "Post-by-post topic-link audit for posts 2551-2850 updated this assignment.",
         "Post-by-post topic-link audit for audit sequence 1751-2000 updated this assignment.",
-        "Ingestion run 20261012-20261110-review added full-text-reviewed posts."
+        "Ingestion run 20261012-20261110-review added full-text-reviewed posts.",
+        "Ingestion run 20261215-20261226-20261226T190815Z added full-text-reviewed posts."
       ]
     },
     {
@@ -9721,7 +9729,7 @@
       "auditSequence": 11,
       "status": "completed",
       "postCountBefore": 74,
-      "postCountAfter": 84,
+      "postCountAfter": 85,
       "descriptionBefore": "Posts offering personal reflections on belief, doubt, ethics, suffering, public issues, holidays, or life experience.",
       "descriptionRecommendation": "Posts offering personal reflections on belief, doubt, ethics, suffering, public issues, holidays, or life experience.",
       "categoriesBefore": [
@@ -10311,6 +10319,13 @@
           "decision": "add",
           "confidence": "high",
           "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
+        },
+        {
+          "wpId": "51373",
+          "title": "Truth in the Christmas Stories",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
         }
       ],
       "notes": [
@@ -10326,7 +10341,8 @@
         "Post-by-post topic-link audit for audit sequence 3951-4250 updated this assignment.",
         "Final post-by-post audit validation assigned this topic to a formerly topicless post.",
         "Ingestion run 20260817-20260823-20260823T122659Z added full-text-reviewed posts.",
-        "Ingestion run 20260916-20261012-review added full-text-reviewed posts."
+        "Ingestion run 20260916-20261012-review added full-text-reviewed posts.",
+        "Ingestion run 20261215-20261226-20261226T190815Z added full-text-reviewed posts."
       ]
     },
     {
@@ -10334,7 +10350,7 @@
       "auditSequence": 12,
       "status": "completed",
       "postCountBefore": 72,
-      "postCountAfter": 77,
+      "postCountAfter": 79,
       "descriptionBefore": "Covers stories of Jesus' birth in Matthew and Luke, including Bethlehem, Herod, the census, angels, contradictions, and questions of history and theology.",
       "descriptionRecommendation": "Covers canonical and non-canonical stories of Jesus' birth and infancy, including Matthew and Luke, Bethlehem, Herod, the census, angels, contradictions, and questions of history and theology.",
       "categoriesBefore": [
@@ -10875,6 +10891,20 @@
           "decision": "add",
           "confidence": "high",
           "reason": "The post combines substantial discussion of Gospel birth traditions with a personal reflection on appreciating Christmas as an agnostic."
+        },
+        {
+          "wpId": "51373",
+          "title": "Truth in the Christmas Stories",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
+        },
+        {
+          "wpId": "51322",
+          "title": "A Rant on Scholarly Honesty (Focused on the Birth Narratives)",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
         }
       ],
       "notes": [
@@ -10885,7 +10915,8 @@
         "Approved recommendations were applied to live topic assignments.",
         "Post-by-post topic-link audit for posts 1301-1500 updated this assignment.",
         "Post-by-post topic-link audit for audit sequence 1751-2000 updated this assignment.",
-        "Post-by-post topic-link audit for audit sequence 3951-4250 updated this assignment."
+        "Post-by-post topic-link audit for audit sequence 3951-4250 updated this assignment.",
+        "Ingestion run 20261215-20261226-20261226T190815Z added full-text-reviewed posts."
       ]
     },
     {
@@ -11525,7 +11556,7 @@
       "auditSequence": 14,
       "status": "completed",
       "postCountBefore": 70,
-      "postCountAfter": 103,
+      "postCountAfter": 104,
       "descriptionBefore": "Posts about blog anniversaries, year-in-review updates, fundraising appeals, charity campaigns, stewardship, and support for charitable work.",
       "descriptionRecommendation": "Posts about blog anniversaries, year-in-review updates, fundraising appeals, charity campaigns, stewardship, and support for charitable work.",
       "categoriesBefore": [
@@ -12122,6 +12153,13 @@
           "decision": "add",
           "confidence": "high",
           "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
+        },
+        {
+          "wpId": "51346",
+          "title": "Wanna See Me Get Trounced?  For a Charitable Cause?",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
         }
       ],
       "notes": [
@@ -12136,7 +12174,8 @@
         "Post-by-post topic-link audit for posts 2001-2250 updated this assignment.",
         "Post-by-post topic-link audit for audit sequence 1751-2000 updated this assignment.",
         "Ingestion run 20261012-20261110-review added full-text-reviewed posts.",
-        "Ingestion run 20261111-20261215-review added full-text-reviewed posts."
+        "Ingestion run 20261111-20261215-review added full-text-reviewed posts.",
+        "Ingestion run 20261215-20261226-20261226T190815Z added full-text-reviewed posts."
       ]
     },
     {
@@ -13778,7 +13817,7 @@
       "auditSequence": 18,
       "status": "completed",
       "postCountBefore": 66,
-      "postCountAfter": 107,
+      "postCountAfter": 108,
       "descriptionBefore": "Covers interviews, podcasts, videos, broadcasts, documentaries, and other public media appearances.",
       "descriptionRecommendation": "Covers interviews, podcasts, videos, broadcasts, documentaries, and other public media appearances.",
       "categoriesBefore": [
@@ -14312,6 +14351,13 @@
           "decision": "add",
           "confidence": "high",
           "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
+        },
+        {
+          "wpId": "51324",
+          "title": "An Interview with Diane Rehm",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
         }
       ],
       "notes": [
@@ -14324,7 +14370,8 @@
         "Post-by-post topic-link audit for audit sequence 1751-2000 updated this assignment.",
         "Post-by-post topic-link audit for audit sequence 3401-3650 updated this assignment.",
         "Post-by-post topic-link audit for audit sequence 3651-3950 updated this assignment.",
-        "Ingestion run 20260831-20260907-20260907T161704Z added full-text-reviewed posts."
+        "Ingestion run 20260831-20260907-20260907T161704Z added full-text-reviewed posts.",
+        "Ingestion run 20261215-20261226-20261226T190815Z added full-text-reviewed posts."
       ]
     },
     {
@@ -17795,7 +17842,7 @@
       "auditSequence": 26,
       "status": "completed",
       "postCountBefore": 59,
-      "postCountAfter": 71,
+      "postCountAfter": 72,
       "descriptionBefore": "Covers critical biblical scholarship, scholarly consensus, seminary training, and how academic study differs from devotional or fundamentalist approaches.",
       "descriptionRecommendation": "Covers critical biblical scholarship, scholarly consensus, seminary training, and how academic study differs from devotional or fundamentalist approaches.",
       "categoriesBefore": [
@@ -18266,6 +18313,13 @@
           "decision": "add",
           "confidence": "high",
           "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
+        },
+        {
+          "wpId": "51322",
+          "title": "A Rant on Scholarly Honesty (Focused on the Birth Narratives)",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
         }
       ],
       "notes": [
@@ -18280,7 +18334,8 @@
         "Post-by-post topic-link audit for posts 1501-1750 updated this assignment.",
         "Post-by-post topic-link audit for posts 2001-2250 updated this assignment.",
         "Post-by-post topic-link audit for posts 2251-2550 updated this assignment.",
-        "Ingestion run 20261111-20261215-review added full-text-reviewed posts."
+        "Ingestion run 20261111-20261215-review added full-text-reviewed posts.",
+        "Ingestion run 20261215-20261226-20261226T190815Z added full-text-reviewed posts."
       ]
     },
     {
@@ -18749,7 +18804,7 @@
       "auditSequence": 28,
       "status": "completed",
       "postCountBefore": 55,
-      "postCountAfter": 59,
+      "postCountAfter": 60,
       "descriptionBefore": "Posts on early Christian writings and figures traditionally grouped as the Apostolic Fathers, including texts near the period after the New Testament.",
       "descriptionRecommendation": "Posts on early Christian writings and figures traditionally grouped as the Apostolic Fathers, including texts near the period after the New Testament.",
       "categoriesBefore": [
@@ -19164,6 +19219,13 @@
           "decision": "remove",
           "confidence": "high",
           "reason": "The Apostolic Fathers appear only as supporting evidence within a post centrally concerned with when the canonical Gospels received their names."
+        },
+        {
+          "wpId": "51259",
+          "title": "Docetic Views Among Other Unnamed Heretics and Gnostics",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
         }
       ],
       "notes": [
@@ -19174,7 +19236,8 @@
         "Approved recommendations were applied to live topic assignments.",
         "Post-by-post topic-link audit for posts 1101-1300 updated this assignment.",
         "Post-by-post topic-link audit for audit sequence 1751-2000 updated this assignment.",
-        "Post-by-post topic-link audit for audit sequence 3401-3650 updated this assignment."
+        "Post-by-post topic-link audit for audit sequence 3401-3650 updated this assignment.",
+        "Ingestion run 20261215-20261226-20261226T190815Z added full-text-reviewed posts."
       ]
     },
     {
@@ -34838,7 +34901,7 @@
       "auditSequence": 69,
       "status": "completed",
       "postCountBefore": 32,
-      "postCountAfter": 35,
+      "postCountAfter": 38,
       "descriptionBefore": "Covers disputes between Gnostic or other non-orthodox Christians and emerging proto-orthodox Christianity, including scripture, doctrine, heresiology, and competing claims to truth.",
       "descriptionRecommendation": "Covers disputes between Gnostic or other non-orthodox Christians and emerging proto-orthodox Christianity, including scripture, doctrine, heresiology, and competing claims to truth.",
       "categoriesBefore": [
@@ -35113,6 +35176,27 @@
           "decision": "add",
           "confidence": "high",
           "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
+        },
+        {
+          "wpId": "51259",
+          "title": "Docetic Views Among Other Unnamed Heretics and Gnostics",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
+        },
+        {
+          "wpId": "51198",
+          "title": "How Christ Left Jesus Before He Died",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
+        },
+        {
+          "wpId": "51196",
+          "title": "The Bizarre Views of Gnostic Christians — According to Their Opponents",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
         }
       ],
       "notes": [
@@ -35126,7 +35210,8 @@
         "Post-by-post topic-link audit for audit sequence 3951-4250 updated this assignment.",
         "Newly downloaded August 2026 posts were reviewed in full.",
         "Ingestion run 20260916-20261012-review added full-text-reviewed posts.",
-        "Ingestion run 20261111-20261215-review added full-text-reviewed posts."
+        "Ingestion run 20261111-20261215-review added full-text-reviewed posts.",
+        "Ingestion run 20261215-20261226-20261226T190815Z added full-text-reviewed posts."
       ]
     },
     {
@@ -36173,7 +36258,7 @@
       "auditSequence": 74,
       "status": "completed",
       "postCountBefore": 31,
-      "postCountAfter": 32,
+      "postCountAfter": 33,
       "descriptionBefore": "Covers the Apocalypse of Peter, including its afterlife scenes, relationship to heaven and hell, canon debates, Christology, and why it was not included in the New Testament.",
       "descriptionRecommendation": "Covers two distinct works called the Apocalypse of Peter: the Greek/Ethiopic apocalypse with tours of heaven and hell and canon debates, and the Coptic/Gnostic apocalypse with its separationist view of Christ.",
       "categoriesBefore": [
@@ -36413,6 +36498,13 @@
           "decision": "add",
           "confidence": "high",
           "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
+        },
+        {
+          "wpId": "51198",
+          "title": "How Christ Left Jesus Before He Died",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
         }
       ],
       "notes": [
@@ -36420,7 +36512,8 @@
         "Checked unlinked posts conservatively for strong omissions.",
         "Approved recommendations were applied to live topic assignments.",
         "Newly downloaded August 2026 posts were reviewed in full.",
-        "Ingestion run 20261012-20261110-review added full-text-reviewed posts."
+        "Ingestion run 20261012-20261110-review added full-text-reviewed posts.",
+        "Ingestion run 20261215-20261226-20261226T190815Z added full-text-reviewed posts."
       ]
     },
     {
@@ -39466,7 +39559,7 @@
       "auditSequence": 86,
       "status": "completed",
       "postCountBefore": 29,
-      "postCountAfter": 31,
+      "postCountAfter": 32,
       "descriptionBefore": "Posts on the literary relationships among Matthew, Mark, and Luke, including Markan priority, Q, source theories, and explanations for similarities and differences.",
       "descriptionRecommendation": "Posts on the literary relationships among Matthew, Mark, and Luke, including Markan priority, Q, source theories, and explanations for similarities and differences.",
       "categoriesBefore": [
@@ -39692,11 +39785,19 @@
           "decision": "add",
           "confidence": "high",
           "reason": "The post uses Matthew's rewriting of Mark to explain and defend Markan priority, a central issue in the Synoptic Problem."
+        },
+        {
+          "wpId": "51346",
+          "title": "Wanna See Me Get Trounced?  For a Charitable Cause?",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
         }
       ],
       "notes": [
         "Full-text audit completed; approved decisions applied.",
-        "Post-by-post topic-link audit for posts 301-500 updated this assignment."
+        "Post-by-post topic-link audit for posts 301-500 updated this assignment.",
+        "Ingestion run 20261215-20261226-20261226T190815Z added full-text-reviewed posts."
       ]
     },
     {
@@ -41598,7 +41699,7 @@
       "auditSequence": 94,
       "status": "completed",
       "postCountBefore": 27,
-      "postCountAfter": 34,
+      "postCountAfter": 35,
       "descriptionBefore": "Posts on claims that the Bible is without error, including fundamentalism, contradictions, personal deconversion, and debates over biblical authority.",
       "descriptionRecommendation": "Posts on claims that the Bible is without error, including fundamentalism, contradictions, personal deconversion, and debates over biblical authority.",
       "categoriesBefore": [
@@ -41845,6 +41946,13 @@
           "decision": "add",
           "confidence": "high",
           "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
+        },
+        {
+          "wpId": "51322",
+          "title": "A Rant on Scholarly Honesty (Focused on the Birth Narratives)",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
         }
       ],
       "notes": [
@@ -41853,7 +41961,8 @@
         "Post-by-post topic-link audit for posts 1501-1750 updated this assignment.",
         "Post-by-post topic-link audit for posts 2001-2250 updated this assignment.",
         "Post-by-post topic-link audit for audit sequence 2851-3150 updated this assignment.",
-        "Ingestion run 20261111-20261215-review added full-text-reviewed posts."
+        "Ingestion run 20261111-20261215-review added full-text-reviewed posts.",
+        "Ingestion run 20261215-20261226-20261226T190815Z added full-text-reviewed posts."
       ]
     },
     {
@@ -43534,7 +43643,7 @@
       "auditSequence": 102,
       "status": "completed",
       "postCountBefore": 26,
-      "postCountAfter": 28,
+      "postCountAfter": 29,
       "descriptionBefore": "Posts about Bart's book Misquoting Jesus, including its argument, reception, critiques, interviews, and broader issues in textual criticism.",
       "descriptionRecommendation": "Posts about Bart's book Misquoting Jesus, including its argument, reception, critiques, interviews, and broader issues in textual criticism.",
       "categoriesBefore": [
@@ -43739,12 +43848,20 @@
           "decision": "add",
           "confidence": "high",
           "reason": "The post defends Misquoting Jesus against evangelical criticism and centrally argues that textual variants affect theologically important passages."
+        },
+        {
+          "wpId": "51324",
+          "title": "An Interview with Diane Rehm",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
         }
       ],
       "notes": [
         "Full-text audit completed; approved decisions applied.",
         "Post-by-post topic-link audit for posts 1501-1750 updated this assignment.",
-        "Post-by-post topic-link audit for audit sequence 4251-4390 updated this assignment."
+        "Post-by-post topic-link audit for audit sequence 4251-4390 updated this assignment.",
+        "Ingestion run 20261215-20261226-20261226T190815Z added full-text-reviewed posts."
       ]
     },
     {
@@ -44478,7 +44595,7 @@
       "auditSequence": 106,
       "status": "completed",
       "postCountBefore": 25,
-      "postCountAfter": 30,
+      "postCountAfter": 34,
       "descriptionBefore": "Covers broad questions about Jesus' identity, divine status, relationship to God, and the Jewish or ancient background for later Christian claims about Christ.",
       "descriptionRecommendation": "Covers broad questions about Jesus' identity, divine status, relationship to God, and the Jewish or ancient background for later Christian claims about Christ.",
       "categoriesBefore": [
@@ -44704,6 +44821,34 @@
           "decision": "add",
           "confidence": "high",
           "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
+        },
+        {
+          "wpId": "51259",
+          "title": "Docetic Views Among Other Unnamed Heretics and Gnostics",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
+        },
+        {
+          "wpId": "51257",
+          "title": "Jesus as God But Not Human: Already in the New Testament?",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
+        },
+        {
+          "wpId": "51255",
+          "title": "Was Jesus Fully God and Therefore … Not Human?",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
+        },
+        {
+          "wpId": "51196",
+          "title": "The Bizarre Views of Gnostic Christians — According to Their Opponents",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
         }
       ],
       "notes": [
@@ -44712,7 +44857,8 @@
         "Post-by-post topic-link audit for posts 1301-1500 updated this assignment.",
         "Post-by-post topic-link audit for audit sequence 3151-3400 updated this assignment.",
         "Post-by-post topic-link audit for audit sequence 1751-2000 updated this assignment.",
-        "Ingestion run 20261111-20261215-review added full-text-reviewed posts."
+        "Ingestion run 20261111-20261215-review added full-text-reviewed posts.",
+        "Ingestion run 20261215-20261226-20261226T190815Z added full-text-reviewed posts."
       ]
     },
     {
@@ -50094,7 +50240,7 @@
       "auditSequence": 131,
       "status": "completed",
       "postCountBefore": 21,
-      "postCountAfter": 24,
+      "postCountAfter": 25,
       "descriptionBefore": "Covers debates over orthodoxy and heresy in early Christianity, including early Christian diversity, Bauer's thesis, Eusebius, Marcion, adoptionist views, Jewish-Christian texts, and the rise of proto-orthodox Christianity.",
       "descriptionRecommendation": "Covers debates over orthodoxy and heresy in early Christianity, including early Christian diversity, Bauer's thesis, Eusebius, Marcion, adoptionist views, Jewish-Christian texts, and the rise of proto-orthodox Christianity.",
       "categoriesBefore": [
@@ -50271,13 +50417,21 @@
           "decision": "add",
           "confidence": "high",
           "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
+        },
+        {
+          "wpId": "51255",
+          "title": "Was Jesus Fully God and Therefore … Not Human?",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
         }
       ],
       "notes": [
         "Full-text audit completed; approved decisions applied.",
         "Post-by-post topic-link audit for posts 501-700 updated this assignment.",
         "Post-by-post topic-link audit for posts 701-900 updated this assignment.",
-        "Ingestion run 20261111-20261215-review added full-text-reviewed posts."
+        "Ingestion run 20261111-20261215-review added full-text-reviewed posts.",
+        "Ingestion run 20261215-20261226-20261226T190815Z added full-text-reviewed posts."
       ]
     },
     {
@@ -54152,7 +54306,7 @@
       "auditSequence": 152,
       "status": "completed",
       "postCountBefore": 18,
-      "postCountAfter": 18,
+      "postCountAfter": 19,
       "descriptionBefore": "Covers 1, 2, and 3 John, including their authorship, community setting, Christology, false teachers, possible pseudepigraphy, textual variants, and interpretation.",
       "descriptionRecommendation": "Covers 1, 2, and 3 John, including their authorship, community setting, Christology, false teachers, possible pseudepigraphy, textual variants, and interpretation.",
       "categoriesBefore": [
@@ -54287,10 +54441,18 @@
           "decision": "retain",
           "confidence": "high",
           "reason": "The full post treats Johannine Epistles as a primary or major sustained subject."
+        },
+        {
+          "wpId": "51257",
+          "title": "Jesus as God But Not Human: Already in the New Testament?",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
         }
       ],
       "notes": [
-        "Full-text audit completed; approved decisions applied."
+        "Full-text audit completed; approved decisions applied.",
+        "Ingestion run 20261215-20261226-20261226T190815Z added full-text-reviewed posts."
       ]
     },
     {
@@ -56125,7 +56287,7 @@
       "auditSequence": 164,
       "status": "completed",
       "postCountBefore": 16,
-      "postCountAfter": 22,
+      "postCountAfter": 23,
       "descriptionBefore": "Covers general discussions of Gnosticism, including definitions, introductory summaries, classification problems, Nag Hammadi evidence, and examples of Gnostic or Gnostic-adjacent groups.",
       "descriptionRecommendation": "Covers general discussions of Gnosticism, including definitions, introductory summaries, classification problems, Nag Hammadi evidence, and examples of Gnostic or Gnostic-adjacent groups.",
       "categoriesBefore": [
@@ -56295,6 +56457,13 @@
           "decision": "add",
           "confidence": "high",
           "reason": "The newly downloaded post was reviewed in full and treats this topic as a primary or sustained subject."
+        },
+        {
+          "wpId": "51196",
+          "title": "The Bizarre Views of Gnostic Christians — According to Their Opponents",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
         }
       ],
       "notes": [
@@ -56305,7 +56474,8 @@
         "Post-by-post topic-link audit for posts 2551-2850 updated this assignment.",
         "Post-by-post topic-link audit for audit sequence 1751-2000 updated this assignment.",
         "Post-by-post topic-link audit for audit sequence 3651-3950 updated this assignment.",
-        "Newly downloaded August 2026 posts were reviewed in full."
+        "Newly downloaded August 2026 posts were reviewed in full.",
+        "Ingestion run 20261215-20261226-20261226T190815Z added full-text-reviewed posts."
       ]
     },
     {
@@ -57142,7 +57312,7 @@
       "auditSequence": 170,
       "status": "completed",
       "postCountBefore": 16,
-      "postCountAfter": 26,
+      "postCountAfter": 27,
       "descriptionBefore": "Posts on Q as a proposed source behind material shared by Matthew and Luke, including its reconstruction, possible contents, and significance for the Synoptic Problem.",
       "descriptionRecommendation": "Posts on Q as a proposed source behind material shared by Matthew and Luke, including its reconstruction, possible contents, and significance for the Synoptic Problem.",
       "categoriesBefore": [
@@ -57333,11 +57503,19 @@
           "decision": "add",
           "confidence": "high",
           "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
+        },
+        {
+          "wpId": "51346",
+          "title": "Wanna See Me Get Trounced?  For a Charitable Cause?",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
         }
       ],
       "notes": [
         "Full-text audit completed; approved decisions applied.",
-        "Ingestion run 20261111-20261215-review added full-text-reviewed posts."
+        "Ingestion run 20261111-20261215-review added full-text-reviewed posts.",
+        "Ingestion run 20261215-20261226-20261226T190815Z added full-text-reviewed posts."
       ]
     },
     {
@@ -62251,7 +62429,7 @@
       "auditSequence": 208,
       "status": "completed",
       "postCountBefore": 11,
-      "postCountAfter": 22,
+      "postCountAfter": 23,
       "descriptionBefore": "Covers the relationship between historical study and theological claims, including whether theological truth depends on historical accuracy.",
       "descriptionRecommendation": "Covers the relationship between historical study and theological claims, including whether theological truth depends on historical accuracy.",
       "categoriesBefore": [
@@ -62414,6 +62592,13 @@
           "decision": "add",
           "confidence": "high",
           "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
+        },
+        {
+          "wpId": "51373",
+          "title": "Truth in the Christmas Stories",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
         }
       ],
       "notes": [
@@ -62421,7 +62606,8 @@
         "Post-by-post topic-link audit for audit sequence 2851-3150 updated this assignment.",
         "Post-by-post topic-link audit for audit sequence 3951-4250 updated this assignment.",
         "Ingestion run 2026-09-15-0907-to-0915 added full-text-reviewed posts.",
-        "Ingestion run 20261111-20261215-review added full-text-reviewed posts."
+        "Ingestion run 20261111-20261215-review added full-text-reviewed posts.",
+        "Ingestion run 20261215-20261226-20261226T190815Z added full-text-reviewed posts."
       ]
     },
     {

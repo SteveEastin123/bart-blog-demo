@@ -174,16 +174,7 @@ final class Import_Database_Writer {
 			}
 		}
 
-		$keyword_labels = array();
-		foreach ( $data['posts'] as $post ) {
-			foreach ( $this->string_list( $post['secondaryKeywords'] ) as $keyword ) {
-				$normalized = Import_Values::normalize( $keyword );
-				if ( ! isset( $keyword_labels[ $normalized ] ) ) {
-					$keyword_labels[ $normalized ] = $keyword;
-				}
-			}
-		}
-		foreach ( $keyword_labels as $normalized => $label ) {
+		foreach ( $this->keyword_labels( $data['posts'] ) as $normalized => $label ) {
 			$this->insert_record(
 				$tables['keywords'],
 				array(
@@ -289,6 +280,22 @@ final class Import_Database_Writer {
 			'post_keywords'           => count( $post_keyword_rows ),
 			'post_search_terms'       => count( $search_term_rows ),
 		);
+	}
+
+	/**
+	 * Use the same distinct, normalized keyword set for installation and verification.
+	 *
+	 * @param list<array<string,mixed>> $posts Validated package posts.
+	 * @return array<int|string,string> Labels keyed by normalized keyword.
+	 */
+	public function keyword_labels( array $posts ): array {
+		$labels = array();
+		foreach ( $posts as $post ) {
+			foreach ( $this->string_list( $post['secondaryKeywords'] ) as $keyword ) {
+				$labels[ Import_Values::normalize( $keyword ) ] ??= $keyword;
+			}
+		}
+		return $labels;
 	}
 
 	/** Removes imported rows in dependency-safe order. */

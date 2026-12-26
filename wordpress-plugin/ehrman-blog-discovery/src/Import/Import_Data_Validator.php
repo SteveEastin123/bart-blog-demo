@@ -25,12 +25,14 @@ final class Import_Data_Validator {
 	 * Validates source structure and cross-file references.
 	 *
 	 * @param array<string,array<int,mixed>> $data Source datasets.
+	 * @param array<int,string>              $info Informational messages collected by the package installer.
 	 * @phpstan-param SourceLists $data
+	 * @phpstan-param list<string> $info
 	 * @return list<string> Non-fatal validation warnings.
 	 * @phpstan-assert ValidSourceData $data
 	 * @throws RuntimeException When source validation fails.
 	 */
-	public function validate( array $data ): array {
+	public function validate( array $data, array &$info = array() ): array {
 		$errors         = array();
 		$warnings       = array();
 		$topic_names    = $this->named_record_map( $data['topics'], 'topic', $errors );
@@ -87,7 +89,11 @@ final class Import_Data_Validator {
 			}
 			$categories = $this->validate_string_list( $topic['categories'] ?? null, "topic {$name} categories", $errors );
 			if ( empty( $categories ) ) {
-				$warnings[] = "Topic {$name} is not linked to a category.";
+				if ( 'Ignore' === $name && false === ( $topic['displayInBrowser'] ?? true ) ) {
+					$info[] = 'The internal Ignore topic intentionally has no category.';
+				} else {
+					$warnings[] = "Topic {$name} is not linked to a category.";
+				}
 			}
 			foreach ( $categories as $category_name ) {
 				if ( ! isset( $category_names[ $category_name ] ) ) {

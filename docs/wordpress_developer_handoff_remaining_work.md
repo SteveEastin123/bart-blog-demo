@@ -2,7 +2,7 @@
 
 This checklist tracks the work required before providing the Ehrman Blog Discovery plugin and data package to the development company.
 
-Reviewed against plugin **0.12.0**, schema **1.16.0**, on November 17, 2026.
+Handoff target: plugin **1.0.0**, database schema **1.16.0**.
 Implemented capabilities below are distinct from final packaging and acceptance
 tasks. This is not confirmation of the version currently deployed on Render.
 The owner confirmed that publishers have the required permissions; no role or
@@ -75,11 +75,17 @@ upgrades tables, imports metadata and supplied vectors transactionally, supports
 verified identical reruns, and stops or rolls back on critical data-load failures.
 Schema changes are outside the data transaction; keep a backup for schema rollback.
 
-Available interface:
+From the extracted package directory, use the paths confirmed in START-HERE.md:
 
 ```bash
-wp ehrman-discovery install-data --data-dir=/secure/ehrman-data
+wp --path="$WP_ROOT" ehrman-discovery install-data --data-dir="$DATA_DIR" --validate-only
+wp --path="$WP_ROOT" ehrman-discovery install-data --data-dir="$DATA_DIR"
+wp --path="$WP_ROOT" ehrman-discovery status --verify-package="$PWD"
 ```
+
+Require a successful package check before Step 4. This checks the release
+version, supplied files, database counts, vector coverage and installation
+receipt automatically. Do not use a previous test snapshot's totals as targets.
 
 ### 3. Standardize Secure API Configuration
 
@@ -106,15 +112,23 @@ wp ehrman-discovery install-data --data-dir=/secure/ehrman-data
   cleanup. Autocomplete uses retained index metadata without publication checks;
   a suggestion never bypasses the actual post-result visibility checks.
 - Imported IDs do not automatically establish native ownership. The separate
-  `wp ehrman-discovery link-posts --source-site=<original-home-url>` command
-  previews verified ID/title/permalink matches; `--apply --expect=<fingerprint>`
-  applies them transactionally. Ordinary imports and external demos never link.
+  `link-posts` command previews ID/title/permalink matches. Include
+  `--verify-package="$PWD"` during preview and application to require full
+  coverage. Add `--apply --expect=<fingerprint>` only for a successful reviewed
+  preview. Ordinary imports and external demos never link.
 - Linked imported baselines support the existing metadata revision workflow and
   native lifecycle cleanup without new AI calls during linking. Unlinked records
   remain read-only. The target must preserve source IDs and permalink paths;
   unresolved records need investigation, not guessed ownership.
-- Run the preview and accept the matches on the receiving team's staging copy
-  before applying in production. Pause editorial writes and retain a backup.
+- Install the full search data on the sandbox. Without a full copy of Bart's
+  posts, skip Step 4 of **START-HERE.md** and record that linking and editing
+  imported metadata were not tested. With all original posts, complete Step 4
+  and run `wp --path="$WP_ROOT" ehrman-discovery status --verify-package="$PWD" --require-linked`
+  to verify every imported record links to a published post with its original ID.
+- On production, complete Step 4 after approval regardless of sandbox coverage.
+  Verify all imported records are linked and none are unresolved. Before linking
+  on either site, confirm the database, pause editorial writes and take a backup.
+  Use the same original blog URL but a fresh preview fingerprint for each site.
 
 ### 5. Complete The Database Source-Of-Truth Transition
 
@@ -161,6 +175,9 @@ substitute for acceptance of the exact archives and data delivered.
 - Verify the receiving team's WordPress, PHP, MariaDB, theme, REST access,
   foreground-request timeouts, and cron configuration. Test declared minimum
   versions or explicitly revise the supported-version statement.
+- Rehearse the [Add Post transition](wordpress_developer_handoff_package.md#add-post-transition)
+  on staging. Document which legacy controls to disable and how to restore
+  them. Keep the old extension available until the publishers sign off.
 - Test a fresh WordPress installation and an upgrade from the current plugin version.
 - Test JSON and vector import, repeat import, rollback, and duplicate handling.
 - Test editor capabilities, nonces, authorization, and audit records.

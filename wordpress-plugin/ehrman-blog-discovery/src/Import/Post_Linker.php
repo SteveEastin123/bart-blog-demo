@@ -19,13 +19,14 @@ final class Post_Linker {
 	/**
 	 * Applies verified links and imported baselines atomically, without AI or article writes.
 	 *
-	 * @param string $source_site Original site home URL.
-	 * @param string $expected Fingerprint from a fresh preview on this site.
+	 * @param string   $source_site Original site home URL.
+	 * @param string   $expected Fingerprint from a fresh preview on this site.
+	 * @param int|null $package_posts Require a complete plan when linking an installation package.
 	 * @return array{fingerprint:string,rows:list<array<string,int|string>>,ready:int,unresolved:int,linked:int} Applied plan.
 	 * @throws RuntimeException When validation, locking or any write fails.
 	 * @throws Throwable Rethrows unexpected failures after rolling back.
 	 */
-	public function apply( string $source_site, string $expected ): array {
+	public function apply( string $source_site, string $expected, ?int $package_posts = null ): array {
 		if ( ! Post_Ingestion_Settings::database_is_authoritative() ) {
 			throw new RuntimeException( 'Linking requires database-managed publishing. Do not link the JSON-managed external demo.' );
 		}
@@ -53,6 +54,9 @@ final class Post_Linker {
 			$plan    = ( new Post_Link_Plan() )->build( $source_site, true );
 			if ( ! hash_equals( $expected, $plan['fingerprint'] ) ) {
 				throw new RuntimeException( 'Posts, metadata or site settings changed since preview. Preview again before applying links.' );
+			}
+			if ( null !== $package_posts && ( $plan['unresolved'] > 0 || $plan['ready'] + $plan['linked'] !== $package_posts ) ) {
+				throw new RuntimeException( 'The plan does not cover every imported post. No links were applied. Review the preview again.' );
 			}
 			$repository = new Post_Ingestion_Repository();
 			$taxonomy   = $repository->vocabulary_hash( $repository->vocabulary() );

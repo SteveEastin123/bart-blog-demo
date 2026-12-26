@@ -1,8 +1,8 @@
 {
   "version": 1,
   "createdAt": "2026-08-02",
-  "updatedAt": "2026-12-15",
-  "auditScope": "All 4497 posts in the canonical search index",
+  "updatedAt": "2026-12-26",
+  "auditScope": "All 4506 posts in the canonical search index",
   "auditMethod": "Each full local post text was reviewed individually. Existing topics were retained only when they represented a primary or major sustained subject; only existing topics could be added.",
   "sourceFiles": [
     "data/index/ehrman_post_search_index.json",
@@ -10,7 +10,7 @@
     "data/raw/posts.jsonl"
   ],
   "canonicalAssignmentsChanged": true,
-  "reviewedPostCount": 4497,
+  "reviewedPostCount": 4506,
   "noChangeCount": 3774,
   "pendingApprovalCount": 0,
   "posts": [
@@ -86765,8 +86765,200 @@
       "topicsRemoved": [],
       "reason": "The newly downloaded post was reviewed in full before its topic assignments were approved.",
       "appliedAt": "2026-12-15"
+    },
+    {
+      "auditSequence": 4498,
+      "sourceIndex": 0,
+      "wpId": "51324",
+      "dateText": "December 26, 2026",
+      "title": "An Interview with Diane Rehm",
+      "status": "applied",
+      "topicsBefore": [],
+      "topicsRecommended": [
+        "Media Interviews and Videos",
+        "Misquoting Jesus"
+      ],
+      "topicsAdded": [
+        "Media Interviews and Videos",
+        "Misquoting Jesus"
+      ],
+      "topicsRemoved": [],
+      "reason": "The newly downloaded post was reviewed in full before its topic assignments were approved.",
+      "appliedAt": "2026-12-26"
+    },
+    {
+      "auditSequence": 4499,
+      "sourceIndex": 1,
+      "wpId": "51373",
+      "dateText": "December 24, 2026",
+      "title": "Truth in the Christmas Stories",
+      "status": "applied",
+      "topicsBefore": [],
+      "topicsRecommended": [
+        "Jesus' Birth Narratives",
+        "Historical Study and Theology",
+        "Personal Reflections"
+      ],
+      "topicsAdded": [
+        "Jesus' Birth Narratives",
+        "Historical Study and Theology",
+        "Personal Reflections"
+      ],
+      "topicsRemoved": [],
+      "reason": "The newly downloaded post was reviewed in full before its topic assignments were approved.",
+      "appliedAt": "2026-12-26"
+    },
+    {
+      "auditSequence": 4500,
+      "sourceIndex": 2,
+      "wpId": "51322",
+      "dateText": "December 23, 2026",
+      "title": "A Rant on Scholarly Honesty (Focused on the Birth Narratives)",
+      "status": "applied",
+      "topicsBefore": [],
+      "topicsRecommended": [
+        "Jesus' Birth Narratives",
+        "Biblical Inerrancy",
+        "Critical Biblical Scholarship"
+      ],
+      "topicsAdded": [
+        "Jesus' Birth Narratives",
+        "Biblical Inerrancy",
+        "Critical Biblical Scholarship"
+      ],
+      "topicsRemoved": [],
+      "reason": "The newly downloaded post was reviewed in full before its topic assignments were approved.",
+      "appliedAt": "2026-12-26"
+    },
+    {
+      "auditSequence": 4501,
+      "sourceIndex": 3,
+      "wpId": "51346",
+      "dateText": "December 22, 2026",
+      "title": "Wanna See Me Get Trounced?  For a Charitable Cause?",
+      "status": "applied",
+      "topicsBefore": [],
+      "topicsRecommended": [
+        "Q Source",
+        "Synoptic Problem",
+        "Blog Updates and Fundraising"
+      ],
+      "topicsAdded": [
+        "Q Source",
+        "Synoptic Problem",
+        "Blog Updates and Fundraising"
+      ],
+      "topicsRemoved": [],
+      "reason": "The newly downloaded post was reviewed in full before its topic assignments were approved.",
+      "appliedAt": "2026-12-26"
+    },
+    {
+      "auditSequence": 4502,
+      "sourceIndex": 4,
+      "wpId": "51259",
+      "dateText": "December 22, 2026",
+      "title": "Docetic Views Among Other Unnamed Heretics and Gnostics",
+      "status": "applied",
+      "topicsBefore": [],
+      "topicsRecommended": [
+        "Christology (General)",
+        "Gnostic and Orthodox Conflicts",
+        "Apostolic Fathers"
+      ],
+      "topicsAdded": [
+        "Christology (General)",
+        "Gnostic and Orthodox Conflicts",
+        "Apostolic Fathers"
+      ],
+      "topicsRemoved": [],
+      "reason": "The newly downloaded post was reviewed in full before its topic assignments were approved.",
+      "appliedAt": "2026-12-26"
+    },
+    {
+      "auditSequence": 4503,
+      "sourceIndex": 5,
+      "wpId": "51257",
+      "dateText": "December 20, 2026",
+      "title": "Jesus as God But Not Human: Already in the New Testament?",
+      "status": "applied",
+      "topicsBefore": [],
+      "topicsRecommended": [
+        "Johannine Epistles",
+        "Gospel of John",
+        "Christology (General)"
+      ],
+      "topicsAdded": [
+        "Johannine Epistles",
+        "Gospel of John",
+        "Christology (General)"
+      ],
+      "topicsRemoved": [],
+      "reason": "The newly downloaded post was reviewed in full before its topic assignments were approved.",
+      "appliedAt": "2026-12-26"
+    },
+    {
+      "auditSequence": 4504,
+      "sourceIndex": 6,
+      "wpId": "51255",
+      "dateText": "December 19, 2026",
+      "title": "Was Jesus Fully God and Therefore … Not Human?",
+      "status": "applied",
+      "topicsBefore": [],
+      "topicsRecommended": [
+        "Christology (General)",
+        "Early Christian Orthodoxy and Heresy"
+      ],
+      "topicsAdded": [
+        "Christology (General)",
+        "Early Christian Orthodoxy and Heresy"
+      ],
+      "topicsRemoved": [],
+      "reason": "The newly downloaded post was reviewed in full before its topic assignments were approved.",
+      "appliedAt": "2026-12-26"
+    },
+    {
+      "auditSequence": 4505,
+      "sourceIndex": 7,
+      "wpId": "51198",
+      "dateText": "December 17, 2026",
+      "title": "How Christ Left Jesus Before He Died",
+      "status": "applied",
+      "topicsBefore": [],
+      "topicsRecommended": [
+        "Apocalypse of Peter",
+        "Gnostic and Orthodox Conflicts"
+      ],
+      "topicsAdded": [
+        "Apocalypse of Peter",
+        "Gnostic and Orthodox Conflicts"
+      ],
+      "topicsRemoved": [],
+      "reason": "The newly downloaded post was reviewed in full before its topic assignments were approved.",
+      "appliedAt": "2026-12-26"
+    },
+    {
+      "auditSequence": 4506,
+      "sourceIndex": 8,
+      "wpId": "51196",
+      "dateText": "December 16, 2026",
+      "title": "The Bizarre Views of Gnostic Christians — According to Their Opponents",
+      "status": "applied",
+      "topicsBefore": [],
+      "topicsRecommended": [
+        "Gnosticism (General)",
+        "Gnostic and Orthodox Conflicts",
+        "Christology (General)"
+      ],
+      "topicsAdded": [
+        "Gnosticism (General)",
+        "Gnostic and Orthodox Conflicts",
+        "Christology (General)"
+      ],
+      "topicsRemoved": [],
+      "reason": "The newly downloaded post was reviewed in full before its topic assignments were approved.",
+      "appliedAt": "2026-12-26"
     }
   ],
-  "appliedChangeCount": 723,
+  "appliedChangeCount": 732,
   "pendingDescriptionRecommendations": []
 }

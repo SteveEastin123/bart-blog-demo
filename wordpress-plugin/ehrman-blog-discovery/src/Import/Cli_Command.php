@@ -21,17 +21,25 @@ final class Cli_Command {
 	 * --source-site=<url>
 	 * : Original article site's home URL. The target is this WordPress site's home URL.
 	 *
+	 * [--verify-package=<directory>]
+	 * : Check the extracted package against this installation and require a complete match.
+	 *
 	 * [--apply]
 	 * : Apply only verified matches from a reviewed preview. Default: read-only preview.
 	 *
 	 * [--expect=<fingerprint>]
 	 * : Required with --apply; fingerprint printed by the preview on this site.
 	 *
+	 * [--show-all]
+	 * : Show every row in the reviewed plan, not just unresolved posts.
+	 *
 	 * [--format=<format>]
-	 * : Output table or json. Default: table.
+	 * : Output table (summary and unresolved posts by default) or json (always the full plan).
 	 *
 	 * ## EXAMPLES
 	 *
+	 *     wp ehrman-discovery link-posts --source-site=https://ehrmanblog.org
+	 *     wp ehrman-discovery link-posts --source-site=https://ehrmanblog.org --show-all
 	 *     wp ehrman-discovery link-posts --source-site=https://ehrmanblog.org --format=json
 	 *     wp ehrman-discovery link-posts --source-site=https://ehrmanblog.org --apply --expect=<fingerprint>
 	 *
@@ -48,21 +56,71 @@ final class Cli_Command {
 			return;
 		}
 		try {
-			$apply = isset( $assoc_args['apply'] );
-			$plan  = $apply
-				? ( new Post_Linker() )->apply( $source, Database::text( $assoc_args['expect'] ?? null ) )
+			$expected = isset( $assoc_args['verify-package'] )
+				? $this->verify_package( Database::text( $assoc_args['verify-package'] ), false, false )
+				: null;
+			$apply    = isset( $assoc_args['apply'] );
+			$plan     = $apply
+				? ( new Post_Linker() )->apply( $source, Database::text( $assoc_args['expect'] ?? null ), $expected )
 				: ( new Post_Link_Plan() )->build( $source );
 		} catch ( \Throwable $error ) {
 			\WP_CLI::error( sanitize_text_field( $error->getMessage() ) );
 			return;
 		}
-		if ( 'json' === $format ) {
-			\WP_CLI::line( (string) wp_json_encode( array_merge( $plan, array( 'applied' => $apply ) ), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES ) );
+		if ( null !== $expected && count( $plan['rows'] ) !== $expected ) {
+			\WP_CLI::error( 'The post count changed during verification. Repeat the package check.' );
 			return;
 		}
-		\WP_CLI\Utils\format_items( 'table', $plan['rows'], array( 'index_id', 'source_id', 'title', 'status', 'reason' ) );
-		\WP_CLI::line( 'Preview fingerprint: ' . $plan['fingerprint'] );
-		\WP_CLI::success( sprintf( '%s %d verified matches; %d already linked; %d unresolved and unchanged. No AI calls or article changes.', $apply ? 'Applied' : 'Preview only:', $plan['ready'], $plan['linked'], $plan['unresolved'] ) );
+		if ( 'json' === $format ) {
+			\WP_CLI::line( (string) wp_json_encode( array_merge( $plan, array( 'applied' => $apply ) ), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES ) );
+		} else {
+			$this->print_link_report( $plan, $apply, ! empty( $assoc_args['show-all'] ), null !== $expected );
+		}
+		if ( null !== $expected && $plan['unresolved'] > 0 ) {
+			\WP_CLI::error( 'Not all imported posts matched. Resolve the listed issues and preview again.' );
+		}
+	}
+
+	/**
+	 * Keep the totals and preview code visible at the end, even after a long report.
+	 *
+	 * @param array{fingerprint:string,rows:list<array<string,int|string>>,ready:int,unresolved:int,linked:int} $plan Reviewed plan, before any writes.
+	 * @param bool                                                                                              $apply Whether the plan was applied.
+	 * @param bool                                                                                              $show_all Include matched and previously linked rows.
+	 * @param bool                                                                                              $verified Whether the package was checked.
+	 */
+	private function print_link_report( array $plan, bool $apply, bool $show_all, bool $verified ): void {
+		if ( $show_all && $plan['rows'] ) {
+			\WP_CLI::line( $apply ? 'Reviewed plan before linking:' : 'All posts:' );
+			\WP_CLI\Utils\format_items( 'table', $plan['rows'], array( 'index_id', 'source_id', 'title', 'status', 'reason' ) );
+		} elseif ( $plan['unresolved'] > 0 ) {
+			$unresolved = array_filter( $plan['rows'], static fn( $row ) => 'unresolved' === $row['status'] );
+			\WP_CLI::line( 'Unresolved posts:' );
+			\WP_CLI\Utils\format_items( 'table', array_values( $unresolved ), array( 'source_id', 'title', 'reason' ) );
+		}
+
+		\WP_CLI::line( $apply ? 'Linking results' : 'Linking preview' );
+		\WP_CLI::line( 'Total imported posts: ' . number_format( count( $plan['rows'] ) ) );
+		\WP_CLI::line( ( $apply ? 'Newly linked: ' : 'Verified matches: ' ) . number_format( $plan['ready'] ) );
+		\WP_CLI::line( 'Already linked: ' . number_format( $plan['linked'] ) );
+		\WP_CLI::line( 'Unresolved: ' . number_format( $plan['unresolved'] ) );
+		if ( ! $apply ) {
+			\WP_CLI::line( 'Preview fingerprint: ' . $plan['fingerprint'] );
+		}
+
+		if ( ! $plan['rows'] ) {
+			\WP_CLI::warning( 'No imported posts found. Check the site and data import.' );
+		} elseif ( $plan['unresolved'] > 0 ) {
+			if ( ! $verified ) {
+				\WP_CLI::warning( $apply ? 'Unresolved posts were left unchanged. Investigate and preview again.' : 'Resolve the listed issues before applying links.' );
+			}
+		} elseif ( 0 === $plan['ready'] ) {
+			\WP_CLI::success( 'All imported posts are already linked. No action needed.' );
+		} elseif ( $apply ) {
+			\WP_CLI::success( 'All imported posts are linked. ' . ( $verified ? 'Verify the links in Step 4.4.' : 'Run the preview again to verify.' ) );
+		} else {
+			\WP_CLI::success( 'All imported posts matched. ' . ( $verified ? 'Ready to apply links.' : 'Check the total before applying links.' ) );
+		}
 	}
 
 	/**
@@ -100,6 +158,9 @@ final class Cli_Command {
 		} catch ( \Throwable $error ) {
 			\WP_CLI::error( sanitize_text_field( $error->getMessage() ) );
 			return;
+		}
+		foreach ( $result['info'] as $message ) {
+			\WP_CLI::line( 'Info: ' . $message );
 		}
 		foreach ( $result['warnings'] as $warning ) {
 			\WP_CLI::warning( $warning );
@@ -158,8 +219,34 @@ final class Cli_Command {
 
 	/**
 	 * Display plugin schema, import status, and record counts.
+	 *
+	 * ## OPTIONS
+	 *
+	 * [--verify-package=<directory>]
+	 * : Verify the installed data against release.json and ehrman-data in the supplied directory.
+	 *
+	 * [--require-linked]
+	 * : Also require every imported post to be linked. Requires --verify-package.
+	 *
+	 * @param array<int,string>   $args Positional arguments.
+	 * @param array<string,mixed> $assoc_args Command options.
 	 */
-	public function status(): void {
+	public function status( array $args = array(), array $assoc_args = array() ): void {
+		unset( $args );
+		if ( isset( $assoc_args['verify-package'] ) ) {
+			$linked = ! empty( $assoc_args['require-linked'] );
+			try {
+				$this->verify_package( Database::text( $assoc_args['verify-package'] ), $linked, true );
+				\WP_CLI::success( $linked ? 'All imported posts are linked to their published WordPress articles.' : 'Installation verified. Proceed to Step 4.' );
+			} catch ( \Throwable $error ) {
+				\WP_CLI::error( sanitize_text_field( $error->getMessage() ) );
+			}
+			return;
+		}
+		if ( ! empty( $assoc_args['require-linked'] ) ) {
+			\WP_CLI::error( 'Use --require-linked with --verify-package.' );
+			return;
+		}
 		$status = Plugin::status_data();
 		\WP_CLI::line( 'Plugin version: ' . $status['plugin_version'] );
 		\WP_CLI::line( 'Schema version: ' . $status['schema_version'] );
@@ -180,6 +267,26 @@ final class Cli_Command {
 				$semantic['obsolete']
 			)
 		);
+	}
+
+	/**
+	 * Print the checks for status; keep successful link reports (including JSON) concise.
+	 *
+	 * @param string $directory Extracted package directory.
+	 * @param bool   $linked    Require verified native links.
+	 * @param bool   $display   Print the comparison table.
+	 * @return int Verified package post count.
+	 * @throws \RuntimeException When any check fails.
+	 */
+	private function verify_package( string $directory, bool $linked, bool $display ): int {
+		$report = ( new Installation_Verifier() )->check( $directory, $linked );
+		if ( $display ) {
+			\WP_CLI\Utils\format_items( 'table', $report['rows'], array( 'Check', 'Expected', 'Actual', 'Result' ) );
+		}
+		if ( $report['failures'] ) {
+			throw new \RuntimeException( 'Installation verification failed: ' . implode( ', ', $report['failures'] ) . '. Stop and investigate before proceeding.' );
+		}
+		return $report['posts'];
 	}
 
 	/**

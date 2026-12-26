@@ -2,9 +2,9 @@
 
 This document defines the materials to provide to the development company for integrating the Ehrman Blog Discovery functionality into Bart's production WordPress site.
 
-Documentation reviewed against plugin **0.12.0**, schema **1.16.0**, on
-November 17, 2026. Versioned migration descriptions below are historical;
-this review does not certify the final delivery archive or production deployment.
+Handoff target: plugin **1.0.0**, database schema **1.16.0**. The plugin and
+schema use independent version numbers. Earlier migration descriptions are
+historical, not confirmation of final package testing or production deployment.
 
 ## 1. Installable WordPress Plugin
 
@@ -122,7 +122,7 @@ Provide a consolidated guide explaining how to:
 
 - Install and configure the plugin
 - Import the JSON data and portable vector package
-- Match imported records to existing WordPress posts using WordPress IDs or URLs
+- Match imported records to published WordPress posts by original ID, title and permalink
 - Add the search and browsing pages to the production site
 - Integrate the plugin with the existing WordPress theme
 - Use the plugin's shortcodes, REST endpoints, administrative tools, and WP-CLI commands
@@ -132,6 +132,13 @@ Provide a consolidated guide explaining how to:
 Include the database schema and technical architecture as appendices.
 
 ### Initial Data Installation
+
+Use the delivered **START-HERE.md** for the installation sequence. Rehearse on
+a separate sandbox database, then repeat the installation on production after
+approval. Do not deploy a copy of the sandbox database. The commands below use
+`WP_ROOT` for the selected WordPress directory and `DATA_DIR` for that server's
+private data directory. Set these paths and verify the home URL, database host,
+database name and table prefix as described in Step 1 before making changes.
 
 **Blog Search > Settings** provides the administrator-only Manual/Automatic
 metadata default and Allow Deletion controls. **Blog Search > Guide & System Info**
@@ -152,16 +159,19 @@ Use the validated WP-CLI installation below for the initial handoff data. The
 CLI importer and local JSON-managed rebuild workflow remain available; publishers
 create metadata through the normal WordPress post editor.
 
-Activate the plugin, put the four JSON files and `ehrman_post_embeddings.jsonl.gz`
-in a private directory outside WordPress. No source-mode setting is required:
+Activate the plugin and stay in the extracted package directory outside
+WordPress. Keep `release.json` and the `ehrman-data` subdirectory together.
+Use the `WP_ROOT` and `DATA_DIR` paths from Step 1 of START-HERE.md.
+No source-mode setting is required:
 database-managed publishing and administrator approval are enabled by default.
 Back up the database and pause editors, scheduled ingestion and other imports during installation.
 The database user needs table/index creation and upgrade permissions, and named
 lock support. All plugin tables and the WordPress options table must use InnoDB.
 
 ```sh
-wp ehrman-discovery install-data --data-dir=/secure/ehrman-data --validate-only
-wp ehrman-discovery install-data --data-dir=/secure/ehrman-data
+wp --path="$WP_ROOT" ehrman-discovery install-data --data-dir="$DATA_DIR" --validate-only
+wp --path="$WP_ROOT" ehrman-discovery install-data --data-dir="$DATA_DIR"
+wp --path="$WP_ROOT" ehrman-discovery status --verify-package="$PWD"
 ```
 
 The first command validates the entire package without installation writes.
@@ -169,8 +179,23 @@ Normal WordPress bootstrap/activation can independently create or upgrade schema
 Validation checks JSON relationships, vector
 model/dimensions, content hashes, duplicates, binary values and complete coverage.
 Coverage follows the existing search rules: Ignore posts and posts without a search
-summary are excluded. Missing summaries on non-Ignore posts produce a warning.
-The command imports supplied vectors; it never generates them or calls OpenAI.
+summary are excluded. Validation and installation report two known exceptions
+as `Info:`: the hidden Ignore topic has no category, and the original post
+3242 (Forgery and Counterforgery) has no summary. The latter exception requires
+both the original ID and URL. Investigate any `Warning:` or `Error:` before
+continuing.
+The second command imports supplied vectors; it never generates them or calls OpenAI.
+
+The third command is read-only. It checks the running plugin version against
+`release.json`, validates the four JSON files and vector package, and checks
+their totals against the release and installed database. Expected keywords
+are counted after normalization and deduplication. It also checks the connection,
+import state, validation warnings, vector coverage and installation receipt
+(source checksums and database fingerprint). Every row must pass. Look for
+`Success: Installation verified. Proceed to Step 4.` A mismatch or unreadable
+package returns a nonzero exit code. Stop and investigate; do not force a reload.
+Use plain `wp --path="$WP_ROOT" ehrman-discovery status` for routine checks
+once editors resume work and the index diverges from the original package.
 
 Installation completes schema setup first, then writes metadata, relationships,
 vectors, import status and a receipt in one transaction. A failed data load rolls
@@ -198,11 +223,6 @@ Neither installation nor linking starts generation for existing posts. Invalid
 results and failures require recovery; Automatic does not bypass validation or
 the JSON-mode lock. Later edits do not automatically regenerate metadata.
 
-Managed-page upgrades only adopt Ask AI or Browse Topics pages containing a
-recognized plugin shortcode. If an unrelated page occupies the canonical search
-URL, resolve that conflict explicitly before retrying page setup; the upgrade
-does not rename or replace the unrelated page.
-
 Imported `source_wp_id` values are not automatically assigned native
 `wordpress_post_id` ownership. Search continues to use external metadata and URLs
 until the explicit linking step below is performed. Do not blindly match IDs on
@@ -210,20 +230,35 @@ a demo or unrelated staging database.
 
 ### Link Existing WordPress Articles
 
-After data installation, use the plugin's **separate** `link-posts` command on
-the production site or a verified staging clone containing Bart's original posts.
-Skip this step on our external-URL demo. Back up the database and pause editors,
-scheduled ingestion, imports, and other maintenance writes during linking.
+Install the full search data in every environment. Follow **Step 4 in
+START-HERE.md** according to the native WordPress articles available:
+
+- **Sandbox without a full copy of Bart's posts:** Skip linking and go to
+  Step 5. Imported results link to the original blog. Their metadata remains
+  read-only.
+- **Production or a sandbox with all original posts:** Link every imported
+  record. Always run a fresh preview on production, even if you skipped
+  linking in the sandbox.
+
+Before linking, confirm the target, take a pre-link backup and pause editors,
+scheduled ingestion, imports and other maintenance writes on that site.
+
+**Preview (read-only).** By default, the command lists only unresolved posts
+with their source WordPress IDs, titles and reasons, followed by a summary.
+Use `--show-all` to include the complete table. With `--format=json`, the
+full plan, including both URLs, is always returned without a text summary.
+These output options apply to both preview and application. They never
+change the fingerprint or select which records to link.
 
 ```sh
-wp --path=/path/to/wordpress ehrman-discovery link-posts --source-site=https://ehrmanblog.org --format=json
-wp --path=/path/to/wordpress ehrman-discovery link-posts --source-site=https://ehrmanblog.org --apply --expect=<preview-fingerprint>
+wp --path="$WP_ROOT" ehrman-discovery link-posts --source-site=https://ehrmanblog.org --verify-package="$PWD"
 ```
 
-The first command is read-only and lists each imported record, proposed native
-URL, match status and reason. Save/review the report privately. The source-site
-argument is the original WordPress **home URL**, including any subdirectory;
-the target is the current site's home URL. This explicitly permits a staging
+The WordPress installation selected by `--path` supplies the database connection.
+`--source-site` is the original WordPress **home URL** in the imported records,
+including any subdirectory. Keep it the same on staging and production. It is
+not a connection to the live site. The command compares the stored source URL
+with the native permalink under the selected site's home URL. This permits a staging
 host to differ while requiring the original WordPress ID, normalized title and
 relative permalink path/query to match. Titles normalize only HTML entities and
 whitespace. HTTP/HTTPS and trailing slashes are tolerated; different hosts,
@@ -231,20 +266,47 @@ ports, paths, queries, titles, post types or nonpublished status are not guessed
 IDs must be preserved; remapped IDs or changed permalinks require investigation
 and a separately reviewed mapping process, not manual blanket SQL updates.
 
-The second command revalidates and applies **only ready matches**. Missing,
-conflicting, nonpublished, and already-linked records remain unchanged and are
-reported. Resolve unexplained mismatches before production sign-off. A stale
-fingerprint stops the command without writes; preview again after any changes.
+**Review and apply.** Review the report privately. With `--verify-package`,
+the command rechecks the package and requires a complete plan with zero
+unresolved records. Never omit this option during installation. If the preview
+fails, resolve the issue and repeat it. If every record is already linked,
+skip to verification. Otherwise look for **Success: All imported posts matched.
+Ready to apply links.** Replace `PREVIEW_FINGERPRINT` below with the
+fingerprint printed by the reviewed preview on this site (the `fingerprint`
+field in JSON). Do not reuse a sandbox fingerprint on production.
+
+```sh
+wp --path="$WP_ROOT" ehrman-discovery link-posts --source-site=https://ehrmanblog.org --verify-package="$PWD" --apply --expect=PREVIEW_FINGERPRINT
+```
+
+The command revalidates the plan in a transaction. Any unresolved record
+blocks the entire batch. Already-linked records remain unchanged.
+The summary reports **Newly linked** separately from **Already linked**.
+The full table and JSON describe the reviewed plan before the writes.
+The fingerprint includes the source and target sites, database name, table
+prefix and reviewed data. A stale fingerprint stops the command without writes;
+preview again after any changes. It does not replace checking the destination.
 Applying requires database-managed mode, InnoDB and named-lock support. It uses
 the installation lock and one transaction for ownership, imported baselines and
-any verified receipt update. A write failure rolls back the entire batch. After
-applying, a fresh preview and repeat apply leave existing links/history intact.
+any verified receipt update. A write failure rolls back the entire batch.
+
+**Verify.** Repeat the read-only package check with the link requirement:
+
+```sh
+wp --path="$WP_ROOT" ehrman-discovery status --verify-package="$PWD" --require-linked
+```
+
+The **Linked posts** check counts distinct published WordPress posts whose
+IDs match both the stored link and original ID. Require **Success: All imported
+posts are linked to their published WordPress articles.** Check a linked post
+in the editor before resuming publication.
 
 Linking does not change article content, metadata fields, terms or vector bytes,
 copy full posts into the baseline, call AI, or manufacture generation charges.
 It creates a baseline labeled **Imported metadata; no new approval**, with no
-approval timestamp. That active baseline enables the existing editor and Post Metadata
-**Edit Metadata** and **Regenerate Metadata** controls. Edits create a separate
+approval timestamp. That active baseline enables **Edit Metadata** in the
+editor and Post Metadata. **Regenerate Metadata** also requires a configured
+OpenAI key and usable source text. Edits create a separate
 pending revision; cancellation retains imported data, and approval atomically
 replaces it. Regeneration and a changed title/summary vector may incur normal AI
 charges, but linking itself does not. Native visibility/restore and permanent
@@ -262,6 +324,33 @@ the image. It creates a uniquely named, isolated WordPress/database stack, exerc
 failure and rerun cases, installs the full package and runs regression checks with
 API access disabled. It stops that test stack afterward and preserves its volumes
 as evidence; it never resets the normal demo. CI now targets MariaDB only.
+
+### Integrate Search Into the Website
+
+Follow **Step 5 of START-HERE.md** on each site, whether or not you linked
+the imported posts. The plugin supplies the search pages and their content.
+The existing theme still controls the layout and navigation. You do not need
+to install the demo theme.
+
+| WordPress page | Shortcode | Default URL |
+| --- | --- | --- |
+| Browse Topics | `[ehrman_browse_topics]` | `/browse-topics/` |
+| Keyword Search | `[ehrman_keyword_search]` | `/keyword-search/` |
+| Ask AI | `[ehrman_ask_ai]` | `/ask-ai/` |
+
+1. **Find the pages.** On a fresh installation the plugin creates and
+   publishes all three. In **Pages > All Pages**, verify each page renders
+   the intended search. On upgrades, check existing pages before changing
+   them. If a URL is occupied by unrelated content, resolve the conflict
+   without overwriting that page.
+2. **Apply the site's layout.** Keep the existing page IDs. If using a
+   custom template or builder, render the corresponding shortcode once in
+   the page content. Forms, pagination and redirects can target the original
+   page even if the shortcode is placed on a duplicate page.
+3. **Add the links.** In the theme's navigation editor, add each page to
+   the main menu or a Search submenu. Use the site's own page links, not
+   shortcode text or hardcoded sandbox URLs. Check any separate mobile menu.
+4. **Configure Ask AI** as described below, then perform Step 6 of START-HERE.md.
 
 ### Shared API Credentials
 
@@ -294,6 +383,30 @@ assigned-term matching, rank fusion and tie-breaking on supplied arrays without
 database, API or cache access. The extraction preserves the `hybrid-1` pipeline,
 weights, ordering, cache keys and candidate-review prompt; it is not a memory
 optimization or a change to relevance behavior.
+
+### Add Post Transition
+
+Start on a staging copy of Bart's site. The existing Add Post screen may
+combine theme settings, plugins and custom code. Do not assume there is a
+single extension to uninstall.
+
+1. Back up the site and record which components provide the editor controls,
+   save actions and membership rules. Keep the original settings for rollback.
+2. Activate Ehrman Blog Discovery with the existing setup intact. Its Add Post
+   form uses WordPress's built-in classic editor. The separate Classic Editor
+   plugin is not required, but need not be removed. Check for duplicate
+   controls and conflicting save actions using the publishers' accounts.
+3. Disable only confirmed conflicts or obsolete controls. Keep MemberPress,
+   Yoast SEO and Avada in place. Retire legacy classification fields or AJAX
+   Search Pro only after verifying that nothing else depends on them and
+   the replacement searches work. Preserve existing post data.
+4. Test drafts, scheduling, publishing, featured images, proofreading status,
+   manual and automatic metadata, and editing older posts. Check the public
+   preview cutoff and Gold and Platinum tags as a visitor and at each
+   membership level. Verify actual access, not just the saved tags.
+5. Record the approved changes for production. If the old extension is no
+   longer needed, deactivate it first. Keep it available to restore the old
+   workflow until the team signs off on the new one.
 
 ### Post-Editor Integration
 
@@ -393,6 +506,21 @@ code refresh, never overwrite the baseline with the changed page. These checks
 are read-only and block AI requests.
 
 ## 4. Testing and Acceptance Package
+
+Use **Step 6 of START-HERE.md** as the acceptance checklist on both sites.
+Record the site, release, results and any checks not performed. If Step 4 was
+skipped in the sandbox, explicitly record that editing imported metadata was
+not tested. A successful search alone does not establish that posts are linked.
+
+**Sandbox:** Run the tests below with scheduled jobs and editing paused.
+Then allow the publishing team to exercise the workflows in **Add Post
+Transition**, enabling scheduled processing for those tests. Obtain sign-off
+before starting a fresh installation session on the production server.
+
+**Production:** Verify search, existing article links, membership access and
+editor controls using existing content. Do not run the test ZIP, create test
+posts or save trial metadata changes. Resume publishing and scheduled jobs
+only after the required checks pass. Keep backups and rollback instructions.
 
 ### Required Separate Test ZIP
 

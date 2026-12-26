@@ -88,8 +88,10 @@ if ( ! defined( 'ABSPATH' ) ) { exit( 1 ); }
 			'usage' => array( 'prompt_tokens' => 12, 'total_tokens' => 12 ),
 		) ) );
 	};
-	$make_post = static function () use ( &$posts, $wpdb, $tables, $assert ): int {
-		$id = 1000 + max( (int) $wpdb->get_var( "SELECT MAX(source_wp_id) FROM {$tables['external_posts']}" ), (int) $wpdb->get_var( "SELECT MAX(ID) FROM {$wpdb->posts}" ) );
+	$collision_row = 0;
+	$next_id = static fn(): int => 1000 + max( (int) $wpdb->get_var( "SELECT MAX(source_wp_id) FROM {$tables['external_posts']}" ), (int) $wpdb->get_var( "SELECT MAX(ID) FROM {$wpdb->posts}" ) );
+	$make_post = static function () use ( &$posts, $wpdb, $next_id, $assert ): int {
+		$id = $next_id();
 		$result = wp_insert_post( array( 'import_id' => $id, 'post_author' => (int) $wpdb->get_var( "SELECT MIN(ID) FROM {$wpdb->users}" ), 'post_title' => 'Disposable metadata lifecycle fixture', 'post_status' => 'publish', 'post_type' => 'post', 'post_content' => str_repeat( 'This regression article tests the metadata workflow and lifecycle of a published WordPress post. ', 10 ), 'meta_input' => array( '_ehrman_metadata_mode' => 'manual' ) ), true );
 		$assert( ! is_wp_error( $result ), 'Could not create lifecycle fixture.' );
 		$posts[] = (int) $result;
@@ -211,7 +213,18 @@ if ( ! defined( 'ABSPATH' ) ) { exit( 1 ); }
 		$assert_same( null, $store->draft( $draft ), 'Deleting a pending post retained its draft.' );
 
 		// A source ID in the import is not proof that a native post owns that record.
-		$imported = $wpdb->get_row( "SELECT p.* FROM {$tables['external_posts']} p LEFT JOIN {$wpdb->posts} w ON w.ID=p.source_wp_id WHERE w.ID IS NULL AND p.wordpress_post_id IS NULL LIMIT 1", ARRAY_A );
+		// A full staging clone has no unmatched IDs. Never borrow a real article for this test.
+		$url = 'https://example.test/imported-' . wp_generate_uuid4() . '/';
+		$inserted = $wpdb->insert( $tables['external_posts'], array(
+			'source_wp_id' => $next_id(),
+			'title'        => 'Unlinked imported fixture',
+			'url'          => $url,
+			'url_hash'     => hash( 'sha256', $url, true ),
+			'description'  => 'Unrelated to the local post with the same numeric ID.',
+		) );
+		$assert_same( 1, $inserted, 'Could not create imported collision fixture.' );
+		$collision_row = (int) $wpdb->insert_id;
+		$imported = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE id=%d', $tables['external_posts'], $collision_row ), ARRAY_A );
 		$assert( is_array( $imported ), 'Missing ID-collision fixture.' );
 		$collision = wp_insert_post( array( 'import_id' => (int) $imported['source_wp_id'], 'post_type' => 'post', 'post_status' => 'publish', 'post_title' => 'Unrelated native fixture' ), true );
 		$assert( ! is_wp_error( $collision ), 'Could not create collision fixture.' );
@@ -224,6 +237,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit( 1 ); }
 	} finally {
 		remove_filter( 'pre_http_request', $mock_http, 99 );
 		foreach ( $posts as $id ) { wp_delete_post( $id, true ); Post_Ingestion_Lifecycle::cleanup_deleted( $id ); }
+		if ( $collision_row ) { $wpdb->delete( $tables['external_posts'], array( 'id' => $collision_row ) ); }
 		foreach ( $posts as $id ) { $wpdb->delete( $tables['ai_usage'], array( 'post_id' => $id ) ); }
 		if ( is_file( $package ) ) { unlink( $package ); }
 		false === $old_source ? putenv( 'EHRMAN_DISCOVERY_POST_SOURCE' ) : putenv( 'EHRMAN_DISCOVERY_POST_SOURCE=' . $old_source );

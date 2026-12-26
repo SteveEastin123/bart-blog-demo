@@ -66,7 +66,7 @@ final class Data_Installer {
 	 * @param string $directory Private directory containing four JSON files and the vector package.
 	 * @param bool   $replace_existing Explicit consent to replace an existing JSON-managed index.
 	 * @param bool   $validate_only Validate files without schema or data writes.
-	 * @return array{skipped:bool,validated_only:bool,posts:int,vectors:int,warnings:list<string>} Installation result.
+	 * @return array{skipped:bool,validated_only:bool,posts:int,vectors:int,info:list<string>,warnings:list<string>,subject_areas:int,categories:int,topics:int,keywords:int,source_checksum:string,vector_checksum:string} Installation result.
 	 * @throws RuntimeException When a package or installation safety check fails.
 	 */
 	public function install( string $directory, bool $replace_existing = false, bool $validate_only = false ): array {
@@ -85,7 +85,8 @@ final class Data_Installer {
 		}
 		$checksum = $loader->checksum();
 		$data     = $loader->load();
-		$warnings = ( new Import_Data_Validator() )->validate( $data );
+		$info     = array();
+		$warnings = ( new Import_Data_Validator() )->validate( $data, $info );
 		if ( ! hash_equals( $checksum, $loader->checksum() ) ) {
 			throw new RuntimeException( 'Source files changed during validation. Retry with an immutable package.' );
 		}
@@ -97,7 +98,13 @@ final class Data_Installer {
 				continue;
 			}
 			if ( '' === $summary ) {
-				$warnings[] = sprintf( 'WordPress post %s has no summary and is excluded from the semantic index.', Database::text( $post['wpId'] ) );
+				$wp_id = Database::text( $post['wpId'] );
+				// Only this reviewed archive entry is expected to lack a summary.
+				if ( '3242' === $wp_id && 'https://ehrmanblog.org/forgery-and-counterforgery/' === $post['url'] ) {
+					$info[] = 'WordPress post 3242 has no summary. Its metadata is included, but it is excluded from Ask AI.';
+				} else {
+					$warnings[] = sprintf( 'WordPress post %s has no summary and is excluded from the semantic index.', $wp_id );
+				}
 				continue;
 			}
 			$eligible[ (int) Database::text( $post['wpId'] ) ] = array(
@@ -113,11 +120,18 @@ final class Data_Installer {
 			throw new RuntimeException( 'Vector package changed during validation.' );
 		}
 		$result = array(
-			'skipped'        => false,
-			'validated_only' => $validate_only,
-			'posts'          => count( $data['posts'] ),
-			'vectors'        => count( $records ),
-			'warnings'       => $warnings,
+			'skipped'         => false,
+			'validated_only'  => $validate_only,
+			'posts'           => count( $data['posts'] ),
+			'vectors'         => count( $records ),
+			'subject_areas'   => count( $data['subject_areas'] ),
+			'categories'      => count( $data['categories'] ),
+			'topics'          => count( $data['topics'] ),
+			'keywords'        => count( ( new Import_Database_Writer() )->keyword_labels( $data['posts'] ) ),
+			'source_checksum' => $checksum,
+			'vector_checksum' => $vector_hash,
+			'info'            => $info,
+			'warnings'        => $warnings,
 		);
 		if ( $validate_only ) {
 			return $result;
@@ -158,7 +172,7 @@ final class Data_Installer {
 			$started    = microtime( true );
 			( new Import_Database_Writer() )->replace(
 				$data,
-				function ( array $actual ) use ( $transfer, $records, $checksum, $vector_hash, $warnings, $started, $started_at ): void {
+				function ( array $actual ) use ( $transfer, $records, $checksum, $vector_hash, $info, $warnings, $started, $started_at ): void {
 					unset( $actual );
 					$transfer->store_in_transaction( $records );
 					$summary = array(
@@ -168,6 +182,7 @@ final class Data_Installer {
 						'completed_at'    => gmdate( 'c' ),
 						'duration_ms'     => (int) round( ( microtime( true ) - $started ) * 1000 ),
 						'counts'          => Database::counts(),
+						'info'            => $info,
 						'warnings'        => $warnings,
 						'skipped'         => false,
 					);
@@ -213,6 +228,20 @@ final class Data_Installer {
 				throw new RuntimeException( 'Installation requires all plugin tables and the WordPress options table to exist and use InnoDB: ' . $table );
 			}
 		}
+	}
+
+	/**
+	 * Check both sides of the installation receipt without updating it.
+	 *
+	 * @param string $source_checksum Checksum of the four package JSON files.
+	 * @param string $vector_checksum Checksum of the supplied vector file.
+	 */
+	public function matches_receipt( string $source_checksum, string $vector_checksum ): bool {
+		$receipt = get_option( 'ehrman_discovery_install_receipt', null );
+		return is_array( $receipt )
+			&& ( $receipt['source_checksum'] ?? null ) === $source_checksum
+			&& ( $receipt['vector_checksum'] ?? null ) === $vector_checksum
+			&& ( $receipt['database_hash'] ?? null ) === $this->database_hash();
 	}
 
 	/**

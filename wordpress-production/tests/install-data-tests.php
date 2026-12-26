@@ -6,6 +6,7 @@ use EhrmanBlogDiscovery\Browse_Upgrade;
 use EhrmanBlogDiscovery\Database;
 use EhrmanBlogDiscovery\Embedding_Service;
 use EhrmanBlogDiscovery\Importer;
+use EhrmanBlogDiscovery\Installation_Verifier;
 use EhrmanBlogDiscovery\Semantic_Index_Service;
 
 if (!defined('WP_CLI') || !WP_CLI || getenv('EHRMAN_INSTALLATION_TEST') !== '1'
@@ -19,8 +20,13 @@ $check = static function (bool $ok, string $message): void {
 };
 $wpdb = Database::client();
 $tables = Database::tables();
-$directory = sys_get_temp_dir() . '/ehrman-install-fixtures-' . wp_generate_uuid4();
-mkdir($directory, 0700);
+$package = sys_get_temp_dir() . '/ehrman-install-fixtures-' . wp_generate_uuid4();
+$directory = $package . '/ehrman-data';
+mkdir($directory, 0700, true);
+$manifest = ['plugin' => EHRMAN_DISCOVERY_VERSION, 'posts' => 3, 'vectors' => 1];
+$release = static function (array $override = []) use ($package, $manifest): void {
+    file_put_contents($package . '/release.json', json_encode(array_replace($manifest, $override), JSON_THROW_ON_ERROR));
+};
 $topic = ['name' => 'Test Topic', 'description' => 'A topic.', 'categories' => ['Test Category'], 'aliases' => []];
 $post = ['wpId' => '900001', 'title' => 'Installation fixture', 'url' => 'https://example.test/installation-fixture/',
     'author' => 'Fixture Author', 'dateText' => 'October 1, 2026', 'description' => 'Explains fixture installation.',
@@ -84,7 +90,24 @@ try {
     // Remove only the empty fixture site's plugin tables to verify schema creation by the command service.
     foreach ($tables as $table) { $wpdb->query("DROP TABLE {$table}"); }
     $empty = $snapshot();
-    $installer->install($directory, false, true);
+    $validation = $installer->install($directory, false, true);
+    $check(count($validation['info']) === 1 && str_contains($validation['info'][0], 'Ignore'), 'Hidden Ignore was not informational.');
+    $check(count($validation['warnings']) === 1 && str_contains($validation['warnings'][0], '900003'), 'Unexpected missing summary lost its warning.');
+    $notice_docs = $documents;
+    $notice_docs['ehrman_post_search_index.json'][2] = array_replace($no_summary, [
+        'wpId' => '3242', 'url' => 'https://ehrmanblog.org/forgery-and-counterforgery/', 'title' => 'Forgery and Counterforgery',
+    ]);
+    $write_documents($notice_docs);
+    $known = $installer->install($directory, false, true);
+    $check($known['warnings'] === [] && count($known['info']) === 2 && str_contains($known['info'][1], '3242'),
+        'Expected archive exceptions should both be informational.');
+    $notice_docs['ehrman_post_search_index.json'][2]['url'] = 'https://example.test/different-post/';
+    $notice_docs['ehrman_post_topics.json']['topics'][] = array_replace($topic, ['name' => 'Unassigned', 'categories' => []]);
+    $write_documents($notice_docs);
+    $unexpected = $installer->install($directory, false, true);
+    $check(count($unexpected['warnings']) === 2 && str_contains($unexpected['warnings'][0], 'Unassigned')
+        && str_contains($unexpected['warnings'][1], '3242'), 'An unrelated post or topic was incorrectly treated as expected.');
+    $write_documents($documents);
     $check($snapshot() === $empty, 'Validate-only created tables or changed options.');
     file_put_contents($directory . '/ehrman_post_search_index.json', '{invalid');
     $expect_failure(fn() => $installer->install($directory), 'Invalid JSON');
@@ -103,6 +126,8 @@ try {
     $write_vectors([$header, $record]);
     $result = $installer->install($directory);
     $check(!$result['skipped'] && $result['posts'] === 3 && $result['vectors'] === 1, 'Fresh install counts incorrect.');
+    $check($validation['info'] === $result['info'] && $validation['warnings'] === $result['warnings'],
+        'Validation and installation classified messages differently.');
     $legacy_feedback = $wpdb->prefix . 'ehrman_ai_feedback';
     $check(!Database::table_exists($legacy_feedback), 'Fresh install created a retired feedback table.');
     $request_columns = $wpdb->get_col("SHOW COLUMNS FROM {$tables['ai_requests']}");
@@ -110,6 +135,20 @@ try {
     $check((bool) array_filter($result['warnings'], fn($warning) => str_contains($warning, '900003')), 'Missing-summary exclusion was not reported.');
     $check((new Semantic_Index_Service())->status()['ready'], 'Fresh index is not ready.');
     $baseline = $snapshot();
+    $verifier = new Installation_Verifier();
+    $expect_failure(fn() => $verifier->check($package), 'Cannot read release.json');
+    $release(['posts' => '3']);
+    $expect_failure(fn() => $verifier->check($package), 'Invalid release.json');
+    foreach (['posts', 'vectors'] as $field) {
+        $release([$field => 4]);
+        $expect_failure(fn() => $verifier->check($package), 'Package mismatch');
+    }
+    $release(['plugin' => 'wrong-version']);
+    $check(in_array('Plugin version', $verifier->check($package)['failures'], true), 'Version mismatch passed verification.');
+    $release();
+    $check($verifier->check($package)['failures'] === ['Validation warnings'], 'Unexpected warnings must block sign-off.');
+    $check($verifier->check($package, true)['failures'] === ['Validation warnings', 'Linked posts'], 'Unlinked posts passed the final check.');
+    $check($snapshot() === $baseline, 'Verification changed imported data or bookkeeping.');
     $check($installer->install($directory)['skipped'], 'Identical rerun was not skipped.');
     $check($snapshot() === $baseline, 'Rerun changed IDs, data or bookkeeping.');
     $expect_failure(fn() => $installer->install($directory, true), 'Package import is disabled');
@@ -117,10 +156,12 @@ try {
     $changed_docs['ehrman_post_search_index.json'][0]['description'] = 'A different package must not replace a database-managed index.';
     $write_documents($changed_docs);
     $installer->install($directory, false, true);
+    $check(in_array('Installation receipt', $verifier->check($package)['failures'], true), 'Different files with identical counts passed verification.');
     $check($snapshot() === $baseline, 'Read-only validation changed a database-managed index.');
     $expect_failure(fn() => $installer->install($directory), 'Package import is disabled');
     $write_documents($documents);
     $wpdb->query("UPDATE {$tables['external_posts']} SET description='Editorial change' WHERE source_wp_id=900001");
+    $check(in_array('Installation receipt', $verifier->check($package)['failures'], true), 'Database edit with unchanged counts passed verification.');
     $expect_failure(fn() => $installer->install($directory), 'changed after installation');
     $wpdb->update($tables['external_posts'], ['description' => $post['description']], ['source_wp_id' => 900001]);
     $check($snapshot() === $baseline, 'Default-mode fixture restoration failed.');
@@ -251,6 +292,24 @@ try {
     $check(get_option('ehrman_discovery_install_receipt', null) === null, 'Migration invented an installation receipt.');
     update_option('ehrman_discovery_install_receipt', $current_receipt, false);
     $check($installer->install($directory)['skipped'], 'Could not restore no-receipt fixture.');
+    // A different release has two posts, a shared keyword and only one eligible vector.
+    $clean = $documents;
+    array_pop($clean['ehrman_post_search_index.json']);
+    $write_documents($clean);
+    $release(['posts' => 2]);
+    $installer->install($directory, true);
+    $report = $verifier->check($package);
+    $check($report['posts'] === 2 && !$report['failures'], 'Clean package failed: ' . implode(', ', $report['failures']));
+    $wpdb->query("START TRANSACTION");
+    try {
+        $wpdb->query("DELETE FROM {$tables['post_embeddings']}");
+        $failed = $verifier->check($package)['failures'];
+        $check(!array_diff(['Missing vectors', 'Current vectors', 'Vectors', 'Installation receipt'], $failed), 'Missing vectors were not detected.');
+    } finally {
+        $wpdb->query("ROLLBACK");
+    }
+    $check(!$verifier->check($package)['failures'], 'Restored package failed verification.');
+    echo "Package verification: manifest, counts, warnings, vectors, receipt, link requirement and read-only checks: OK\n";
     $check($calls === 0, 'Installation made an external call.');
     echo "Installation fixture tests: fresh schema, feedback retirement/upgrade, browse receipt migration/rollback/drift protection, validation, no-op rerun, source protection, drift, lock, rollback and storage-engine guards: OK\n";
 } finally {

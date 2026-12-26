@@ -3,7 +3,7 @@ Contributors: steveeastin
 Tags: search, topics, discovery
 Requires at least: 6.5
 Requires PHP: 8.1
-Stable tag: 0.12.1
+Stable tag: 1.0.0
 License: GPLv2 or later
 
 Browse Topics, Keyword Search, Ask AI, and post metadata publishing for the Ehrman Blog.
@@ -52,6 +52,11 @@ records without native WordPress ownership remain read-only. Linking existing
 imported records to production posts requires a validated integration step;
 matching source IDs alone does not establish ownership.
 
+The WP-CLI `ehrman-discovery link-posts` command shows an installation summary
+and lists only unresolved posts by default. Use `--show-all` for the full table
+or `--format=json` for the complete machine-readable plan. These options change
+only the report, not which posts are linked. See Step 4 of START-HERE.md.
+
 Blog Search > AI Analytics provides Overview, Ask AI, and Post Metadata tabs for usage
 and estimated costs. The production plugin excludes the demo-only Reviewer Tools
 and experimental search methods. Developer regression tests are delivered separately.
@@ -61,11 +66,14 @@ and experimental search methods. Developer regression tests are delivered separa
 1. Back up the WordPress database and pause editorial writes and scheduled ingestion.
 2. Copy the plugin directory to `wp-content/plugins/ehrman-blog-discovery`, then
    activate Ehrman Blog Discovery in WordPress.
-3. Place the four discovery JSON files and `ehrman_post_embeddings.jsonl.gz` in
-   a private directory outside WordPress.
+3. Extract the package outside WordPress. Keep `release.json` alongside
+   `ehrman-data` in the private package directory (example: /secure).
 4. Run `wp ehrman-discovery install-data --data-dir=/secure/ehrman-data --validate-only`,
    then the same command without `--validate-only` to install the approved package.
    Supplied vectors are imported without API calls. Existing editorial data is protected.
+   Run `wp ehrman-discovery status --verify-package=/secure` and stop if any check
+   fails. Follow START-HERE.md for linking. Where linking is required, repeat
+   this check with `--require-linked` before publishing resumes.
 5. Configure the shared server-side `OPENAI_API_KEY` for paid Ask AI and metadata
    requests. Never put it in page content, client code, or the delivery package.
 6. Use `[ehrman_browse_topics]`, `[ehrman_keyword_search]`, and `[ehrman_ask_ai]`
@@ -86,6 +94,12 @@ Run `composer analyse` for maximum-level, WordPress-aware PHPStan analysis, or
 `composer check` to run both standards and static-analysis checks.
 
 == Changelog ==
+
+= 1.0.0 =
+* First developer handoff release. The database schema remains at 1.16.0.
+* Verify installed counts, package identity, vectors and post links with --verify-package and --require-linked.
+* Summarize link previews and results, show unresolved posts and retain the full report with --show-all.
+* Report the two expected archive exclusions as information during validation and installation.
 
 = 0.12.1 =
 * Add publishing controls for audience, proofreading, media and public preview cutoffs.

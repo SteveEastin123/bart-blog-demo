@@ -5,7 +5,7 @@ WordPress posts for the Ehrman Blog Discovery index. It is intended for the
 development team that will install, operate, and maintain the production
 plugin.
 
-Reviewed against plugin **0.12.0** and schema **1.16.0** on November 17, 2026.
+Handoff target: plugin **1.0.0**, database schema **1.16.0**.
 The dated verification records at the end describe earlier snapshots, not
 acceptance of the final handoff package or the current live Render deployment.
 

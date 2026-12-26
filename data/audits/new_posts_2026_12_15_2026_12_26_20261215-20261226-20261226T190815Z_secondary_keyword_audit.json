@@ -1,0 +1,230 @@
+{
+  "schemaVersion": 1,
+  "createdAt": "2026-12-26T19:12:59.053167+00:00",
+  "runId": "20261215-20261226-20261226T190815Z",
+  "dateRange": {
+    "from": "2026-12-15",
+    "to": "2026-12-26"
+  },
+  "purpose": "Documents full-text editorial review of newly downloaded posts before canonical ingestion.",
+  "auditedKeywords": [
+    "1 John",
+    "Augustus Caesar",
+    "Baptism of Jesus",
+    "Basilides",
+    "Bethlehem",
+    "Biblical Interpretation",
+    "Caleb Friedeman",
+    "Christmas",
+    "Coptic Apocalypse of Peter",
+    "Creation",
+    "Crucifixion",
+    "Diane Rehm",
+    "Docetism",
+    "Gospel of Luke",
+    "Gospel of Mark",
+    "Gospel of Matthew",
+    "Herod the Great",
+    "Ignatius",
+    "Irenaeus",
+    "Johannine Christology",
+    "Johannine Community",
+    "Marcion",
+    "Mark Goodacre",
+    "Moral Philosophy",
+    "Nag Hammadi",
+    "Quirinius",
+    "Salvation (General)",
+    "Second Treatise of the Great Seth",
+    "Separationism",
+    "Simon of Cyrene"
+  ],
+  "newKeywords": [
+    "Caleb Friedeman",
+    "Quirinius"
+  ],
+  "posts": [
+    {
+      "wpId": "51324",
+      "title": "An Interview with Diane Rehm",
+      "url": "https://ehrmanblog.org/an-interview-with-diane-rehm/",
+      "dateText": "December 26, 2026",
+      "author": "BDEhrman",
+      "description": "Revisits Diane Rehm’s 2005 interview with Ehrman about Misquoting Jesus and recalls what made her such an incisive interviewer.",
+      "searchSummary": "Ehrman shares his 2005 radio conversation with Diane Rehm about Misquoting Jesus after learning of her illness and her public discussion of end-of-life decisions. He recalls the warmth he encountered when they met and invites listeners to notice the precision of her questions. The recording, titled “Who Changed the Bible and Why?”, comes from Rehm’s December 5 broadcast at WAMU.",
+      "topics": [
+        "Media Interviews and Videos",
+        "Misquoting Jesus"
+      ],
+      "secondaryKeywords": [
+        "Diane Rehm"
+      ]
+    },
+    {
+      "wpId": "51373",
+      "title": "Truth in the Christmas Stories",
+      "url": "https://ehrmanblog.org/truth-in-the-christmas-stories/",
+      "dateText": "December 24, 2026",
+      "author": "BDEhrman",
+      "description": "Argues that Matthew’s and Luke’s Christmas stories can convey moral truths even when historians doubt the events they describe.",
+      "searchSummary": "Ehrman draws on his experience of reading novels to ask why people often equate a story’s truth with its historical accuracy. He questions Luke’s census and Matthew’s account of the slaughter in Bethlehem while finding meaning in stories that place divine power in a vulnerable infant. He also asks what to make of the suffering and displacement that these narratives attribute to God’s purposes.",
+      "topics": [
+        "Jesus' Birth Narratives",
+        "Historical Study and Theology",
+        "Personal Reflections"
+      ],
+      "secondaryKeywords": [
+        "Christmas",
+        "Gospel of Matthew",
+        "Gospel of Luke",
+        "Moral Philosophy"
+      ]
+    },
+    {
+      "wpId": "51322",
+      "title": "A Rant on Scholarly Honesty (Focused on the Birth Narratives)",
+      "url": "https://ehrmanblog.org/a-rant-on-scholarly-honesty-focused-on-the-birth-narratives/",
+      "dateText": "December 23, 2026",
+      "author": "BDEhrman",
+      "description": "Questions whether scholars who defend every detail of Luke’s census account are willing to reconsider their belief in biblical inerrancy.",
+      "searchSummary": "Reflecting on a debate with Caleb Friedeman, Ehrman asks how scholars can tell whether evidence has genuinely tested their convictions. He examines the date and jurisdiction of Quirinius’s census, the absence of an empire-wide registration under Augustus and Luke’s claim that Joseph traveled to an ancestral town. Ehrman contrasts attempts to reconcile these problems with his own reluctant abandonment of biblical inerrancy.",
+      "topics": [
+        "Jesus' Birth Narratives",
+        "Biblical Inerrancy",
+        "Critical Biblical Scholarship"
+      ],
+      "secondaryKeywords": [
+        "Gospel of Luke",
+        "Augustus Caesar",
+        "Herod the Great",
+        "Bethlehem",
+        "Quirinius",
+        "Caleb Friedeman"
+      ]
+    },
+    {
+      "wpId": "51346",
+      "title": "Wanna See Me Get Trounced?  For a Charitable Cause?",
+      "url": "https://ehrmanblog.org/wanna-see-me-get-trounced-for-a-charitable-cause/",
+      "dateText": "December 22, 2026",
+      "author": "BDEhrman",
+      "description": "Introduces a fundraiser for CARE in which Ehrman and Mark Goodacre will discuss whether Matthew and Luke used a lost sayings source.",
+      "searchSummary": "Ehrman notes that Matthew and Luke sometimes agree word for word in sayings absent from Mark. He asks whether one evangelist copied the other or both drew on a lost source called Q. Ehrman will defend Q in a conversation with Mark Goodacre, who disputes its existence. The event supports CARE’s international relief work, with Ehrman offering to match donations up to $10,000.",
+      "topics": [
+        "Q Source",
+        "Synoptic Problem",
+        "Blog Updates and Fundraising"
+      ],
+      "secondaryKeywords": [
+        "Mark Goodacre",
+        "Gospel of Matthew",
+        "Gospel of Luke",
+        "Gospel of Mark"
+      ]
+    },
+    {
+      "wpId": "51259",
+      "title": "Docetic Views Among Other Unnamed Heretics and Gnostics",
+      "url": "https://ehrmanblog.org/docetic-views-among-other-unnamed-heretics-and-gnostics/",
+      "dateText": "December 22, 2026",
+      "author": "BDEhrman",
+      "description": "Compares Ignatius’s defense of Jesus’ bodily suffering with accounts of Gnostic Christians who believed Christ only appeared to suffer.",
+      "searchSummary": "Ehrman compares the language of Ignatius’s letters with 1 John’s insistence that Jesus came in the flesh, without assuming their opponents belonged to the same group. He then examines the docetic views Irenaeus attributed to several Gnostic teachers. In the account attributed to Basilides, Simon of Cyrene dies in Christ’s place, a scene with a parallel in the Second Treatise of the Great Seth.",
+      "topics": [
+        "Christology (General)",
+        "Gnostic and Orthodox Conflicts",
+        "Apostolic Fathers"
+      ],
+      "secondaryKeywords": [
+        "Docetism",
+        "Ignatius",
+        "Irenaeus",
+        "Basilides",
+        "Simon of Cyrene",
+        "Second Treatise of the Great Seth"
+      ]
+    },
+    {
+      "wpId": "51257",
+      "title": "Jesus as God But Not Human: Already in the New Testament?",
+      "url": "https://ehrmanblog.org/jesus-as-god-but-not-human-already-in-the-new-testament/",
+      "dateText": "December 20, 2026",
+      "author": "BDEhrman",
+      "description": "Reconstructs how disagreements over Jesus’ divinity may have led some members of the Johannine community to deny his humanity.",
+      "searchSummary": "Ehrman distinguishes the Gospel of John’s portrayal of Jesus as the divine Word made flesh from a more radical interpretation he attributes to some later readers. He reconstructs a split in which members of the Johannine community concluded that a divine Christ could only appear human. The author of 1 John counters that Jesus could be touched and that his shed blood brings salvation.",
+      "topics": [
+        "Johannine Epistles",
+        "Gospel of John",
+        "Christology (General)"
+      ],
+      "secondaryKeywords": [
+        "1 John",
+        "Johannine Community",
+        "Docetism",
+        "Johannine Christology"
+      ]
+    },
+    {
+      "wpId": "51255",
+      "title": "Was Jesus Fully God and Therefore … Not Human?",
+      "url": "https://ehrmanblog.org/was-jesus-fully-god-and-therefore-not-human/",
+      "dateText": "December 19, 2026",
+      "author": "BDEhrman",
+      "description": "Distinguishes docetism, the belief that a divine Christ only appeared human, from the view that Christ temporarily inhabited Jesus.",
+      "searchSummary": "Ehrman explains why he reserves the term docetism for belief in a single divine Christ whose humanity and suffering were only apparent. Separationists instead distinguished the human Jesus from a divine Christ who left him before the crucifixion. Ehrman traces the docetic tendency across otherwise unrelated groups and considers why opponents emphasized the reality of Jesus’ flesh, blood and death.",
+      "topics": [
+        "Christology (General)",
+        "Early Christian Orthodoxy and Heresy"
+      ],
+      "secondaryKeywords": [
+        "Docetism",
+        "Separationism",
+        "1 John",
+        "Ignatius",
+        "Marcion"
+      ]
+    },
+    {
+      "wpId": "51198",
+      "title": "How Christ Left Jesus Before He Died",
+      "url": "https://ehrmanblog.org/a-surprising-account-of-christ-leaving-jesus-before-he-died/",
+      "dateText": "December 17, 2026",
+      "author": "BDEhrman",
+      "description": "Explains why the Coptic Apocalypse of Peter depicts the living Christ laughing above the cross while his physical likeness dies.",
+      "searchSummary": "Ehrman distinguishes the Coptic Apocalypse of Peter from the similarly titled account of a tour of heaven and hell. In the Coptic text, Peter sees the living Savior laughing above the cross while others nail his bodily likeness to it. The vision challenges Christians who see Jesus’ death as the source of salvation, locating deliverance instead in recognizing one’s spiritual identity and escaping the body.",
+      "topics": [
+        "Apocalypse of Peter",
+        "Gnostic and Orthodox Conflicts"
+      ],
+      "secondaryKeywords": [
+        "Coptic Apocalypse of Peter",
+        "Separationism",
+        "Nag Hammadi",
+        "Crucifixion",
+        "Salvation (General)"
+      ]
+    },
+    {
+      "wpId": "51196",
+      "title": "The Bizarre Views of Gnostic Christians — According to Their Opponents",
+      "url": "https://ehrmanblog.org/the-bizarre-views-of-gnostic-christians-according-to-their-opponents/",
+      "dateText": "December 16, 2026",
+      "author": "BDEhrman",
+      "description": "Examines how Gnostic beliefs about creation and salvation shaped the distinction between the human Jesus and the divine Christ.",
+      "searchSummary": "Drawing on reports by early Christian opponents, Ehrman explains why some Gnostics believed that divine sparks trapped in matter needed knowledge from beyond the material world. In the separationist account, Christ enters Jesus at baptism, reveals that knowledge and leaves before the crucifixion. Ehrman shows how allegorical readings allowed Gnostics to affirm familiar Christian teachings while giving them meanings their opponents rejected.",
+      "topics": [
+        "Gnosticism (General)",
+        "Gnostic and Orthodox Conflicts",
+        "Christology (General)"
+      ],
+      "secondaryKeywords": [
+        "Separationism",
+        "Irenaeus",
+        "Creation",
+        "Baptism of Jesus",
+        "Biblical Interpretation"
+      ]
+    }
+  ],
+  "heldPosts": []
+}
