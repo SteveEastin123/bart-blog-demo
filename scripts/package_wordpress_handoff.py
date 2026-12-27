@@ -14,7 +14,6 @@ import subprocess
 from zipfile import ZipFile, ZIP_DEFLATED
 
 import package_wordpress_tests
-from build_wordpress_developer_guide import build as build_guide
 
 ROOT = Path(__file__).resolve().parents[1]
 PLUGIN = "ehrman-blog-discovery"
@@ -24,7 +23,6 @@ DATA = ("ehrman_post_search_index.json", "ehrman_post_topics.json",
         "ehrman_post_embeddings.jsonl.gz")
 GUIDE = ROOT / "docs/wordpress_developer_handoff_package.md"
 DEVELOPER_PDF = "Ehrman-Blog-Developer-Guide.pdf"
-TESTS = "ehrman-discovery-developer-tests.zip"
 
 
 def git(*args):
@@ -62,6 +60,8 @@ def copy(source, target):
 
 
 def prepare(folder):
+    from build_wordpress_developer_guide import build as build_guide
+
     files = plugin_files()
     version = re.search(rb"\* Version:\s+(\S+)", files[PLUGIN + ".php"])[1].decode()
     folder.mkdir(parents=True, exist_ok=False)
@@ -99,7 +99,8 @@ def finish(folder, reference, approved):
     info = json.loads((folder / "release.json").read_bytes())
     if info["sourceCommit"] != git("rev-parse", "HEAD"):
         raise ValueError("Source changed since preparation")
-    actual = json.loads(reference.read_bytes())
+    package_wordpress_tests.check_plugin_isolation()
+    actual = package_wordpress_tests.read_reference(reference, (ROOT / "developer-tests/cases/search.json").read_bytes())
     expected = {"data/index/" + name: digest((folder / "ehrman-data" / name).read_bytes()) for name in DATA[:4]}
     if expected != {r["path"]: r["sha256"] for r in actual["dataFingerprint"]["files"]}:
         raise ValueError("Search reference is for a different data set")
@@ -115,10 +116,8 @@ def finish(folder, reference, approved):
     allowed.update("ehrman-data/" + name for name in DATA)
     if allowed != {p.relative_to(folder).as_posix() for p in folder.rglob("*") if p.is_file()}:
         raise ValueError("Unexpected or missing file in the handoff directory")
-    package_wordpress_tests.build(folder / TESTS, reference)
     info["searchReference"] = "approved" if approved else "candidate - review required before production"
     (folder / "release.json").write_text(json.dumps(info, indent=2) + "\n", encoding="utf-8")
-    allowed.add(TESTS)
     checks = "".join(f"{digest((folder / n).read_bytes())}  {n}\n" for n in sorted(allowed))
     (folder / "SHA256SUMS.txt").write_text(checks, encoding="ascii", newline="\n")
     output = folder.parent / (folder.name + ".zip")

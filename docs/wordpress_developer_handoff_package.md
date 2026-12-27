@@ -17,7 +17,7 @@ Ehrman Blog Discovery adds three search pages, a customized Add Post form and th
     - [Step 3. Import search data](#step-3-import-and-verify-the-search-data) | Validate, install and verify the supplied records
     - [Step 4. Link articles](#step-4-link-metadata-to-wordpress-articles) | Match records to existing WordPress posts
 5. [Website integration](#5-website-integration) | Navigation, styling, AI, publishing and membership
-6. [Testing and acceptance](#6-testing-and-acceptance) | Compare results and test the editor
+6. [Testing and acceptance](#6-testing-and-acceptance) | Search checks and manual Add Post tests
 7. [Production deployment](#7-production-deployment) | Final data, release checks and rollback
 8. [Maintenance](#8-maintenance) | Changes after launch and troubleshooting
 9. [Technical reference](#9-technical-reference) | Code, search data, vectors and reporting
@@ -26,7 +26,7 @@ Ehrman Blog Discovery adds three search pages, a customized Add Post form and th
 
 - **Sandbox with the full archive:** Follow sections 2-6. Link the records in Step 4 and test editing them.
 - **Sandbox missing original posts:** Follow sections 2-6, but skip Step 4. Install all search data. Imported metadata stays read-only. Record linking and editing imported metadata as untested.
-- **Production:** Start with section 7. All four installation steps are required. Never run the developer test ZIP on the live site.
+- **Production:** Start with section 7. All four installation steps are required. Run the manual tests in section 6 only on the sandbox.
 
 **Copy commands from `START-HERE.md`.** The PDF contains the same instructions. Run one command at a time in a Linux shell. A trailing backslash continues a command on the next line. Stop on any error or unexpected warning.
 
@@ -43,20 +43,18 @@ On the target server, extract the outer ZIP to a private directory outside the w
 | `plugin-source.zip` | Plugin source and PHP development configuration. |
 | `ehrman-data/` | Four JSON files with search metadata and a compressed index of vectors (numeric representations of titles and summaries for Ask AI). No full articles. |
 | `release.json` and `SHA256SUMS.txt` | Version, dates, counts, approval status of the reference search results and file checksums. |
-| `ehrman-discovery-developer-tests.zip` | Sandbox comparison and regression tests. |
 | `docs/user-guide/` | Ehrman Blog Publisher Guide in HTML and PDF. |
 
-Keep the package intact through testing. The installer checks `release.json`. The comparison test needs the original JSON files. Normal searches use the WordPress database.
+Keep the package intact through installation and verification. The installer checks the files against `release.json`. Normal searches use the WordPress database.
 
 ## 3. Prerequisites
 
 - **Host:** WordPress 6.5+ and PHP 8.1+ are the declared minimums. Verify your versions on the sandbox. PHP needs zlib for vectors and DOM for public previews. Run WP-CLI as the site's maintenance user.
 - **Database:** Use the WordPress connection. MariaDB is the tested target. Allow table and index creation, upgrades, transactions and named locks. Use InnoDB for plugin tables, WordPress options and, for linking, WordPress posts.
 - **Services:** Check REST access, WordPress scheduled tasks (cron) and outbound HTTPS to `api.openai.com`.
-- **WordPress permissions:** Test with the staff's existing roles. Authors can use Add Post and manage metadata for their own posts. Editors can also work on other authors' posts. Only Administrators can use Manage Topics, AI Analytics, Settings and Guide & System Info. See section 5.4 for custom roles.
+- **WordPress permissions:** Standard roles are sufficient. Authors can use Add Post and manage metadata for their own posts. Editors can also work on other authors' posts. Administrators have access to all features, including Manage Topics, AI Analytics, Settings and Guide & System Info.
+- **Existing Add Post customizations:** Before activation, review section 5.4. Identify plugins, themes and custom code that change the editor or save posts. Decide what to keep or replace. Test changes on the sandbox first. Do not uninstall existing extensions.
 - **Page addresses:** Before activation, check for existing pages at `/browse-topics/`, `/keyword-search/` and `/ask-ai/`. An unrelated page can prevent setup. Resolve conflicts with the site owner first; do not overwrite content.
-- **Configuration:** Leave `EHRMAN_DISCOVERY_POST_SOURCE` unset. Setting it to `json` disables linking and approval.
-- **Sandbox tests only:** Provide Python 3.10+, PHP CLI with `proc_open`, package read access and a private, writable temporary folder. Do not configure the AI key until section 6.4.
 
 <!-- page -->
 
@@ -70,7 +68,7 @@ Open a shell in the extracted package directory on the target server. Verify the
 sha256sum -c SHA256SUMS.txt
 ```
 
-**Check the release.** Every file must report `OK`. Otherwise, obtain a new package. In `release.json`, confirm the version (`plugin`) and dates (`oldest`, `newest`). Check `searchReference` for approval of the supplied search results. A candidate is for sandbox use only.
+**Check the release.** Every file must report `OK`. Otherwise, obtain a new package. In `release.json`, confirm the version (`plugin`) and dates (`oldest`, `newest`). Check `searchReference` for the release owner's review status. A candidate is for sandbox use only.
 
 **Identify the site.** Replace the example path with the folder containing `wp-admin`. Keep the quotes. If you reconnect, return to the package directory and repeat this block.
 
@@ -90,20 +88,44 @@ echo "Prefix: ", $wpdb->prefix, PHP_EOL;'
 
 **Before activation:** Pause publishing, scheduled jobs and imports. Record the current editor controls and the plugins or custom code that save posts or enforce membership. Back up the files, settings and database. Confirm how to restore them.
 
+<!-- page -->
+
 ### Step 2. Install and activate the plugin
 
-Activation creates tables. The next WordPress request sets up the search pages. If the plugin is already installed, check its version and plan an upgrade. Do not force a reinstall.
+Activating the plugin automatically creates the required database tables and three search pages: **Browse Topics**, **Keyword Search** and **Ask AI**. Search data is imported separately in Step 3.
 
-**WP-CLI (recommended for new installations):**
+Choose one of the two methods below, then verify the installation.
+
+#### WP-CLI (recommended)
 
 ```sh
 wp --path="$WP_ROOT" plugin install "$PACKAGE/ehrman-blog-discovery.zip" \
   --activate
 ```
 
-**Dashboard alternative:** Allow at least 4 MB per upload for this release and a larger request limit, or use WP-CLI. Choose **Plugins > Add Plugin** (or **Add New Plugin**) **> Upload Plugin**. Select the inner `ehrman-blog-discovery.zip` on your computer, then **Install Now** and **Activate Plugin**.
+#### WordPress dashboard (alternative)
 
-**Pass:** In **Blog Search > Guide & System Info**, **Plugin version** matches `plugin` in `release.json`. The schema version is separate. On a new site, expect **Not imported** and **0** imported posts. Activation does not import data or link articles.
+Allow at least 4 MB per upload for this release and a larger request limit, or use WP-CLI.
+
+1. In the dashboard, select **Plugins > Add Plugin** (or **Add New Plugin**) **> Upload Plugin**.
+2. Select `ehrman-blog-discovery.zip` from the extracted package on your computer.
+3. Select **Install Now**, then **Activate Plugin**.
+
+#### Verify the installation
+
+In the WordPress dashboard, select **Blog Search > Guide & System Info**. Confirm the following values:
+
+| Item | Expected value |
+| --- | --- |
+| Plugin version | 1.0.0 |
+| Schema version | 1.16.0 |
+| Database connection | Connected |
+| Import state | Not imported |
+| Imported posts | 0 |
+
+The imported post count is zero because search metadata has not yet been installed. Existing WordPress articles are unaffected.
+
+**If all values match, proceed to Step 3.**
 
 <!-- page -->
 
@@ -158,7 +180,7 @@ This check compares the release and files with database counts, vector coverage 
 
 **Required in production and on a full sandbox.** Linking saves WordPress post IDs so publishers can edit metadata. It leaves original blog URLs, articles and vectors unchanged and makes no AI calls.
 
-#### 4.1 Preview without writing links
+#### 4.1 Preview and verify matches
 
 Repeat **Identify the site** in Step 1 from the package folder. Stop if the URL, host, database or prefix differs. Keep publishing, edits and imports paused. Back up the database again before linking.
 
@@ -167,19 +189,18 @@ wp --path="$WP_ROOT" ehrman-discovery link-posts \
   --source-site=https://ehrmanblog.org --verify-package="$PACKAGE"
 ```
 
-`--path` selects the installation. Keep `--source-site` unchanged: it identifies the original blog URLs. The plugin checks the published post's ID, normalized title, permalink path and query. The sandbox domain can differ.
+The preview checks each post's ID, normalized title, permalink path and query without saving links. `--path` selects the site. Keep `--source-site` set to the original blog, even on a sandbox.
 
-#### 4.2 Review the preview
+**Pass:** The summary shows `Unresolved: 0` and the last line reads `Success: All imported posts matched. Ready to apply links.`
 
-Only unresolved posts are listed by default. The fingerprint lets Step 4.3 check that the matches have not changed.
+Just above that line, find `Preview fingerprint:`. Copy only the 64 characters after the colon for Step 4.2.
 
-- **All imported posts matched. Ready to apply links.** Confirm zero unresolved. Copy the full fingerprint.
-- **All imported posts are already linked. No action needed.** Skip to Step 4.4.
-- **Unresolved posts or an error:** Stop. Investigate the IDs and preview again. Use `--show-all` for details.
+- **All imported posts are already linked. No action needed.** Skip to Step 4.3.
+- **Unresolved posts or an error:** Stop. Investigate the IDs and repeat Step 4.1. Use `--show-all` for details.
 
-#### 4.3 Apply the reviewed matches
+#### 4.2 Apply the reviewed matches
 
-Replace `PREVIEW_FINGERPRINT` with this site's code. If matches change, repeat Steps 4.1 and 4.2.
+Replace `PREVIEW_FINGERPRINT` with the value you copied in Step 4.1 on this site. The command applies only the matches you reviewed. If they change, repeat Step 4.1 for a new fingerprint.
 
 ```sh
 wp --path="$WP_ROOT" ehrman-discovery link-posts \
@@ -187,9 +208,9 @@ wp --path="$WP_ROOT" ehrman-discovery link-posts \
   --apply --expect=PREVIEW_FINGERPRINT
 ```
 
-**Pass:** `Success: All imported posts are linked. Verify the links in Step 4.4.`
+**Pass:** `Success: All imported posts are linked. Verify the links in Step 4.3.`
 
-#### 4.4 Verify all links
+#### 4.3 Verify all links
 
 ```sh
 wp --path="$WP_ROOT" ehrman-discovery status \
@@ -222,13 +243,13 @@ In **Pages > All Pages**, find the three managed pages. Use **View** to confirm 
 
 ### 5.2 Configure OpenAI
 
-The OpenAI API key is the only required AI setting. The default models and embedding settings need no changes. See section 9.4 for defaults and optional overrides.
+Ask AI, metadata generation and vector creation all use the same OpenAI API key. This is the only AI setting you need to configure. See section 9.4 for built-in defaults and optional overrides.
 
-**Sandbox:** Wait until sections 6.1-6.3 pass. **Production:** Set the key before resuming publishing. Installation and linking need no key.
+**Sandbox:** Set the key when preparing for manual testing (section 6.1), after approval for charges. **Production:** Set it before resuming publishing. Installation and linking need no key.
 
-1. In the host's secrets or environment settings, set `OPENAI_API_KEY` to the blog's project key. Ask AI, metadata generation and vectors share it. Keep it out of delivery files, browser code, logs and test reports.
-2. Apply it to PHP and any separate scheduled worker. Reload services as needed. A PHP constant with the same name overrides the environment variable, even if blank.
-3. If WP-CLI uses the same environment, check for the key without displaying it:
+1. In the hosting provider's settings, create an environment variable named `OPENAI_API_KEY`. Set its value to the blog's OpenAI project key. Keep the key out of delivery files, browser code, logs and test reports.
+2. Make sure WordPress (PHP) and any separate service that runs scheduled WordPress tasks can read this variable. Restart those services if the host requires it.
+3. If WP-CLI uses the same environment, run this command to check for the key without displaying it:
 
 ```sh
 wp --path="$WP_ROOT" eval '
@@ -236,7 +257,7 @@ echo EhrmanBlogDiscovery\Post_Ingestion_Settings::is_configured()
     ? "Key present" : "Key missing", PHP_EOL;'
 ```
 
-`Key present` confirms only that WP-CLI can read a value. It does not verify API access. If missing, check which service received the secret. With approval for charges, confirm web and scheduled requests on the sandbox (section 6.4).
+`Key present` confirms only that WP-CLI can read a value. It does not verify API access. If missing, check which service received the secret. Test web and scheduled requests on the sandbox with Ask AI (S3) and scheduled publication (A9).
 
 ### 5.3 Publishing defaults
 
@@ -249,15 +270,11 @@ In **Blog Search > Settings**, confirm **Metadata Generation** (default **Automa
 The new form uses WordPress's classic editor. The separate Classic Editor plugin is not required. Our plugin does not deactivate other extensions.
 
 1. **Identify the existing controls.** Use the inventory from Step 1. Check the theme, custom code and plugins for editor replacements, save actions, tags, shortcodes and access rules.
-2. **Check for overlap on the sandbox.** Start with the existing setup. After the automated tests, use the publishers' accounts to open **Posts > Add Post**. Check for duplicate fields, conflicting editors and actions that run twice on save.
+2. **Check for overlap on the sandbox.** Start with the existing setup. Use the publishers' accounts to open **Posts > Add Post**. Check for duplicate fields, conflicting editors and actions that run twice on save.
 3. **Decide what to disable.** If an old extension only replaces Add Post, deactivate it on the sandbox and retest. If it also supplies other features, disable only overlapping controls and save actions. If they cannot be separated, resolve that dependency before launch. Do not uninstall it or remove stored data.
-4. **Verify on the sandbox.** Keep membership rules, shortcodes, SEO and theme features in place. Complete section 6.4. Record what changed and how to reverse it. On production, apply only the approved changes.
+4. **Verify on the sandbox.** Keep membership rules, shortcodes, SEO and theme features in place. Complete the manual checks in section 6. Record what changed and how to reverse it. On production, apply only the approved changes.
 
 New posts use the form for users with the permissions in section 3. Posts saved with it reopen in the same form. Older posts that never used it and posts with block content keep their existing editor. Use **Blog Search > Post Metadata** if an article has no metadata panel.
-
-**Custom roles.** The form and manual or automatic metadata require `publish_posts` and `edit_post` for the article. WordPress checks the current author, not who generated the metadata. Working on other authors' posts requires `edit_others_posts`. Audience requires permission to assign post tags. Proofreading Status needs only permission to edit the post.
-
-The other Blog Search screens and unlinked imports require `manage_options`. Do not grant this permission just to let staff publish. WordPress publishing roles are separate from Gold and Platinum reader access.
 
 ### 5.5 Membership and public previews
 
@@ -325,7 +342,7 @@ Ask AI sets its own button colors. These rules restyle **Submit** only when enab
 
 Preserve form IDs, field names, CSS classes, `data-ebd-*` attributes and results containers. The search scripts use them.
 
-On desktop, tablet and phone, check all three pages for readable contrast, visible keyboard focus and long titles that wrap. Make sure suggestions are not clipped. Test the finished pages in section 6.4.
+On desktop, tablet and phone, check all three pages for readable contrast, visible keyboard focus and long titles that wrap. Make sure suggestions are not clipped. Test the finished pages in section 6.2.
 
 <!-- page -->
 
@@ -333,91 +350,94 @@ On desktop, tablet and phone, check all three pages for readable contrast, visib
 
 ### 6.1 Prepare the sandbox
 
-**Never run the test ZIP on production.** Use a disposable, backed-up sandbox with the matching import, no editorial changes and scheduled jobs paused. Do not run individual files in `regressions/`. Some can drop tables.
+**Do not run these tests on the live blog.** Use a private, backed-up copy with the site's theme, editor extensions and membership rules. Disable outgoing mail, feeds and notifications to subscribers.
 
-Use the Step 1 shell. The tests use temporary keys and simulate API responses. Leave `OPENAI_API_KEY` unset. Do not define a PHP constant, even a blank one.
+1. Confirm the installation checks passed in Step 3 and, on a full sandbox, Step 4. Keep the installation results. Editorial changes can legitimately change post and vector counts.
+2. Ask an administrator to confirm the site defaults, audience tags and MemberPress rule (sections 5.3-5.5). Prepare accounts for two Authors, an Editor, a Gold member and a Platinum member. Use separate reader sessions and a signed-out window.
+3. Get approval for AI charges before enabling the sandbox key (section 5.2). Check pending jobs, then restart the sandbox scheduler and allow test edits. Use only test articles and media.
 
-```sh
-wp --path="$WP_ROOT" eval 'echo wp_get_environment_type(), PHP_EOL;'
-python3 --version
-wp --path="$WP_ROOT" eval '
-echo function_exists("proc_open") ? "proc_open OK" : "proc_open missing";'
-wp --path="$WP_ROOT" eval '
-if ( defined( "OPENAI_API_KEY" ) || EhrmanBlogDiscovery\Post_Ingestion_Settings::is_configured() ) {
-    WP_CLI::error( "Remove the sandbox CLI key and constant before testing." );
-}
-WP_CLI::success( "No CLI key configured." );'
-```
+**Record the results.** Note the sandbox, release, tester and date. Mark each test P (pass), F (fail) or NT (not tested). For failures, record the test ID, post ID if applicable, steps and actual result. Explain skipped tests. Keep reports private and omit credentials.
 
-**Pass:** `staging`, `development` or `local`; Python 3.10+; `proc_open OK`; and `No CLI key configured.` Otherwise stop. Never relabel production to bypass the guard.
+### 6.2 Search pages and staff access
 
-Extract outside the web root. Use a new folder each time. After reconnecting, restore the Step 1 variables and restart at 6.1.
+Use the site navigation on desktop and phone. Test the actual page addresses, whether they are at the site root or under a parent page. On a sandbox without the original articles, mark S5 as NT.
 
-```sh
-RUN=$(mktemp -d /tmp/ehrman-tests.XXXXXXXX)
-python3 -m zipfile -e "$PACKAGE/ehrman-discovery-developer-tests.zip" "$RUN"
-TESTS="$RUN/ehrman-discovery-developer-tests"
-```
+| Test | What to do | Expected result |
+| --- | --- | --- |
+| S1. Browse Topics | Open **Browse Topics**. Select a subject area, category and topic with posts. Open an imported result. | The choices show related posts. An imported link opens the original blog URL, even after linking. |
+| S2. Keyword Search | Type part of a known keyword. Select a suggestion with the keyboard, add another term and search. Try a single popular term for pagination. | Suggestions respond. The results reflect the terms. Moving to the next page preserves the search path and filters. |
+| S3. Ask AI | With approval for charges, submit a question about a known article. Have a publisher review the results. | The form submits on the correct page and returns relevant articles without an API error. |
+| S4. Staff access | Use a post by each Author. Check **Post Metadata** as each Author and as the Editor. Check the Blog Search menus. | Each Author can review only their own metadata. The Editor can review both. Neither role sees administrator screens. |
+| S5. Imported post | On a full sandbox, find a linked post in **Post Metadata**. Open **View**, then **Edit Metadata**. Select **Cancel Changes**. | The record matches the WordPress article. Canceling leaves the approved metadata intact. |
 
-### 6.2 Capture and compare search results
+**Results (P / F / NT):** S1 ___ S2 ___ S3 ___ S4 ___ S5 ___
 
-Searches use the WordPress database. The test checks the JSON files against checksums in `baseline.json` to confirm both runs use the same source data. It then compares counts, results and order.
-
-If PHP defines `EHRMAN_DISCOVERY_IMPORT_DIR`, confirm it points to the same data and omit `--exec`.
-
-```sh
-wp --path="$WP_ROOT" \
-  --exec='define("EHRMAN_DISCOVERY_IMPORT_DIR", getenv("DATA_DIR"));' \
-  eval-file "$TESTS/capture.php" "$TESTS/cases/search.json" "$RUN/actual.json"
-```
-
-**Pass:** `Success: Captured 22 cases with no AI calls.` Compare the capture to the reference:
-
-```sh
-python3 "$TESTS/compare.py" "$TESTS/baseline.json" "$RUN/actual.json"
-```
-
-**Pass:** Exit code 0 and the following line. Otherwise stop and see section 6.3.
-
-```text
-PASS: 22 cases; identical data fingerprints, counts, results and ordering.
-```
+**Next:** Run the Add Post tests in sections 6.3-6.5. If a reader sees restricted content without authorization, take the test post offline immediately. Correct the configuration and repeat affected checks. Resolve failures and obtain site-owner approval for results and exceptions before launch.
 
 <!-- page -->
 
-### 6.3 Run the regression tests
+### 6.3 Add Post: editing and publishing
 
-**Resolve comparison errors first.** Never overwrite `baseline.json` with your capture.
+**Sandbox only.** Use **Posts > Add Post** and the accounts from section 6.1. Prefix titles with a test ID. Use articles about the blog's subject matter so they qualify for search. Use a new post for each publishing test unless instructed to reopen one.
 
-- **FAIL (exit 1):** Review differences. Check the release, search settings and any editorial changes.
-- **INVALID capture (exit 2):** Check paths and output. Restart at 6.1. Captures cannot overwrite files.
+| Test | What to do | Expected result |
+| --- | --- | --- |
+| A1. New post | Ask an administrator to record the defaults in **Blog Search > Settings**. Sign in as an Author and open Add Post. | One editor and one set of publishing controls. Audience is **All Users** and Proofreading Status is **In Progress**. Metadata matches the site default. |
+| A2. Draft | Enter a title, formatted paragraphs and a link. Select **Save Draft**, preview, close and reopen from **Posts > All Posts**. | Title, author, formatting and link persist. The draft is not public. No metadata is generated. |
+| A3. Images | Insert an image with **Add Media**. Set a different **Featured Image**. Save, reopen, replace the featured image, then remove it. | The two images are independent. Changes survive saving. A featured image is optional. |
+| A4. Settings | Open **Additional Settings**. Change a discussion setting on the draft. Save and reopen. Check any required theme and SEO panels. | The setting persists for this post. Required panels are available. Saving once does not duplicate changes. |
+| A5. Proofreading | Close the draft as Author. As Editor, correct it, choose **Complete** and save. Check **All Posts**, then reopen the draft. | The correction and status persist. The original author is unchanged. The draft remains unpublished. Readers never see the status. |
+| A6. Manual | On the draft select **Manual** and publish. Select **Create Metadata**. Review the description, summary, topics and keywords. | The post publishes. Generation waits for the request and opens a proposal. Nothing is approved and no vector is created yet. |
+| A7. Approval | Remove a suggestion and add an existing topic or keyword. Select **Approve and Add to Search**. Check **Blog Search > Post Metadata** and Keyword Search. | The approved terms persist. Status and Vector reach **Complete**. A retained search term finds the article. |
+| A8. Automatic | Publish a new text article with **Automatic**. Check the Posts list and Post Metadata. Open another new post. | No manual approval is needed. Metadata and vector complete once. The per-post choice did not change the site default. |
+| A9. Scheduling | Schedule one Automatic and one Manual text post a few minutes ahead. Check before and after the scheduled time with cron running. | Neither is public early. Both publish when due. Only Automatic generates metadata on publication. Manual waits for **Create Metadata**. |
+| A10. Revision | Change a published article and save. Regenerate metadata, review the new proposal, then select **Approve Changes**. | The previous metadata remains active until approval. The approved revision replaces it without a duplicate search result. |
 
-**After a pass**, test search rendering, analytics, metadata, publishing and linking. This suite uses temporary records and simulated AI responses. Database ID counters may advance even after rollback.
+**Results (P / F / NT):** A1 ___ A2 ___ A3 ___ A4 ___ A5 ___ A6 ___ A7 ___ A8 ___ A9 ___ A10 ___
 
-```sh
-wp --path="$WP_ROOT" eval-file "$TESTS/run-regressions.php"
-```
+<!-- page -->
 
-**Pass:** The command exits successfully and ends with `Plugin regression checks: OK`. Allow several minutes between messages. On failure, record the first error, version and environment without private content.
+### 6.4 Add Post: video and transcripts
 
-### 6.4 Check the site with publishers
+**Sandbox only.** Use a short test video and a supported video URL. Prepare a written summary and a transcript with a distinctive test phrase. Use **Add Media** in the Post editor. Put private text only in **Audio/Video Transcript**. The plugin does not obtain transcripts automatically.
 
-With approval for charges, configure the sandbox key (section 5.2). Resume sandbox jobs and test edits. Use the site's theme, membership rules and publisher accounts. Record pass, fail or not tested for each check.
+| Test | What to do | Expected result |
+| --- | --- | --- |
+| V1. Upload and reuse | Upload the video using **Upload files**. Insert it, save a draft and preview it. Insert the same clip into a second draft from **Media Library**. | Both previews play the correct clip. The second draft reuses the existing upload. Saving and reopening preserves the video. |
+| V2. Video URL | Write a paragraph, then use **Insert from URL** with an approved video provider. Save, preview and reopen the draft. | Text and video remain in the intended order. The player works on desktop and phone. Test a restricted provider link with an authorized viewer if used. |
+| V3. No transcript, with text | Write a summary of the recording in the post. Leave the transcript empty. Publish with **Automatic**. | Readers see the summary and video. Metadata reflects the written summary. The metadata and vector complete without a transcript. |
+| V4. Video only, Automatic | In a fresh post, insert only the video. Leave the transcript blank. Try to publish and then to schedule with **Automatic**. | Neither action succeeds. The editor requests text or a transcript. The video remains available for correction. No generation starts. |
+| V5. Transcript only | On the V4 post, add a private transcript. Save the draft, reopen it and publish with **Automatic**. Inspect Post Metadata and the published post. | The transcript persists and informs metadata. The vector completes. The video plays. The transcript is not printed in the article. |
+| V6. Video only, Manual | Insert only a video on a new post. Choose **Manual** and publish. Find the title in **Blog Search > Post Metadata**. | The video publishes. The record shows **Needs text**. No metadata or vector is generated from the video alone. |
+| V7. Recover missing text | On V6 select **Add text**. Paste a transcript, save and select **Create Metadata**. Review and approve the proposal. | **Needs text** clears. The proposal waits for approval. The vector then completes. The same article remains published. |
+| V8. Both sources | Publish a video with a public introduction and a private transcript. Use **Manual** to generate a proposal. Compare the proposal with both sources. | The proposal is consistent with the written material. Readers see the introduction and video, not the private transcript field. |
 
-| Sandbox check | Expected result |
-| --- | --- |
-| Browse Topics | Desktop and mobile menus open the managed pages. Topic links stay on the chosen path. Matching imported results open the original blog, even after linking. |
-| Keyword Search | Keyboard suggestions work. Combining terms returns matching articles. Pagination keeps the search path and filters. |
-| Ask AI | The form submits to the correct page. A publisher confirms an approved question returns relevant articles. |
-| Staff permissions | Test posts by two writers. An Author can review only their own metadata. An Editor can review both. Neither sees administrator screens. |
-| Add Post | No duplicate controls or save actions. Reopen a draft. Media, featured image and settings persist. The Posts list shows proofreading status. Check private video playback. |
-| Manual metadata | Generated metadata waits for review. Approval makes it searchable and the vector completes. |
-| Automatic metadata | Both immediate and scheduled posts publish on time and complete metadata and vector processing without manual approval. |
-| Imported article | On a full sandbox, open **Edit Metadata** for an imported post. **Cancel Changes** leaves its approved metadata intact. |
-| Audience | Gold and Platinum apply their respective tags. All Users clears only those tags. Platinum members can read Gold posts. Gold members cannot read Platinum-only posts. |
-| Public preview | Check visitors and each tier, including scheduled posts. Only authorized readers see protected text. Public posts without a cutoff remain fully visible. |
+**Privacy check:** View V5, V7 and V8 as a signed-out visitor and an authorized reader. Check the article body for the distinctive transcript phrase. Check playback with the actual player used by the site.
 
-Keep results, site and release details private. Resolve failures and obtain site-owner sign-off on results and exceptions.
+**Results (P / F / NT):** V1 ___ V2 ___ V3 ___ V4 ___ V5 ___ V6 ___ V7 ___ V8 ___
+
+<!-- page -->
+
+### 6.5 Add Post: audience and public preview
+
+**Sandbox only.** Confirm the membership rules, shortcode format and rule ID in section 5.5. Use separate visitor, Gold and Platinum sessions, not the administrator's preview. Use **Manual** metadata. Check saved tags in **Posts > All Posts**. Use fresh posts unless a test refers to an earlier one.
+
+| Test | What to do | Expected result |
+| --- | --- | --- |
+| C1. Public post | Leave **All Users** selected. Change the word count but do not select **Insert Cutoff**. Publish and open the post in each session. | No Gold or Platinum tag or cutoff codes are added. All three readers see the full post. |
+| C2. Gold | Publish with **Gold** and no cutoff. Check the saved tags and open the article in all three sessions. | Gold is the only membership tag. Gold and Platinum members can read the full post. Visitors cannot. |
+| C3. Platinum | Publish with **Platinum** and no cutoff. Check the saved tags and repeat the reader checks. | Platinum is the only membership tag. Only the Platinum member can read the full post. |
+| C4. Change audience | Start with a sandbox draft that has an unrelated tag. Save and reopen after each change: Gold, Platinum, All Users. | Each choice replaces the previous membership tag. All Users clears both. The unrelated tag remains throughout. |
+| C5. Paragraph cutoff | Use All Users and three paragraphs of 60 words each. Set 100 words, check **Finish the paragraph** and select **Insert Cutoff**. Save and reopen. | The configured opening codes follow word 120. One closing code follows the last paragraph. No text is lost. No membership tag is added. |
+| C6. Exact cutoff | On C5 clear **Finish the paragraph**. Select **Update Cutoff**. Save, reopen and inspect the codes. | The opening moves after word 100. The format and rule ID match C5. Only one opening pair and one closing code remain. |
+| C7. Remove and reinsert | On C6 select **Remove Cutoff**. Save and reopen. Insert a new cutoff at 80 words with the paragraph option off. | Removal restores the article without codes. Reinsertion places a single cutoff after word 80. Formatting and links remain intact. |
+| C8. Reader view | Publish C7. Check the live sandbox article in each session. Compare the boundary and last sentence with the editor. | Visitors see the first 80 words and the membership prompt. Readers authorized by the partial rule see the entire post. No raw codes appear. |
+| C9. Combined rules | Schedule a Platinum post with a cutoff and a video below it. Reopen before publication and check all sessions after it goes live. | Both the tag and codes persist. Visitors and Gold members cannot read the protected section or see its player. Platinum members can. |
+| C10. Invalid cutoff | On a draft try a count larger than the article. Then try inserting a cutoff into text with existing manually entered protection codes. | The editor reports the problem without truncating the draft or inserting duplicate protection codes. |
+
+**Results (P / F / NT):** C1 ___ C2 ___ C3 ___ C4 ___ C5 ___ C6 ___ C7 ___ C8 ___ C9 ___ C10 ___
+
+**Finish:** Record failures and get sign-off as described in sections 6.1-6.2. Cancel pending test posts and remove test content from the sandbox. Restore any settings changed for testing.
 
 <!-- page -->
 
@@ -427,7 +447,7 @@ Keep results, site and release details private. Resolve failures and obtain site
 
 1. Agree on a cutoff. Identify posts due during the freeze. Pause editing, publishing, imports and scheduled jobs before preparing the final archive.
 2. Get one complete package covering all posts published through the cutoff. Never mix releases or copy the sandbox database to production.
-3. If code or data changed, install the final package on a clean sandbox. Repeat automated tests and affected publisher checks. Obtain approval for any checks not performed, including linking.
+3. If code or data changed, install the final package on a clean sandbox. Repeat the installation checks and affected manual tests in section 6. Obtain approval for any checks not performed, including linking.
 
 **Stop unless** `searchReference` in `release.json` is `approved` and the site owner authorizes launch. Passing installation checks do not grant approval. For a candidate, request an approved package from the release owner.
 
@@ -435,11 +455,11 @@ Keep results, site and release details private. Resolve failures and obtain site
 
 On the live server, extract the final package (section 2) and verify production prerequisites (section 3). In a new shell, complete **all four steps in section 4**. Use production paths and backups. Linking requires the same source URL but a new production fingerprint.
 
-Follow section 5 with approved production settings. Never run the test ZIP, publish test posts, edit live metadata as a test or copy sandbox settings.
+Follow section 5 with approved production settings. Do not publish test posts, edit live metadata as a test or copy sandbox settings.
 
 ### 7.3 Before resuming publishing
 
-- **Data:** Check versions in **Guide & System Info**, Step 4.4 results and one article's metadata.
+- **Data:** Check versions in **Guide & System Info**, Step 4.3 results and one article's metadata.
 - **Site:** Open all three pages from the menus. Check links, reader access and editor controls. Get approval before a paid AI check.
 - **Scheduling:** Check the server key, metadata mode and cron configuration. Agree with the publisher when overdue posts should go live before restarting jobs.
 
@@ -462,7 +482,7 @@ On failure, pause editing and scheduled updates. Reconcile newer changes before 
 
 ### 8.1 Check the running site
 
-Check versions, database connection and counts in **Blog Search > Guide & System Info**. For a terminal check, set `WP_ROOT` as in Step 1.
+Use **Blog Search > Guide & System Info** or run this command with `WP_ROOT` from Step 1:
 
 ```sh
 wp --path="$WP_ROOT" ehrman-discovery status
@@ -476,6 +496,8 @@ Expect `Import state: complete`, `Database connected: yes` and current vectors f
 
 Use `--verify-package` only at installation. Editorial changes can alter the original counts.
 
+**Upgrades:** Check the installed version. Test upgrades in a sandbox. Do not force a reinstall.
+
 ### 8.2 Maintain the index
 
 Use WordPress after import. Do not overwrite editorial changes with another archive.
@@ -488,7 +510,7 @@ Use WordPress after import. Do not overwrite editorial changes with another arch
 
 | Symptom | First action |
 | --- | --- |
-| Imported metadata is read-only | Check linking, permissions and `EHRMAN_DISCOVERY_POST_SOURCE` (section 3). Open the record in Post Metadata. |
+| Imported metadata is read-only | Open the record in **Blog Search > Post Metadata**. Check the WordPress ID (Step 4.3) and the user's permissions (section 9.2). |
 | Metadata stays queued | Check cron, publisher permissions and the job status. Recover from Post Metadata rather than republishing. |
 | Manual generation fails | Check saved text, API access and PHP or proxy timeouts. Read the displayed error before retrying. |
 | Approved but the vector failed | Use **Retry Vector** in the editor or **Retry semantic vector** in Post Metadata. |
@@ -501,7 +523,7 @@ Use WordPress after import. Do not overwrite editorial changes with another arch
 
 ### 9.1 Code and data layout
 
-Extract `plugin-source.zip` and open `ehrman-blog-discovery/ehrman-blog-discovery.php`. Installation requires no Composer or Node build.
+In `plugin-source.zip`: `ehrman-blog-discovery/ehrman-blog-discovery.php`. No build needed.
 
 | Location | Responsibility |
 | --- | --- |
@@ -520,19 +542,21 @@ composer install
 composer check
 ```
 
-`composer check` runs `composer lint` (WordPress Coding Standards) and `composer analyse` (WordPress-aware PHPStan at maximum level). Both must pass. Optional: `composer lint:fix` reformats files. Review changes and rerun `composer check`.
+`composer check` runs `composer lint` (WordPress Coding Standards) and `composer analyse` (WordPress PHPStan, max level). Both must pass. After `composer lint:fix`, review edits and rerun checks.
 
 **Plugin assets.** For site styling, see section 5.6. To change the plugin itself, edit `assets/src/`, not the generated `assets/js/discovery.js` or `assets/css/discovery.css`. Request the repository build tools for `sourceCommit` in `release.json` before rebuilding. Preserve form IDs, script hooks and REST fields.
 
-### 9.2 Publishing and review
+### 9.2 Publishing, review and permissions
 
-Automatic mode queues metadata, approval and vector creation on first publication. A failure leaves the article published. Retry the failed step in **Blog Search > Post Metadata**. Manual generation runs while the editor waits. Regenerate if the source, vocabulary or revision changes before approval.
+**Automatic** queues metadata generation, approval and vector creation on first publication. Failure leaves posts published. Retry in **Blog Search > Post Metadata**. **Manual** runs while you wait. Both use post text and any private transcript. Neither transcribes media. Automatic needs text for new posts. Manual allows media-only posts marked **Needs text**.
 
-Generation uses article text and any private transcript. It does not transcribe recordings. Automatic mode requires written content on the new form. Manual mode allows media-only posts with **Needs text**.
+Editors can add existing topics and keywords, remove suggestions and approve new keywords. Title or summary changes may require a new vector. Regenerate if the source, vocabulary or revision changes before approval.
 
-Editors can add existing topics and keywords, remove suggestions and approve new keywords the model proposes. A title or summary change may require a new vector.
+**If the site uses custom roles:** Add Post and metadata generation require `publish_posts` and `edit_post` for the article. Access follows the current author, not who generated metadata. Editing others' posts also requires `edit_others_posts`. Audience requires permission to assign tags.
 
-Proofreading status signals when recording can start. Staff who can edit the post see it in the Posts list. It does not block publishing and readers cannot see it.
+**Proofreading Status** in the Posts list requires only `edit_post`. It signals readiness to record without blocking publication. Readers cannot see it. Gold and Platinum access is separate from staff roles.
+
+Other Blog Search screens require `manage_options`. Viewing unlinked imports also requires `publish_posts`. Do not grant `manage_options` just to let staff publish.
 
 <!-- page -->
 
@@ -544,11 +568,11 @@ Unlinked categories are not part of a subject-area browse path. Names are read-o
 
 **Allow Deletion** defaults to disabled. When enabled, deleting a subject area removes its links, not its categories. Deleting a category cannot orphan a topic. An assigned or internal topic cannot be deleted. PDF and CSV exports describe the hierarchy; they are not import files or database backups.
 
-### 9.4 AI Models, Search Data and Vectors
+### 9.4 OpenAI settings, search data and vectors
 
-`ehrman-data/` holds `ehrman_post_search_index.json`, `ehrman_post_topics.json`, `ehrman_post_categories.json`, `ehrman_post_subject_areas.json` and `ehrman_post_embeddings.jsonl.gz`. The vector package contains a header and one record per eligible post. Each record identifies its source post and title-and-summary input. Import checks compatibility, content hashes, duplicates, vector values and coverage before writing.
+**Alternative API key setup:** If your host cannot provide the environment variable described in section 5.2, define `OPENAI_API_KEY` as a PHP constant in `wp-config.php` using a server-side secret. Use only one method. The constant overrides the environment variable, even when the constant is blank.
 
-The plugin defaults below require no overrides for this package. Keep embedding settings aligned with the installed vectors. A different model or dimension count needs a compatible index.
+**Built-in defaults:** Installation does not create the four environment variables below. Leave them unset to use the defaults. Changing the embedding model or dimensions requires a compatible vector index.
 
 | Purpose | Optional setting | Default |
 | --- | --- | --- |
@@ -556,6 +580,8 @@ The plugin defaults below require no overrides for this package. Keep embedding 
 | Post metadata | `EHRMAN_INGESTION_OPENAI_MODEL` | `gpt-6.2-sol` |
 | Embeddings | `EHRMAN_DISCOVERY_EMBEDDING_MODEL` | `text-embedding-3-small` |
 | Dimensions | `EHRMAN_DISCOVERY_EMBEDDING_DIMENSIONS` | `512` |
+
+**Search data:** `ehrman-data/` holds `ehrman_post_search_index.json`, `ehrman_post_topics.json`, `ehrman_post_categories.json`, `ehrman_post_subject_areas.json` and `ehrman_post_embeddings.jsonl.gz`. The vector package contains a header and one record per eligible post. Each record identifies its source post and title-and-summary input. Import checks compatibility, content hashes, duplicates, vector values and coverage before writing.
 
 ### 9.5 Cost reporting
 

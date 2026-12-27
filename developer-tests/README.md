@@ -1,10 +1,10 @@
 # Ehrman Discovery Developer Tests
 
-This is a **required, separate handoff deliverable**, not part of the installable
-production plugin. Supply `ehrman-discovery-developer-tests.zip` alongside the
-plugin ZIP, source release, authoritative discovery JSON and title/summary vector
-package. Keep this bundle outside the public web root. Never upload it as the
-production plugin or install it on the live blog.
+This suite is for maintainers and is **not included in the WordPress handoff**.
+The handoff guide contains the manual sandbox checks. If developers request
+the automated tests, build `ehrman-discovery-developer-tests.zip` separately
+for a disposable test site. Keep it outside the public web root. Never upload
+it as the production plugin or install it on the live blog.
 
 ## What Is Tested
 

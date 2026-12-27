@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the mandatory, separate developer-test delivery from an explicit allowlist."""
+"""Build the optional, standalone developer-test archive from an explicit allowlist."""
 
 from __future__ import annotations
 
@@ -47,22 +47,32 @@ def payloads(root: Path = ROOT) -> dict[str, bytes]:
             for dependency in re.findall(rb"require __DIR__ \. '/([^']+)'", content):
                 if f"regressions/{dependency.decode()}" not in output:
                     raise ValueError(f"Missing regression dependency: {dependency.decode()}")
+    check_plugin_isolation(root)
+    return output
+
+
+def check_plugin_isolation(root: Path = ROOT) -> None:
     production = root / "wordpress-plugin/ehrman-blog-discovery"
     for file in production.rglob("*.php"):
         if "vendor" not in file.parts and re.search(r"\bParity_(Service|REST_Controller)\b|/parity/batch", file.read_text(encoding="utf-8")):
             raise ValueError(f"Test-only comparison code remains in production: {file}")
-    return output
 
 
-def build(output: Path, baseline_path: Path) -> None:
-    files = payloads()
+def read_reference(baseline_path: Path, cases: bytes) -> dict:
+    """Check the capture and scenario set without creating or distributing a test archive."""
     spec = importlib.util.spec_from_file_location("ehrman_test_compare", ROOT / "developer-tests/compare.py")
     assert spec and spec.loader
     comparator = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(comparator)
     baseline = comparator.read_capture(baseline_path)
-    if baseline["testCases"] != json.loads(files["cases/search.json"]):
-        raise ValueError("The approved baseline does not match the packaged cases")
+    if baseline["testCases"] != json.loads(cases):
+        raise ValueError("The search reference does not match the expected cases")
+    return baseline
+
+
+def build(output: Path, baseline_path: Path) -> None:
+    files = payloads()
+    baseline = read_reference(baseline_path, files["cases/search.json"])
     files["baseline.json"] = baseline_path.read_bytes()
     plugin = (ROOT / "wordpress-plugin/ehrman-blog-discovery/ehrman-blog-discovery.php").read_text(encoding="utf-8")
     version = re.search(r"\* Version:\s+(\S+)", plugin).group(1)

@@ -27,13 +27,13 @@ def paragraph(text, size=10.5, font=NORMAL, color=INK):
 
 
 def table(rows):
-    # The guide uses two-column descriptions and three-column command references.
+    # Manual tests need more room for actions and expected results than for test names.
     data = [[v.strip() for v in r.strip("|").split("|")] for r in rows]
     if len(data) < 3 or not all(re.fullmatch("-+", cell) for cell in data[1]):
         raise ValueError("Expected a Markdown table with a header separator")
     del data[1]
-    if data[0][0] == "Sandbox check":
-        widths = [138, WIDTH - 138]
+    if data[0] == ["Test", "What to do", "Expected result"]:
+        widths = [94, 220, WIDTH - 314]
     elif len(data[0]) == 2:
         widths = [216, WIDTH - 216]
     elif data[0][0] == "Purpose":

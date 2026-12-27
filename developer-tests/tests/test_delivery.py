@@ -1,4 +1,5 @@
 import copy
+import hashlib
 import importlib.util
 import json
 from pathlib import Path
@@ -21,6 +22,8 @@ def module(name, path):
 
 compare = module("test_compare", ROOT / "developer-tests/compare.py")
 packager = module("test_packager", ROOT / "scripts/package_wordpress_tests.py")
+with patch.dict(sys.modules, package_wordpress_tests=packager):
+    handoff = module("handoff", ROOT / "scripts/package_wordpress_handoff.py")
 
 
 def capture():
@@ -95,6 +98,42 @@ class DeveloperDeliveryTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
             with self.assertRaises(FileExistsError):
                 packager.build(output, baseline)
+
+    def test_handoff_checks_reference_without_delivering_tests(self):
+        with tempfile.TemporaryDirectory() as directory, patch.object(handoff, "git", return_value="fixture"):
+            folder = Path(directory) / "release"
+            reference = Path(directory) / "reference.json"
+            files = {"START-HERE.md", handoff.DEVELOPER_PDF, "plugin-source.zip",
+                     "docs/user-guide/Ehrman-Blog-Publisher-Guide.pdf",
+                     "docs/user-guide/Ehrman-Blog-Publisher-Guide.html"}
+            files.update("ehrman-data/" + name for name in handoff.DATA)
+            for name in files:
+                path = folder / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(b"fixture")
+            digest = hashlib.sha256(b"fixture").hexdigest()
+            plugin = handoff.PLUGIN + ".zip"
+            with zipfile.ZipFile(folder / plugin, "x") as archive:
+                archive.writestr(handoff.PLUGIN + "/index.php", b"fixture")
+            info = {"sourceCommit": "fixture", "pluginFiles": {"index.php": digest},
+                    "guideFiles": {"START-HERE.md": digest, handoff.DEVELOPER_PDF: digest}}
+            (folder / "release.json").write_text(json.dumps(info))
+            sample = capture()
+            sample["dataFingerprint"]["files"] = []
+            reference.write_text(json.dumps(sample))
+            with self.assertRaisesRegex(ValueError, "different data set"):
+                handoff.finish(folder, reference, False)
+
+            sample["dataFingerprint"]["files"] = [
+                {"path": "data/index/" + name, "sha256": digest} for name in handoff.DATA[:4]]
+            reference.write_text(json.dumps(sample))
+            handoff.finish(folder, reference, False)
+            with zipfile.ZipFile(folder.with_suffix(".zip")) as archive:
+                expected = files | {plugin, "release.json"}
+                self.assertEqual(set(archive.namelist()), {"release/" + n for n in expected | {"SHA256SUMS.txt"}})
+                checks = archive.read("release/SHA256SUMS.txt").decode().splitlines()
+                self.assertEqual(checks, [hashlib.sha256(archive.read("release/" + n)).hexdigest() + "  " + n
+                                          for n in sorted(expected)])
 
     def test_missing_required_file_fails_packaging(self):
         original = Path.read_bytes

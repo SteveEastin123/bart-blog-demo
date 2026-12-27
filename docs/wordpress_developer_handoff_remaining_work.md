@@ -48,8 +48,8 @@ The plugin already provides:
 - Numbered browsing URLs remain only as compatibility redirects. Historical
   implementations and evaluation reports are retained outside the production plugin.
 - Reviewer Tools and comparison tooling are separate from the production plugin.
-  Verify the final package excludes the demo-only reviewer companion and includes
-  the required separate developer-test ZIP.
+  Verify the final package excludes the demo-only reviewer companion and the
+  automated developer-test suite.
 
 ### 2. Provide One Installation Command
 
@@ -151,17 +151,14 @@ receipt automatically. Do not use a previous test snapshot's totals as targets.
 
 ### 6. Prepare The Final Handoff Package
 
-**Pending final release.** A developer-test ZIP builder exists; a repeatable
-production-plugin and overall delivery build remains a packaging task.
+**Pending final release.** Use `scripts/package_wordpress_handoff.py` to build
+the package. Keep the reviewed search reference and automated tests internal.
 
 - Installable, versioned plugin ZIP and corresponding source release.
 - The four authoritative JSON files (posts, topics, categories and the selected subject areas).
 - The portable vector export.
-- **Required separate `ehrman-discovery-developer-tests.zip`**, including cases,
-  approved baseline, standalone capture/comparison commands, production regression
-  tests, instructions and checksum manifest. The builder and CI checks now exist
-  in `developer-tests/` and `scripts/package_wordpress_tests.py`; regenerate and
-  verify the extracted ZIP against the final approved data before delivery.
+- Manual sandbox test cases with expected results in the Developer Guide.
+  Only build a standalone test ZIP on request, using `scripts/package_wordpress_tests.py`.
 - Installation, upgrade, rollback, and API-configuration instructions.
 - Database schema and technical architecture reference.
 - Expected counts and acceptance checklist.
@@ -185,16 +182,15 @@ substitute for acceptance of the exact archives and data delivered.
 - Test caching, CDN behavior, permalinks, and result links.
 - Test responsive layout, keyboard navigation, accessibility, and supported browsers.
 - Run representative Browse Topics, Keyword Search, and Ask AI acceptance cases.
-- Run the exact delivered test ZIP from a clean private directory on staging;
-  confirm both comparison and PHP regression commands pass without repository
-  dependencies. Record the archive checksum with the final handoff results.
+- Run automated comparisons and PHP regressions on an isolated test site.
+  Record the handoff archive checksum and manual acceptance results.
 
 ## Remaining Handoff Work
 
 1. Validate the implemented native-post linking and imported-metadata maintenance
    against the receiving team's staging articles; resolve any unmatched records.
 2. Build versioned production and data packages with explicit file inclusion,
-   checksums, expected counts, and the required separate developer-test ZIP.
+   checksums, expected counts, and the manual acceptance checklist.
 3. Verify compatibility and operation on the receiving team's staging environment.
 4. Run final regression, standards/static analysis, installation, upgrade/rollback,
    browser/accessibility, and extracted-package checks; retain release-specific results.

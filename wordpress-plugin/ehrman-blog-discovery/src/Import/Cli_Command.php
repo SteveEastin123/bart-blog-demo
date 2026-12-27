@@ -117,7 +117,7 @@ final class Cli_Command {
 		} elseif ( 0 === $plan['ready'] ) {
 			\WP_CLI::success( 'All imported posts are already linked. No action needed.' );
 		} elseif ( $apply ) {
-			\WP_CLI::success( 'All imported posts are linked. ' . ( $verified ? 'Verify the links in Step 4.4.' : 'Run the preview again to verify.' ) );
+			\WP_CLI::success( 'All imported posts are linked. ' . ( $verified ? 'Verify the links in Step 4.3.' : 'Run the preview again to verify.' ) );
 		} else {
 			\WP_CLI::success( 'All imported posts matched. ' . ( $verified ? 'Ready to apply links.' : 'Check the total before applying links.' ) );
 		}
