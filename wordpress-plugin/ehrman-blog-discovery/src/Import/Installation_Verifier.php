@@ -92,7 +92,7 @@ final class Installation_Verifier {
 	 */
 	private function release( string $path ): array {
 		if ( ! is_file( $path ) || ! is_readable( $path ) ) {
-			throw new RuntimeException( 'Cannot read release.json. Run this command from the extracted package directory.' );
+			throw new RuntimeException( 'Cannot read release.json. Check that --verify-package points to the package root, not ehrman-data, and that release.json is readable.' );
 		}
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Private local release manifest.
 		$release = json_decode( (string) file_get_contents( $path ), true );

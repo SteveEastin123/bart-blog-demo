@@ -87,6 +87,8 @@ putenv('EHRMAN_DISCOVERY_POST_SOURCE');
 $installer = new Data_Installer();
 try {
     $check(EhrmanBlogDiscovery\Post_Ingestion_Settings::database_is_authoritative(), 'A new installation must enable approval by default.');
+    $info = EhrmanBlogDiscovery\Template::render('admin/plugin-information.php', ['status' => ['import_state' => 'not_imported']]);
+    $check(str_contains($info, '>Not imported<'), 'The initial import state must use a readable label.');
     // Remove only the empty fixture site's plugin tables to verify schema creation by the command service.
     foreach ($tables as $table) { $wpdb->query("DROP TABLE {$table}"); }
     $empty = $snapshot();
@@ -138,6 +140,7 @@ try {
     $verifier = new Installation_Verifier();
     $expect_failure(fn() => $verifier->check($package), 'Cannot read release.json');
     $release(['posts' => '3']);
+    $expect_failure(fn() => $verifier->check($directory), '--verify-package points to the package root, not ehrman-data');
     $expect_failure(fn() => $verifier->check($package), 'Invalid release.json');
     foreach (['posts', 'vectors'] as $field) {
         $release([$field => 4]);
@@ -300,6 +303,12 @@ try {
     $installer->install($directory, true);
     $report = $verifier->check($package);
     $check($report['posts'] === 2 && !$report['failures'], 'Clean package failed: ' . implode(', ', $report['failures']));
+    $status = WP_CLI::runcommand('ehrman-discovery status --verify-package=' . escapeshellarg($package), [
+        'return' => 'all', 'exit_error' => false, 'launch' => true,
+    ]);
+    $check($status->return_code === 0, 'Package status command failed: ' . $status->stderr);
+    $check(str_contains($status->stdout, 'Production or full sandbox: Step 4.')
+        && str_contains($status->stdout, 'Sandbox missing posts: section 5.'), 'Verification must distinguish the two installation paths.');
     $wpdb->query("START TRANSACTION");
     try {
         $wpdb->query("DELETE FROM {$tables['post_embeddings']}");

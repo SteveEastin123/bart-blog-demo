@@ -92,7 +92,7 @@ echo "Prefix: ", $wpdb->prefix, PHP_EOL;'
 
 ### Step 2. Install and activate the plugin
 
-Activation creates tables. On the next WordPress request, the plugin sets up the search pages. It does not import data or link articles. If already installed, check the version and plan an upgrade. Do not force a reinstall.
+Activation creates tables. The next WordPress request sets up the search pages. If the plugin is already installed, check its version and plan an upgrade. Do not force a reinstall.
 
 **WP-CLI (recommended for new installations):**
 
@@ -101,9 +101,9 @@ wp --path="$WP_ROOT" plugin install "$PACKAGE/ehrman-blog-discovery.zip" \
   --activate
 ```
 
-**Dashboard alternative:** On the computer running your browser, choose **Plugins > Add New Plugin > Upload Plugin**. Select your local copy of `ehrman-blog-discovery.zip`, then **Install Now** and **Activate Plugin**.
+**Dashboard alternative:** Allow at least 4 MB per upload for this release and a larger request limit, or use WP-CLI. Choose **Plugins > Add Plugin** (or **Add New Plugin**) **> Upload Plugin**. Select the inner `ehrman-blog-discovery.zip` on your computer, then **Install Now** and **Activate Plugin**.
 
-**Pass:** The version in **Blog Search > Guide & System Info** matches `plugin` in `release.json`. Otherwise, check the site, activation and permissions before importing. The schema version is separate.
+**Pass:** In **Blog Search > Guide & System Info**, **Plugin version** matches `plugin` in `release.json`. The schema version is separate. On a new site, expect **Not imported** and **0** imported posts. Activation does not import data or link articles.
 
 <!-- page -->
 
@@ -145,26 +145,22 @@ wp --path="$WP_ROOT" ehrman-discovery status --verify-package="$PACKAGE"
 **Pass:** every row says `PASS` and the last line reads:
 
 ```text
-Success: Installation verified. Proceed to Step 4.
+Success: Installation verified. Production or full sandbox: Step 4. Sandbox missing posts: section 5.
 ```
 
 This check compares the release and files with database counts, vector coverage and the installation receipt (the plugin's record of the original import). It counts search records, not WordPress articles. Posts marked Ignore or missing a summary do not require vectors.
 
-**If a check fails:** Stop. Confirm the site and release, then rerun validation for details. Do not force a replacement.
-
-**After a pass:** Continue to Step 4. Only a sandbox missing original articles should skip linking and go directly to section 5.
+**If a check fails:** Stop. If `release.json` cannot be read, check that `$PACKAGE` points to the folder containing that file and that the maintenance user can read it. Confirm the site and release, then rerun validation. Do not force a replacement.
 
 <!-- page -->
 
 ### Step 4. Link metadata to WordPress articles
 
-Link search records to WordPress articles to enable metadata editing. Linking saves the post ID, not a new URL. Imported results still point to the original blog, even on a linked sandbox. It does not change articles or vectors or call OpenAI.
-
-**Required in production and on a full sandbox.** If the sandbox lacks articles, go to section 5.
+**Required in production and on a full sandbox.** Linking saves WordPress post IDs so publishers can edit metadata. It leaves original blog URLs, articles and vectors unchanged and makes no AI calls.
 
 #### 4.1 Preview without writing links
 
-Repeat **Identify the site** in Step 1 from the package folder. Stop if the URL, host, database or prefix differs. Keep publishing, edits and imports paused. Back up the database again to preserve the Step 3 import without links.
+Repeat **Identify the site** in Step 1 from the package folder. Stop if the URL, host, database or prefix differs. Keep publishing, edits and imports paused. Back up the database again before linking.
 
 ```sh
 wp --path="$WP_ROOT" ehrman-discovery link-posts \
@@ -175,15 +171,15 @@ wp --path="$WP_ROOT" ehrman-discovery link-posts \
 
 #### 4.2 Review the preview
 
-Read the summary and final line. By default, only unresolved posts appear individually. The **preview fingerprint** identifies the exact matches in this preview. The next command checks that they have not changed.
+Only unresolved posts are listed by default. The fingerprint lets Step 4.3 check that the matches have not changed.
 
-- **All imported posts matched. Ready to apply links.** Confirm zero unresolved. Copy the entire `Preview fingerprint` value.
+- **All imported posts matched. Ready to apply links.** Confirm zero unresolved. Copy the full fingerprint.
 - **All imported posts are already linked. No action needed.** Skip to Step 4.4.
-- **Unresolved posts or an error:** Stop. Investigate the listed IDs and reasons, then preview again. Add `--show-all` for a full report. Never guess matches.
+- **Unresolved posts or an error:** Stop. Investigate the IDs and preview again. Use `--show-all` for details.
 
 #### 4.3 Apply the reviewed matches
 
-Replace `PREVIEW_FINGERPRINT` with the value from this site's preview. Never reuse another site's code. If the matches change, repeat Steps 4.1 and 4.2.
+Replace `PREVIEW_FINGERPRINT` with this site's code. If matches change, repeat Steps 4.1 and 4.2.
 
 ```sh
 wp --path="$WP_ROOT" ehrman-discovery link-posts \
@@ -200,7 +196,11 @@ wp --path="$WP_ROOT" ehrman-discovery status \
   --verify-package="$PACKAGE" --require-linked
 ```
 
-**Pass:** All rows, including **Linked posts**, say `PASS`. The last line reads `Success: All imported posts are linked to their published WordPress articles.` Inspect one record in **Blog Search > Post Metadata**. On failure, keep publishing paused and see section 7.5.
+**Pass:** All rows, including **Linked posts**, say `PASS`. The last line reads `Success: All imported posts are linked to their published WordPress articles.` On failure, keep publishing paused and see section 7.5.
+
+In **Blog Search > Post Metadata**, find a known imported article and select **View**. Confirm **Approved**, the original URL, the correct WordPress ID and an enabled **Edit Metadata** button. Unlinked records are read-only.
+
+**Analysis is not configured** is expected on a sandbox without an API key. Do not regenerate metadata during installation. See section 5.2.
 
 <!-- page -->
 
@@ -220,12 +220,14 @@ In **Pages > All Pages**, find the three managed pages. Use **View** to confirm 
 - **Nested addresses:** Create a **Search** page with the slug `blog-search`. Set it as the parent of each existing page. Browse Topics becomes `/blog-search/browse-topics/`. Avoid `/search/` unless the team has ruled out conflicts with WordPress's own search results.
 - **Both layouts:** Keep the existing page IDs. Use one shortcode per page in a Shortcode block or compatible builder field. Link the pages, not hardcoded addresses, in desktop and mobile menus. See section 5.6 for styling. The same tests apply to both layouts.
 
-### 5.2 Configure the AI key
+### 5.2 Configure OpenAI
 
-**Sandbox:** Skip this setup until sections 6.1-6.3 pass. **Production:** Configure before resuming publishing. Ask AI, metadata generation and vectors use one key. Installation and linking need none.
+The OpenAI API key is the only required AI setting. The default models and embedding settings need no changes. See section 9.4 for defaults and optional overrides.
 
-1. In the host's secrets or environment settings for this site, add `OPENAI_API_KEY`. Use the blog's OpenAI project key as its value. Never put it in files for delivery, browser code, logs or test reports.
-2. Apply it to the PHP web service and any separate scheduled worker. Save and restart or reload those services as required by the host. A PHP constant of the same name overrides the environment variable, even if blank.
+**Sandbox:** Wait until sections 6.1-6.3 pass. **Production:** Set the key before resuming publishing. Installation and linking need no key.
+
+1. In the host's secrets or environment settings, set `OPENAI_API_KEY` to the blog's project key. Ask AI, metadata generation and vectors share it. Keep it out of delivery files, browser code, logs and test reports.
+2. Apply it to PHP and any separate scheduled worker. Reload services as needed. A PHP constant with the same name overrides the environment variable, even if blank.
 3. If WP-CLI uses the same environment, check for the key without displaying it:
 
 ```sh
@@ -542,7 +544,7 @@ Unlinked categories are not part of a subject-area browse path. Names are read-o
 
 **Allow Deletion** defaults to disabled. When enabled, deleting a subject area removes its links, not its categories. Deleting a category cannot orphan a topic. An assigned or internal topic cannot be deleted. PDF and CSV exports describe the hierarchy; they are not import files or database backups.
 
-### 9.4 Search data and vectors
+### 9.4 AI Models, Search Data and Vectors
 
 `ehrman-data/` holds `ehrman_post_search_index.json`, `ehrman_post_topics.json`, `ehrman_post_categories.json`, `ehrman_post_subject_areas.json` and `ehrman_post_embeddings.jsonl.gz`. The vector package contains a header and one record per eligible post. Each record identifies its source post and title-and-summary input. Import checks compatibility, content hashes, duplicates, vector values and coverage before writing.
 

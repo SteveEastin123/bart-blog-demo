@@ -237,7 +237,11 @@ final class Cli_Command {
 			$linked = ! empty( $assoc_args['require-linked'] );
 			try {
 				$this->verify_package( Database::text( $assoc_args['verify-package'] ), $linked, true );
-				\WP_CLI::success( $linked ? 'All imported posts are linked to their published WordPress articles.' : 'Installation verified. Proceed to Step 4.' );
+				\WP_CLI::success(
+					$linked
+						? 'All imported posts are linked to their published WordPress articles.'
+						: 'Installation verified. Production or full sandbox: Step 4. Sandbox missing posts: section 5.'
+				);
 			} catch ( \Throwable $error ) {
 				\WP_CLI::error( sanitize_text_field( $error->getMessage() ) );
 			}

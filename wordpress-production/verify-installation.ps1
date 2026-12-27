@@ -46,7 +46,7 @@ try {
     Invoke-TestDocker @('cp', (Join-Path $repo 'wordpress-production/tests/post-linking-cli-tests.php'), 'wordpress:/tmp/post-linking-cli-tests.php')
     Invoke-TestDocker @('exec', '-T', '-e', 'EHRMAN_INSTALLATION_TEST=1', '-e', 'EHRMAN_DISCOVERY_POST_SOURCE=mysql', '-e', 'WP_CLI_ALLOW_ROOT=1', 'wordpress', 'wp', 'eval-file', '/tmp/post-linking-cli-tests.php', '--allow-root')
     Invoke-TestDocker @('cp', (Join-Path $repo 'wordpress-production/tests/install-data-tests.php'), 'wordpress:/tmp/install-data-tests.php')
-    Invoke-TestDocker @('exec', '-T', '-e', 'EHRMAN_INSTALLATION_TEST=1', 'wordpress', 'wp', 'eval-file', '/tmp/install-data-tests.php', '--allow-root')
+    Invoke-TestDocker @('exec', '-T', '-e', 'EHRMAN_INSTALLATION_TEST=1', '-e', 'WP_CLI_ALLOW_ROOT=1', 'wordpress', 'wp', 'eval-file', '/tmp/install-data-tests.php', '--allow-root')
     Invoke-TestDocker @('exec', '-T', 'wordpress', 'wp', 'ehrman-discovery', 'install-data', '--data-dir=/opt/ehrman-import', '--validate-only', '--allow-root')
     Invoke-TestDocker @('exec', '-T', 'wordpress', 'wp', 'ehrman-discovery', 'install-data', '--data-dir=/opt/ehrman-import', '--replace-existing', '--allow-root')
     $second = & docker compose -p $project -f $compose exec -T wordpress wp ehrman-discovery install-data --data-dir=/opt/ehrman-import --allow-root 2>&1
