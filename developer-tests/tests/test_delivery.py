@@ -21,9 +21,10 @@ def module(name, path):
 
 
 compare = module("test_compare", ROOT / "developer-tests/compare.py")
-packager = module("test_packager", ROOT / "scripts/package_wordpress_tests.py")
-with patch.dict(sys.modules, package_wordpress_tests=packager):
-    handoff = module("handoff", ROOT / "scripts/package_wordpress_handoff.py")
+with patch.object(sys, "path", [str(ROOT / "scripts"), *sys.path]):
+    import package_wordpress_tests as packager
+    import package_wordpress_handoff as handoff
+    from guide_inventory import inventory_pages
 
 
 def capture():
@@ -99,13 +100,43 @@ class DeveloperDeliveryTests(unittest.TestCase):
             with self.assertRaises(FileExistsError):
                 packager.build(output, baseline)
 
+    def test_design_inventory_matches_the_source_archive(self):
+        source = handoff.SOURCE.relative_to(ROOT).as_posix()
+        expected = handoff.git("ls-files", "--", source).splitlines()
+        listed = []
+        for page in inventory_pages(handoff.SOURCE, "## 7. Source file inventory"):
+            lines = page[-1].splitlines()
+            base = lines[0].split("|")[1].strip().removeprefix("File in ")
+            for row in lines[2:]:
+                name, summary = row.strip("|").split("|")
+                self.assertTrue(summary.strip())
+                listed.append(("" if base == "plugin root" else base) + name.strip())
+        self.assertCountEqual(listed, [name.removeprefix(source + "/") for name in expected])
+
+    def test_handoff_guide_layout_and_publisher_links(self):
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory)
+            entry = (handoff.SOURCE / (handoff.PLUGIN + ".php")).read_text(encoding="utf-8")
+            version = next(line.split()[-1] for line in entry.splitlines() if "* Version:" in line)
+            handoff.write_guides(folder, version)
+            expected = {"START-HERE.md", "docs/Ehrman-Blog-Publisher-Guide.html"}
+            expected.update(f"docs/Ehrman-Blog-{name}-Guide.pdf"
+                            for name in ("Developer", "Technical-Design", "Testing", "Publisher"))
+            self.assertEqual(expected, set(handoff.GUIDE_FILES))
+            self.assertEqual(expected, {p.relative_to(folder).as_posix() for p in folder.rglob("*") if p.is_file()})
+            contents = (folder / "START-HERE.md").read_text(encoding="utf-8").split("## 3. Prerequisites")[0]
+            links = (handoff.SOURCE / "templates/admin/plugin-information.php").read_text(encoding="utf-8")
+            for path in expected:
+                self.assertIn(Path(path).name, contents)
+                if "Publisher" in path:
+                    self.assertIn(path, links)
+                    self.assertEqual((folder / path).read_bytes(), (handoff.SOURCE / path).read_bytes())
+
     def test_handoff_checks_reference_without_delivering_tests(self):
         with tempfile.TemporaryDirectory() as directory, patch.object(handoff, "git", return_value="fixture"):
             folder = Path(directory) / "release"
             reference = Path(directory) / "reference.json"
-            files = {"START-HERE.md", handoff.DEVELOPER_PDF, "plugin-source.zip",
-                     "docs/user-guide/Ehrman-Blog-Publisher-Guide.pdf",
-                     "docs/user-guide/Ehrman-Blog-Publisher-Guide.html"}
+            files = {"plugin-source.zip", *handoff.GUIDE_FILES}
             files.update("ehrman-data/" + name for name in handoff.DATA)
             for name in files:
                 path = folder / name
@@ -116,7 +147,7 @@ class DeveloperDeliveryTests(unittest.TestCase):
             with zipfile.ZipFile(folder / plugin, "x") as archive:
                 archive.writestr(handoff.PLUGIN + "/index.php", b"fixture")
             info = {"sourceCommit": "fixture", "pluginFiles": {"index.php": digest},
-                    "guideFiles": {"START-HERE.md": digest, handoff.DEVELOPER_PDF: digest}}
+                    "guideFiles": {name: digest for name in handoff.GUIDE_FILES}}
             (folder / "release.json").write_text(json.dumps(info))
             sample = capture()
             sample["dataFingerprint"]["files"] = []

@@ -14,6 +14,7 @@ import subprocess
 from zipfile import ZipFile, ZIP_DEFLATED
 
 import package_wordpress_tests
+from build_wordpress_developer_guide import DEVELOPER_SOURCE, GUIDE_PDFS, build_guides
 
 ROOT = Path(__file__).resolve().parents[1]
 PLUGIN = "ehrman-blog-discovery"
@@ -21,8 +22,8 @@ SOURCE = ROOT / "wordpress-plugin" / PLUGIN
 DATA = ("ehrman_post_search_index.json", "ehrman_post_topics.json",
         "ehrman_post_categories.json", "ehrman_post_subject_areas.json",
         "ehrman_post_embeddings.jsonl.gz")
-GUIDE = ROOT / "docs/wordpress_developer_handoff_package.md"
-DEVELOPER_PDF = "Ehrman-Blog-Developer-Guide.pdf"
+PUBLISHER_FILES = ("Ehrman-Blog-Publisher-Guide.pdf", "Ehrman-Blog-Publisher-Guide.html")
+GUIDE_FILES = ("START-HERE.md", *("docs/" + name for name in GUIDE_PDFS + PUBLISHER_FILES))
 
 
 def git(*args):
@@ -59,9 +60,14 @@ def copy(source, target):
     shutil.copyfile(source, target)
 
 
-def prepare(folder):
-    from build_wordpress_developer_guide import build as build_guide
+def write_guides(folder, version):
+    copy(DEVELOPER_SOURCE, folder / "START-HERE.md")
+    build_guides(folder / "docs", version, folder / "START-HERE.md")
+    for name in PUBLISHER_FILES:
+        copy(SOURCE / "docs" / name, folder / "docs" / name)
 
+
+def prepare(folder):
     files = plugin_files()
     version = re.search(rb"\* Version:\s+(\S+)", files[PLUGIN + ".php"])[1].decode()
     folder.mkdir(parents=True, exist_ok=False)
@@ -76,11 +82,7 @@ def prepare(folder):
             archive.write(path, path.relative_to(SOURCE.parent).as_posix())
     for name in DATA:
         copy(ROOT / "data/index" / name, folder / "ehrman-data" / name)
-    copy(GUIDE, folder / "START-HERE.md")
-    build_guide(folder / "START-HERE.md", folder / DEVELOPER_PDF, version)
-    for ext in ("pdf", "html"):
-        name = f"Ehrman-Blog-Publisher-Guide.{ext}"
-        copy(SOURCE / "docs" / name, folder / "docs/user-guide" / name)
+    write_guides(folder, version)
     posts = json.loads((folder / "ehrman-data" / DATA[0]).read_bytes())
     with gzip.open(folder / "ehrman-data" / DATA[-1], "rt", encoding="utf-8") as stream:
         header = json.loads(next(stream))
@@ -90,7 +92,7 @@ def prepare(folder):
     info = {"plugin": version, "sourceCommit": git("rev-parse", "HEAD"),
             "posts": len(posts), "newest": posts[0]["dateText"], "oldest": posts[-1]["dateText"],
             "vectors": vectors, "pluginFiles": {k: digest(v) for k, v in files.items()},
-            "guideFiles": {n: digest((folder / n).read_bytes()) for n in ("START-HERE.md", DEVELOPER_PDF)}}
+            "guideFiles": {n: digest((folder / n).read_bytes()) for n in GUIDE_FILES}}
     (folder / "release.json").write_text(json.dumps(info, indent=2) + "\n", encoding="utf-8")
     print(version, len(files), "runtime files;", len(posts), "posts;", vectors, "vectors")
 
@@ -108,11 +110,9 @@ def finish(folder, reference, approved):
         hashes = {name.removeprefix(PLUGIN + "/"): digest(archive.read(name)) for name in archive.namelist()}
         if hashes != info["pluginFiles"]:
             raise ValueError("Runtime changed after preparation")
-    if info["guideFiles"] != {n: digest((folder / n).read_bytes()) for n in ("START-HERE.md", DEVELOPER_PDF)}:
-        raise ValueError("Developer guide changed after preparation")
-    allowed = {"release.json", "plugin-source.zip", PLUGIN + ".zip", "START-HERE.md", DEVELOPER_PDF,
-               "docs/user-guide/Ehrman-Blog-Publisher-Guide.pdf",
-               "docs/user-guide/Ehrman-Blog-Publisher-Guide.html"}
+    if info["guideFiles"] != {n: digest((folder / n).read_bytes()) for n in GUIDE_FILES}:
+        raise ValueError("A handoff guide changed after preparation")
+    allowed = {"release.json", "plugin-source.zip", PLUGIN + ".zip", *GUIDE_FILES}
     allowed.update("ehrman-data/" + name for name in DATA)
     if allowed != {p.relative_to(folder).as_posix() for p in folder.rglob("*") if p.is_file()}:
         raise ValueError("Unexpected or missing file in the handoff directory")

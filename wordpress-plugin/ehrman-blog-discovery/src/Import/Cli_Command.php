@@ -117,7 +117,7 @@ final class Cli_Command {
 		} elseif ( 0 === $plan['ready'] ) {
 			\WP_CLI::success( 'All imported posts are already linked. No action needed.' );
 		} elseif ( $apply ) {
-			\WP_CLI::success( 'All imported posts are linked. ' . ( $verified ? 'Verify the links in Step 4.3.' : 'Run the preview again to verify.' ) );
+			\WP_CLI::success( 'All imported posts are linked. ' . ( $verified ? 'Verify the links in step 4.4.3.' : 'Run the preview again to verify.' ) );
 		} else {
 			\WP_CLI::success( 'All imported posts matched. ' . ( $verified ? 'Ready to apply links.' : 'Check the total before applying links.' ) );
 		}
@@ -240,7 +240,7 @@ final class Cli_Command {
 				\WP_CLI::success(
 					$linked
 						? 'All imported posts are linked to their published WordPress articles.'
-						: 'Installation verified. Production or full sandbox: Step 4. Sandbox missing posts: section 5.'
+						: 'Installation verified. Production or full sandbox: section 4.4. Sandbox missing posts: section 5.'
 				);
 			} catch ( \Throwable $error ) {
 				\WP_CLI::error( sanitize_text_field( $error->getMessage() ) );

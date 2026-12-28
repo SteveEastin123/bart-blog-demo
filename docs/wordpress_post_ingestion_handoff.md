@@ -184,7 +184,7 @@ before saving. If the editor cannot verify the setup, it warns that
 the full article may be public. The warning does not block publishing,
 scheduling, or updating a post. Damaged plugin-managed cutoff codes still
 block publication. Verify the public and member views on staging, including
-scheduled posts. See the [membership and public preview checks](wordpress_developer_handoff_package.md#55-membership-and-public-previews).
+scheduled posts. See the [membership and public preview checks](wordpress_developer_handoff_package.md#53-membership-and-public-previews).
 
 ### Publish sidebar
 

@@ -307,7 +307,7 @@ try {
         'return' => 'all', 'exit_error' => false, 'launch' => true,
     ]);
     $check($status->return_code === 0, 'Package status command failed: ' . $status->stderr);
-    $check(str_contains($status->stdout, 'Production or full sandbox: Step 4.')
+    $check(str_contains($status->stdout, 'Production or full sandbox: section 4.4.')
         && str_contains($status->stdout, 'Sandbox missing posts: section 5.'), 'Verification must distinguish the two installation paths.');
     $wpdb->query("START TRANSACTION");
     try {

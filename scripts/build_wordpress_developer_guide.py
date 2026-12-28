@@ -1,163 +1,225 @@
-"""Render the handoff Markdown with ReportLab. Run from the repository root."""
+"""Render the developer, testing and technical design PDFs from Markdown."""
 from html import escape
 from pathlib import Path
 import re
 
-from reportlab.lib.colors import HexColor
-from reportlab.lib.pagesizes import letter
-from reportlab.lib.styles import ParagraphStyle
-from reportlab.pdfbase.pdfmetrics import stringWidth
+from reportlab.pdfbase.pdfmetrics import registerFont, stringWidth
+from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen.canvas import Canvas
-from reportlab.platypus import Paragraph, Table, TableStyle
+
+from guide_inventory import inventory_pages
+from guide_pdf import (
+    ACCENT, BODY_BOTTOM, BOLD, CONTENT, FONT, HEADING_SPACE_AFTER, HEADING_SPACE_BEFORE,
+    HEIGHT, INK, MARGIN, PAGE_TOP, PANEL, WIDTH,
+    list_flow, paragraph, pdf_contents, pdf_footer, section_heading, table_flow,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
-W, H = letter
-MARGIN = 44
-WIDTH = W - 2 * MARGIN
-INK, TEAL, MUTED = "#172e3c", "#0b635d", "#485f6b"
-BOLD, NORMAL = "Helvetica-Bold", "Helvetica"
+DEVELOPER_SOURCE = ROOT / "docs/wordpress_developer_handoff_package.md"
+TESTING_SOURCE = ROOT / "docs/wordpress_testing_guide.md"
+DESIGN_SOURCE = ROOT / "docs/wordpress_technical_design_guide.md"
+DEVELOPER_PDF = "Ehrman-Blog-Developer-Guide.pdf"
+TESTING_PDF = "Ehrman-Blog-Testing-Guide.pdf"
+DESIGN_PDF = "Ehrman-Blog-Technical-Design-Guide.pdf"
+GUIDE_PDFS = (DEVELOPER_PDF, TESTING_PDF, DESIGN_PDF)
+
+font_path = Path("C:/Windows/Fonts/consola.ttf")
+if font_path.exists():
+    MONO, MONO_SIZE = "Guide-Mono", 10
+    registerFont(TTFont(MONO, str(font_path)))
+else:
+    # Courier has wider characters than Consolas at the same point size.
+    MONO, MONO_SIZE = "Courier", 9
 
 
-def paragraph(text, size=10.5, font=NORMAL, color=INK):
-    html = re.sub(r"`([^`]+)`", r'<font name="Courier">\1</font>', escape(text))
-    html = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", html)
-    style = ParagraphStyle("body", fontName=font, fontSize=size, leading=size * 1.36,
-                           textColor=HexColor(color), spaceAfter=0)
-    return Paragraph(html, style)
+def markup(text):
+    html = re.sub(r"`([^`]+)`", rf'<font name="{MONO}" size="{MONO_SIZE}">\1</font>', escape(text))
+    return re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", html)
 
 
 def table(rows):
-    # Manual tests need more room for actions and expected results than for test names.
     data = [[v.strip() for v in r.strip("|").split("|")] for r in rows]
     if len(data) < 3 or not all(re.fullmatch("-+", cell) for cell in data[1]):
         raise ValueError("Expected a Markdown table with a header separator")
-    del data[1]
-    if data[0] == ["Test", "What to do", "Expected result"]:
-        widths = [94, 220, WIDTH - 314]
-    elif len(data[0]) == 2:
-        widths = [216, WIDTH - 216]
-    elif data[0][0] == "Purpose":
-        widths = [106, 261, WIDTH - 367]
-    else:
-        widths = [137, 217, WIDTH - 354]
-    cells = [[paragraph(v, 9.4, NORMAL if i else BOLD, INK if i else "#ffffff")
-              for v in row] for i, row in enumerate(data)]
-    return Table(cells, colWidths=widths, style=TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), HexColor(INK)),
-        ("ROWBACKGROUNDS", (0, 1), (-1, -1), [HexColor("#edf3f4"), HexColor("#f7f9fa")]),
-        ("VALIGN", (0, 0), (-1, -1), "TOP"),
-        ("TOPPADDING", (0, 0), (-1, -1), 5),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
-    ]))
+    columns = {
+        "Test": [0.17, 0.42, 0.41],
+        "Purpose": [0.20, 0.49, 0.31],
+        "Page": [0.24, 0.44, 0.32],
+        "Guide file": [0.47, 0.53],
+        "Change or investigate": [0.48, 0.52],
+        "Hook or route": [0.46, 0.54],
+    }
+    header = data[0][0]
+    widths = [0.52, 0.48] if header.startswith("File in ") else columns.get(header, [0.40, 0.60])
+    return table_flow({
+        "widths": widths,
+        "headers": [markup(v) for v in data[0]],
+        "rows": [[markup(v) for v in row] for row in data[2:]],
+    }, CONTENT, row_padding=6)
 
 
 def slug(text):
     return re.sub(r"[^a-z0-9 -]", "", text.lower()).replace(" ", "-")
 
 
-def render_page(pdf, page, destinations):
-    y = H - 58
+def contents_sections(pages):
+    sections = []
+    for number, blocks in enumerate(pages, 2):
+        for block in blocks:
+            if block.startswith(("## ", "### ")) and not block.endswith(" (continued)"):
+                marks, title = block.split(" ", 1)
+                item = {"title": title, "target": slug(title), "page": number}
+                if marks == "##":
+                    sections.append({**item, "children": []})
+                else:
+                    sections[-1]["children"].append(item)
+    return sections
 
-    def place(item, gap=7, indent=0):
-        nonlocal y
-        _, height = item.wrap(WIDTH - indent, H)
-        item.drawOn(pdf, MARGIN + indent, y - height)
-        y -= height + gap
 
-    for block in re.split(r"\n\n+", page.strip()):
+def code_block(pdf, lines, y):
+    if lines[0] not in ("```sh", "```text", "```css") or lines[-1] != "```":
+        raise ValueError("Invalid code block: " + lines[0])
+    code = lines[1:-1]
+    # Indent commands under their instructions; keep example output at the body margin.
+    indent = 18 if lines[0] == "```sh" else 0
+    left, width = MARGIN + indent, CONTENT - indent
+    size = min(10, (width - 20) / max(stringWidth(line, MONO, 1) for line in code))
+    if size < 8:
+        raise ValueError("Split long command: " + lines[1])
+    height = len(code) * 12 + 11
+    pdf.setFillColor(PANEL)
+    pdf.rect(left, y - height, width, height, stroke=0, fill=1)
+    pdf.setFillColor(ACCENT)
+    pdf.rect(left, y - height, 2.4, height, stroke=0, fill=1)
+    pdf.setFillColor(INK)
+    pdf.setFont(MONO, size)
+    for i, line in enumerate(code):
+        pdf.drawString(left + 10, y - 14 - i * 12, line)
+    return y - height
+
+
+def architecture(pdf, y):
+    """Follow three requests across the same WordPress installation."""
+    columns = [(MARGIN, 140), (MARGIN + 166, 173), (MARGIN + 365, 155)]
+    for (left, width), label in zip(columns, ("Entry point", "Plugin code", "Data or service")):
+        pdf.setFillColor(ACCENT)
+        pdf.setFont(BOLD, 10)
+        pdf.drawCentredString(left + width / 2, y - 10, label)
+    y -= 19
+    for row in (
+        (("WP-CLI", "Install and link"), ("Import", "Validate and match"), ("Plugin tables", "Index and local links")),
+        (("Add Post", "Save or publish"), ("Ingestion", "Generate and approve"), ("OpenAI and database", "Metadata and vectors")),
+        (("Search page", "Shortcode or REST"), ("Search services", "Find and rank posts"), ("Plugin tables", "Plus OpenAI for Ask AI")),
+    ):
+        for i, ((left, width), (title, detail)) in enumerate(zip(columns, row)):
+            pdf.setFillColor(PANEL)
+            pdf.rect(left, y - 41, width, 41, fill=1, stroke=0)
+            pdf.setFillColor(INK)
+            pdf.setFont(BOLD, 10)
+            pdf.drawCentredString(left + width / 2, y - 16, title)
+            pdf.setFont(FONT, 9.5)
+            pdf.drawCentredString(left + width / 2, y - 30, detail)
+            if i:
+                pdf.setStrokeColor(ACCENT)
+                pdf.setLineWidth(1.1)
+                pdf.line(left - 22, y - 20, left - 5, y - 20)
+                for dy in (-4, 4):
+                    pdf.line(left - 10, y - 20 + dy, left - 5, y - 20)
+        y -= 48
+    return y
+
+
+def render_page(pdf, blocks, section):
+    y = PAGE_TOP
+    gap = 0
+    if not blocks[0].startswith("## "):
+        y = section_heading(pdf, section)
+
+    for block in blocks:
         lines = block.splitlines()
         if block.startswith("#"):
             marks, title = block.split(" ", 1)
             level = len(marks)
-            if "\n" in title or level > 4:
+            if "\n" in title or level not in (2, 3, 4):
                 raise ValueError(block)
-            if level <= 3:
+            if gap:
+                y -= HEADING_SPACE_BEFORE
+            if not title.endswith(" (continued)"):
                 key = slug(title)
                 pdf.bookmarkHorizontalAbsolute(key, y + 12)
-                pdf.addOutlineEntry(title, key, level - 1)
-            if y < H - 58:
-                y -= 6
-            size = {1: 27, 2: 21, 3: 15, 4: 12}[level]
-            place(paragraph(title, size, BOLD, INK if level < 3 else TEAL), 5)
-        elif block.startswith("```"):
-            if lines[0] not in ("```sh", "```text", "```css") or lines[-1] != "```":
-                raise ValueError(block)
-            code = lines[1:-1]
-            size = min(9.6, (WIDTH - 20) / max(stringWidth(line, "Courier", 1) for line in code))
-            if size < 8:
-                raise ValueError("Split long command: " + block)
-            height = len(code) * 13 + 13
-            pdf.setFillColor(HexColor("#edf3f4"))
-            pdf.rect(MARGIN, y - height, WIDTH, height, stroke=0, fill=1)
-            pdf.setFillColor(HexColor(TEAL))
-            pdf.rect(MARGIN, y - height, 2.4, height, stroke=0, fill=1)
-            pdf.setFillColor(HexColor(INK))
-            pdf.setFont("Courier", size)
-            for i, line in enumerate(code):
-                pdf.drawString(MARGIN + 10, y - 15 - i * 13, line)
-            y -= height + 9
-        elif block.startswith("|"):
-            place(table(lines), 10)
-        elif block.startswith("1. ["):
-            for line in lines:
-                marker, label, key, summary = re.fullmatch(r"(\d+\.|    -) \[(.+?)\]\(#(.+?)\) \| (.+)", line).groups()
-                is_step = marker == "    -"
-                row_height = 20 if is_step else 25
-                left = MARGIN + (14 if is_step else 0)
-                pdf.setFillColor(HexColor(TEAL))
-                pdf.setFont(NORMAL if is_step else BOLD, 10 if is_step else 11)
-                pdf.drawString(left, y - 13, label if is_step else marker + "  " + label)
-                pdf.drawRightString(W - MARGIN, y - 13, str(destinations[key]))
-                pdf.setFont(NORMAL, 10)
-                pdf.setFillColor(HexColor(MUTED))
-                pdf.drawString(MARGIN + 183, y - 13, summary)
-                pdf.linkRect("", key, (left, y - row_height + 3, W - MARGIN, y + 2), thickness=0)
-                pdf.setStrokeColor(HexColor("#dbe5e7"))
-                pdf.line(left, y - row_height + 3, W - MARGIN, y - row_height + 3)
-                y -= row_height
-        elif re.match(r"(-|\d+\.) ", block):
-            for line in lines:
-                label, content = line.split(" ", 1)
-                pdf.setFillColor(HexColor(TEAL))
-                pdf.setFont(BOLD, 10)
-                pdf.drawString(MARGIN + 2, y - 10.5, label)
-                place(paragraph(content), 5, 16)
-        elif len(lines) == 1:
-            place(paragraph(block))
+                pdf.addOutlineEntry(title, key, level - 2)
+            if level == 2:
+                section = title
+                y = section_heading(pdf, title, y)
+                gap = 0
+                continue
+            flow = paragraph(escape(title), "task" if level == 3 else "h2")
+            gap = 12 if level == 3 else HEADING_SPACE_AFTER
         else:
-            raise ValueError("Unsupported Markdown: " + block)
-    if y < 42:
-        raise ValueError(f"Page {pdf.getPageNumber()} overflows by {42-y:.1f} points")
+            y -= gap
+            if block == "<!-- architecture -->":
+                y, gap = architecture(pdf, y), 6
+                continue
+            if block.startswith("```"):
+                y = code_block(pdf, lines, y)
+                gap = 8
+                continue
+            if block.startswith("|"):
+                flow, gap = table(lines), 10
+            elif re.match(r"(-|\d+\.) ", block):
+                items = [markup(line.split(" ", 1)[1]) for line in lines]
+                flow, gap = list_flow(items, block[0].isdigit(), CONTENT), 4
+            elif len(lines) == 1:
+                style = "note" if block.startswith("> ") else "body"
+                flow, gap = paragraph(markup(block.removeprefix("> ")), style), 8
+            else:
+                raise ValueError("Unsupported Markdown: " + block)
+        _, height = flow.wrapOn(pdf, CONTENT, HEIGHT)
+        y -= height
+        flow.drawOn(pdf, MARGIN, y)
+
+    if y < BODY_BOTTOM:
+        raise ValueError(f"Page {pdf.getPageNumber()} overflows by {BODY_BOTTOM - y:.1f} points")
+    return section
 
 
 def build(source, output, version):
     text = source.read_text(encoding="utf-8")
     if f"**Ehrman Blog Discovery {version}**" not in text:
         raise ValueError("Guide and plugin versions differ")
-    pages = text.split("<!-- page -->")
-    destinations = {slug(title): n for n, page in enumerate(pages, 1)
-                    for title in re.findall(r"^#{2,3} (.+)$", page, re.M)}
-    pdf = Canvas(str(output), pagesize=letter, invariant=True)
-    pdf.setTitle("Ehrman Blog Developer Guide")
+    heading, release, body = text.split("\n\n", 2)
+    version_line, date = release.split(" | Revised ")
+    guide = {"title": heading.removeprefix("# "), "date": date}
+
+    # Markdown has its own compact directory. Derive the print contents from actual headings.
+    body = re.sub(r"### Contents\n\n.*?\n\n", "", body, count=1, flags=re.S)
+    pages = [re.split(r"\n\n+", page.strip()) for page in body.split("<!-- page -->")]
+    if pages[-1][-1] == "<!-- source inventory -->":
+        inventory_title, _ = pages.pop()
+        pages.extend(inventory_pages(ROOT / "wordpress-plugin/ehrman-blog-discovery", inventory_title))
+    pages[0].insert(1, version_line)
+    total = len(pages) + 1
+    pdf = Canvas(str(output), pagesize=(WIDTH, HEIGHT), invariant=True)
+    pdf.setTitle(guide["title"])
     pdf.setAuthor("Ehrman Blog Discovery")
-    for n, page in enumerate(pages, 1):
-        pdf.setFillColor(HexColor(TEAL))
-        pdf.setFont(BOLD, 9)
-        pdf.drawString(MARGIN, H - 32, "EHRMAN BLOG   /   DEVELOPER GUIDE")
-        pdf.drawRightString(W - MARGIN, H - 32, "PLUGIN   " + version)
-        pdf.setStrokeColor(HexColor("#bccfd1"))
-        for pos in (H - 41, 39):
-            pdf.line(MARGIN, pos, W - MARGIN, pos)
-        pdf.drawString(MARGIN, 23, "Contents")
-        pdf.linkRect("", "1-introduction", (MARGIN, 17, MARGIN + 60, 36), thickness=0)
-        pdf.drawRightString(W - MARGIN, 23, f"{n}   /   {len(pages)}")
-        render_page(pdf, page, destinations)
+    pdf_contents(pdf, guide, contents_sections(pages), total)
+    section = None
+    for number, blocks in enumerate(pages, 2):
+        section = render_page(pdf, blocks, section)
+        pdf_footer(pdf, guide, number, total)
+        pdf.linkRect("", "contents", (MARGIN, 17, MARGIN + 220, 36), thickness=0)
         pdf.showPage()
     pdf.save()
 
 
+def build_guides(folder, version, developer_source=DEVELOPER_SOURCE):
+    folder.mkdir(parents=True, exist_ok=True)
+    build(developer_source, folder / DEVELOPER_PDF, version)
+    build(TESTING_SOURCE, folder / TESTING_PDF, version)
+    build(DESIGN_SOURCE, folder / DESIGN_PDF, version)
+
+
 if __name__ == "__main__":
-    source = ROOT / "docs/wordpress_developer_handoff_package.md"
     plugin = ROOT / "wordpress-plugin/ehrman-blog-discovery/ehrman-blog-discovery.php"
     version = re.search(r"\* Version:\s+(\S+)", plugin.read_text(encoding="utf-8"))[1]
-    build(source, ROOT / "output/pdf/Ehrman-Blog-Developer-Guide.pdf", version)
+    build_guides(ROOT / "output/pdf", version)

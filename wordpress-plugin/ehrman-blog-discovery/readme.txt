@@ -20,9 +20,10 @@ Blog Search includes topic management, metadata review and AI cost reports.
 == Installation ==
 
 Start with the Ehrman Blog Developer Guide in the outer handoff package:
-START-HERE.md or Ehrman-Blog-Developer-Guide.pdf. Follow it for installation,
-integration, testing, deployment and maintenance. Section 9.1 covers
-source files and developer checks.
+START-HERE.md or docs/Ehrman-Blog-Developer-Guide.pdf. Follow it for
+installation, integration, testing, deployment and maintenance.
+For the source inventory and development checks, see
+docs/Ehrman-Blog-Technical-Design-Guide.pdf in the same handoff package.
 
 Install only ehrman-blog-discovery.zip as a plugin. Activation alone does
 not import the search data or link it to WordPress posts.

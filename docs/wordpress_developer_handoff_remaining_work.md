@@ -5,8 +5,8 @@ This checklist tracks the work required before providing the Ehrman Blog Discove
 Handoff target: plugin **1.0.0**, database schema **1.16.0**.
 Implemented capabilities below are distinct from final packaging and acceptance
 tasks. This is not confirmation of the version currently deployed on Render.
-Verify the staff's WordPress permissions on the sandbox using sections 3 and
-5.4 of the Developer Guide. No role changes are made during installation.
+Verify the staff's WordPress permissions on the sandbox using sections 3.2 and
+9.2 of the Developer Guide. No role changes are made during installation.
 
 ## Existing Foundation
 
@@ -172,7 +172,7 @@ substitute for acceptance of the exact archives and data delivered.
 - Verify the receiving team's WordPress, PHP, MariaDB, theme, REST access,
   foreground-request timeouts, and cron configuration. Test declared minimum
   versions or explicitly revise the supported-version statement.
-- Rehearse the [Add Post transition](wordpress_developer_handoff_package.md#54-add-post-transition)
+- [Verify Add Post compatibility](wordpress_testing_guide.md#3-adding-a-post)
   on staging. Document which legacy controls to disable and how to restore
   them. Keep the old extension available until the publishers sign off.
 - Test a fresh WordPress installation and an upgrade from the current plugin version.
