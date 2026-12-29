@@ -1,4 +1,4 @@
-# Ehrman Blog Developer Guide
+# Ehrman Search Installation and Integration Guide
 
 **Ehrman Blog Search 1.0.0** | Database schema **1.16.0** | Revised December 29, 2026
 
@@ -73,10 +73,10 @@ Extract the ZIP outside the web root on the target server. **Install only `ehrma
 
 | Guide file | When to use it |
 | --- | --- |
-| `Ehrman-Blog-Developer-Guide.pdf` | Install, integrate and maintain the plugin. |
-| `Ehrman-Blog-Technical-Design-Guide.pdf` | Trace a workflow, inspect the database or find the source file to change. |
-| `Ehrman-Blog-Testing-Guide.pdf` | Check publishing, staff roles, member access and search on a private sandbox. |
-| `Ehrman-Blog-Publisher-Guide.pdf` | Train staff on adding posts (section 2), metadata (3), topics (4) and AI Analytics (5). Also available as `Ehrman-Blog-Publisher-Guide.html`. |
+| `Ehrman-Search-Installation-and-Integration-Guide.pdf` | Install, integrate and maintain the plugin. |
+| `Ehrman-Search-Developer-Reference.pdf` | Trace a workflow, inspect the database or find the source file to change. |
+| `Ehrman-Search-Testing-Guide.pdf` | Check publishing, staff roles, member access and search on a private sandbox. |
+| `Ehrman-Search-Publisher-Guide.pdf` | Train staff on adding posts (section 2), metadata (3), topics (4) and AI Analytics (5). Also available as `Ehrman-Search-Publisher-Guide.html`. |
 
 <!-- page -->
 
@@ -339,7 +339,7 @@ In **Blog Search > Post Metadata**, select **View** for a known import. Confirm 
 
 ### 5.1 Add the three search tools to the site menu
 
-Add the three search pages to the blog's navigation. If the blog stays online during setup, limit access to the new pages and their search API routes to the release team. The **Technical Design Guide**, section 5.2, lists those routes.
+Add the three search pages to the blog's navigation. If the blog stays online during setup, limit access to the new pages and their search API routes to the release team. The **Developer Reference**, section 5.2, lists those routes.
 
 #### 5.1.1 Verify the search pages
 
@@ -405,7 +405,7 @@ echo EhrmanBlogDiscovery\Post_Ingestion_Settings::is_configured()
 
 **Pass:** WordPress shows no configuration warning and, if checked, WP-CLI reports `Key present`. If it reports `Key missing`, check the shell's environment.
 
-These checks confirm that a value is present, not that OpenAI accepts it. With approval, verify manual, automatic and scheduled generation in the sandbox (**Testing Guide**, section 2.2) and Ask AI (section 5).
+These checks confirm that a value is present, not that OpenAI accepts it. With approval, use the **Testing Guide** to verify metadata generation and scheduling (section 2.2) and Ask AI (section 5).
 
 <!-- page -->
 
@@ -439,7 +439,7 @@ Use the theme or page builder for layout. Keep one shortcode per page across des
 
 #### Style the search controls and results
 
-Use the site's custom CSS or a child theme stylesheet. Load it after the plugin stylesheet (handle: `ehrman-blog-discovery`). Plugin updates can overwrite edits to the plugin's own CSS.
+Use the site's custom CSS or a child theme stylesheet. Load it after the plugin's search stylesheet. Plugin updates can overwrite edits to the plugin's own CSS.
 
 Scope styles to `.ebd-discovery`. This example changes the width, fonts, links and heading accents. Substitute the site's colors and fonts loaded by the theme.
 
@@ -517,7 +517,7 @@ Back up the production database. Then repeat [sections 2](#2-package-contents) t
 
 Remove the temporary restrictions on search or turn off maintenance mode. Publish the menu changes, check all three links as a visitor and resume scheduled jobs and publishing.
 
-**Check each previously scheduled post after it goes live.** Automatic generation may not start because the plugin did not record who scheduled it. In **Blog Search > Post Metadata**, check the metadata and vector status. For missing metadata or failed vectors, follow **Publisher Guide**, section 3. Do not republish the article.
+**Check each previously scheduled post after it goes live.** Automatic generation may not start because the plugin did not record who scheduled it. In **Blog Search > Post Metadata**, check the metadata and vector status. For missing metadata or failed vectors, see **Publisher Guide**, section 3.3. Do not republish the article.
 
 ### 7.4 Recovery
 
@@ -544,7 +544,7 @@ wp --path="$WP_ROOT" ehrman-discovery status
 - `Database connected: yes`
 - The `Content embeddings` line shows `0 missing, 0 stale, 0 obsolete`.
 
-Investigate any discrepancies before upgrading. For help interpreting the vector counts, see **section 3.2 of the Technical Design Guide**.
+Investigate any discrepancies before upgrading. For help interpreting the vector counts, see **section 3.2 of the Developer Reference**.
 
 Use `--verify-package` only during installation. After launch, new posts and edits can change the counts from those in the original package.
 
@@ -562,9 +562,9 @@ Moving a post to Trash removes it from search results but preserves its linked m
 
 ### 8.3 Troubleshooting
 
-Start with the action below. For a code-level diagnosis, use the section shown in the **Technical Design Guide**.
+Start with the action below. For a code-level diagnosis, use the section shown in the **Developer Reference**.
 
-| Symptom | First action and Technical Design Guide reference |
+| Symptom | First action and section in the Developer Reference |
 | --- | --- |
 | Imported metadata is read-only | Check the ID ([step 4.4.3](#443-verify-all-links)) and access ([section 9.2](#92-wordpress-permissions)). For details, see **6.1**. |
 | Metadata stays queued | Check the scheduler and the job status. Follow the example in **6.3** before retrying. Do not republish. |
@@ -590,7 +590,7 @@ Use this procedure when Ehrman Blog Search is already installed. Do not repeat t
 
 ### 9.1 Source files and support
 
-For styling, start with [section 5.4](#54-customizing-search-page-appearance). For code changes, use `plugin-source.zip` and the **Technical Design Guide**. Find the screen in 2.3, trace its data in 3 and diagnose the problem in 6. Sections 6.5 and 6.6 cover building and verifying a fix. Frontend build tools require the development repository.
+For styling, start with [section 5.4](#54-customizing-search-page-appearance). For code changes, use `plugin-source.zip` and the **Developer Reference**: find the screen in section 2.3, trace its data in section 3 and diagnose the problem in section 6. Sections 6.5 and 6.6 explain how to build and verify a fix. Frontend build tools require the development repository.
 
 ### 9.2 WordPress permissions
 

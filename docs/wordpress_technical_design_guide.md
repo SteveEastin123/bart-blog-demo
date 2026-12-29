@@ -1,10 +1,10 @@
-# Ehrman Blog Technical Design Guide
+# Ehrman Search Developer Reference
 
 **Ehrman Blog Search 1.0.0** | Database schema **1.16.0** | Revised December 29, 2026
 
 ## 1. Architecture
 
-Start with [section 2.3](#23-find-a-screen-in-the-source) for screen code, [section 6](#6-maintenance-reference) for troubleshooting or [section 7](#7-source-file-inventory) for the file inventory. For installation, site configuration and theme styling, use the **Developer Guide**.
+Start with [section 2.3](#23-find-a-screen-in-the-source) for screen code, [section 6](#6-maintenance-reference) for troubleshooting or [section 7](#7-source-file-inventory) for the file inventory. For installation, site configuration and theme styling, use the **Installation and Integration Guide**.
 
 ### 1.1 How the plugin fits into WordPress
 
@@ -105,7 +105,7 @@ The `external_posts` table holds the live search records for imported articles a
 
 #### Ask AI vector coverage
 
-An eligible article has a source ID, a summary and no Ignore topic. Example from the status check in **Developer Guide section 8.1**:
+An eligible article has a source ID, a summary and no Ignore topic. Sample output from **Installation and Integration Guide section 8.1**:
 
 ```text
 Content embeddings: 120 current of 120 eligible (0 missing, 0 stale, 0 obsolete).
@@ -206,7 +206,7 @@ For label mapping, compare `src/Ingestion/Post_Ingestion_Worklist.php` with `src
 
 ### 4.1 Import and link existing articles
 
-**Import** loads search records. **Linking** connects each record to its matching local WordPress article. It does not grant editing rights. `Post_Ingestion_Access` checks the publisher's permissions separately. See Developer Guide sections 4.3 and 4.4 for commands and expected results.
+**Import** loads search records. **Linking** connects them to WordPress posts without granting edit access. `Post_Ingestion_Access` checks permissions separately. See sections 4.3 and 4.4 of the Installation and Integration Guide.
 
 #### Files in ehrman-data/
 
@@ -248,7 +248,7 @@ For label mapping, compare `src/Ingestion/Post_Ingestion_Worklist.php` with `src
 
 **Scheduled:** The plugin records an authorized publisher when the article is saved. If WordPress later publishes the scheduled post without a logged-in user, the job can use that saved identity. The worker rechecks permission and source content before analysis.
 
-> Posts scheduled before installation may have no saved publisher. Check Post Metadata after they go live and recover manually as described in section 7.3 of the Developer Guide.
+> For posts scheduled before installation, check Post Metadata after publication. See section 7.3 of the Installation and Integration Guide for recovery.
 
 <!-- page -->
 
@@ -407,17 +407,17 @@ Use the URLs supplied by WordPress. The first three rows are public; the remaini
 
 The Gold and Platinum tags are standard WordPress post tags. Preview shortcodes are stored in the article. The site's shortcode handlers control the call to action and protected text. These are separate decisions: choosing All Users does not remove an existing preview cutoff.
 
-Before changing either path, review the existing editor extensions and site rules. Check section 5.3 of the Developer Guide for setup and section 4 of the Testing Guide for reader checks. A successful save does not prove the restriction works.
+Before changing either path, review the existing editor extensions and site rules. Check section 5.3 of the Installation and Integration Guide for setup and section 4 of the Testing Guide for reader checks. A successful save does not prove the restriction works.
 
 #### Theme and public search pages
 
-Use the theme or page builder for page layout and navigation. A Search menu can group all three pages without changing their URLs. For fonts, colors and spacing, load site CSS after the plugin stylesheet and scope it to `.ebd-discovery`. See Developer Guide sections 5.1 and 5.4 for examples.
+Use the theme or page builder for page layout and navigation. A Search menu can group all three pages without changing their URLs. For fonts, colors and spacing, load site CSS after the plugin stylesheet and scope it to `.ebd-discovery`. See Installation and Integration Guide sections 5.1 and 5.4 for examples.
 
 For controls or result markup, follow the renderer and template in [section 2.3](#23-find-a-screen-in-the-source). Preserve the classes and data attributes used by the scripts. [Section 6.5](#65-build-and-check-a-fix) explains when to rebuild public assets.
 
 #### OpenAI and scheduled work
 
-`OpenAI_Credentials` resolves the server-side key. The web process and any separate scheduled worker both need access. See sections 5.2 and 9.3 of the Developer Guide for setup and model defaults.
+`OpenAI_Credentials` resolves the server-side key. The web process and any separate scheduled worker both need access. See sections 5.2 and 9.3 of the Installation and Integration Guide for setup and model defaults.
 
 | Request | Data used |
 | --- | --- |
@@ -536,7 +536,7 @@ Restore the scheduler if needed. Recheck the row: a late worker may have finishe
 | --- | --- |
 | `ehrman_ai_semantic_rate_limit` | **429.** The plugin temporarily limited questions. Wait before testing again. |
 | `ehrman_embedding_not_configured` | **503.** Check server-side credentials for the process making the request. Never print the key. |
-| `ehrman_semantic_index_empty` | **503.** No usable ranked candidates. Check eligibility and vector coverage with Developer Guide section 8.1. |
+| `ehrman_semantic_index_empty` | **503.** No usable results. Check vector coverage (Installation and Integration Guide, section 8.1). |
 | `ehrman_ai_refine_invalid` | Invalid review. Even **200** can mean a fallback to broader matches. Check the review error and notice. |
 
 <!-- page -->
@@ -547,7 +547,7 @@ Restore the scheduler if needed. Recheck the row: a late worker may have finishe
 
 | Change | Where to work |
 | --- | --- |
-| Site layout, colors or fonts | Use the page builder, a child theme or site CSS. No plugin build is required. See Developer Guide section 5.4. |
+| Site layout, colors or fonts | Use the page builder, a child theme or site CSS. No plugin build is required. See Installation and Integration Guide section 5.4. |
 | PHP, templates or admin controls | Use `plugin-source.zip` or the matching checkout. Admin scripts and styles are in `assets/js/` and `assets/css/`. |
 | Public search scripts or default styles | Build from the checkout. Never directly edit the generated `assets/js/discovery.js` or `assets/css/discovery.css`. |
 
@@ -565,7 +565,7 @@ composer check
 #### Public JavaScript and CSS
 
 1. **Obtain the matching checkout.** Ask the release maintainer for repository access or a complete checkout at `sourceCommit` in `release.json`. The plugin ZIPs do not contain the repository build tools.
-2. **Edit that checkout.** The plugin root in the repository is `wordpress-plugin/ehrman-blog-discovery/`. Change files under `assets/src/js/` or `assets/src/css/` there. If you started in an extracted ZIP, transfer your edits to the checkout first.
+2. **Edit that checkout.** Open the plugin folder under `wordpress-plugin/`. Change files under `assets/src/js/` or `assets/src/css/`. If you started in `plugin-source.zip`, transfer your edits from `ehrman-blog-search/` to the checkout first.
 3. **Build and check.** Run these commands at the repository root with Node.js 22 and npm:
 
 ```sh
@@ -588,7 +588,7 @@ For a plugin fix, retain the original release and a clean copy of the changed so
 
 1. **Stage the runtime files.** Create a clean `ehrman-blog-search/` folder. Copy `ehrman-blog-search.php`, `readme.txt`, `uninstall.php` and the complete `src/`, `templates/`, `assets/` and `docs/` directories from the checked plugin. Keep the bundled export library under `assets/vendor/`.
 2. **Inspect the ZIP.** Compress that folder as `ehrman-blog-search.zip`. Its first level must be the single plugin folder, with the main PHP file immediately inside. Exclude the root Composer `vendor/` directory, development tools, secrets, test data and the separate search data package.
-3. **Rehearse an upgrade.** Back up a private sandbox and record versions, linked records and vector coverage. Install the replacement over the existing plugin following Developer Guide section 8.4. Do not rerun the initial import. Verify the new version and reproduce the original problem with the same role and data.
+3. **Rehearse an upgrade.** Back up a private sandbox. Record versions, links and vector coverage. Follow section 8.4 of the Installation and Integration Guide. Do not repeat the initial import. Reproduce the issue with the same role and data.
 
 #### Choose regression tests
 
@@ -597,7 +597,7 @@ Repeat the failing scenario first. Use the **Testing Guide** sections below for 
 | Changed area | What to verify after a fix |
 | --- | --- |
 | Search pages and ranking | Repeat the affected query and an unrelated one. Verify all three tools (section 5). |
-| Permissions and import links | Compare owner, Editor and second Author access. Check imported metadata on a linked sandbox (section 3). |
+| Permissions and import links | Compare owner, Editor and second Author access (section 3.1). Check linked articles in section 3.3. |
 | Editor and proofreading | Drafts, images and status persist across the handoff (sections 2.1 and 3.2). |
 | Metadata workflows | Verify manual approval, revisions and automatic processing for immediate and scheduled posts (section 2.2). |
 | Video and transcript | Verify playback, required text and transcript privacy (sections 2.1 and 2.3). |
@@ -605,7 +605,7 @@ Repeat the failing scenario first. Use the **Testing Guide** sections below for 
 
 **For administration fixes**, retest the affected feature directly. For Manage Topics, verify links, descriptions, exports and deletion safeguards. For AI Analytics, compare filters, costs and exports for the same period.
 
-**Pass:** The defect no longer reproduces, unrelated behavior still works and existing editorial changes remain intact. Record the release, evidence and any skipped tests. If verification fails, stop and follow Developer Guide section 7.4.
+**Pass:** The issue is fixed, other workflows still work and editorial changes are intact. Record the release, evidence and skipped tests. If verification fails, follow section 7.4 of the Installation and Integration Guide.
 
 <!-- page -->
 

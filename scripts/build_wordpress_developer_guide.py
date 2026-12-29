@@ -1,4 +1,4 @@
-"""Render the developer, testing and technical design PDFs from Markdown."""
+"""Render the Installation and Integration Guide, Testing Guide and Developer Reference."""
 from html import escape
 from pathlib import Path
 import re
@@ -18,9 +18,9 @@ ROOT = Path(__file__).resolve().parents[1]
 DEVELOPER_SOURCE = ROOT / "docs/wordpress_developer_handoff_package.md"
 TESTING_SOURCE = ROOT / "docs/wordpress_testing_guide.md"
 DESIGN_SOURCE = ROOT / "docs/wordpress_technical_design_guide.md"
-DEVELOPER_PDF = "Ehrman-Blog-Developer-Guide.pdf"
-TESTING_PDF = "Ehrman-Blog-Testing-Guide.pdf"
-DESIGN_PDF = "Ehrman-Blog-Technical-Design-Guide.pdf"
+DEVELOPER_PDF = "Ehrman-Search-Installation-and-Integration-Guide.pdf"
+TESTING_PDF = "Ehrman-Search-Testing-Guide.pdf"
+DESIGN_PDF = "Ehrman-Search-Developer-Reference.pdf"
 GUIDE_PDFS = (DEVELOPER_PDF, TESTING_PDF, DESIGN_PDF)
 
 font_path = Path("C:/Windows/Fonts/consola.ttf")
@@ -59,7 +59,7 @@ def table(rows, files):
         "Audience": [0.22, 0.27, 0.24, 0.27],
         "Purpose": [0.20, 0.49, 0.31],
         "Page": [0.24, 0.44, 0.32],
-        "Guide file": [0.47, 0.53],
+        "Guide file": [0.58, 0.42],
         "Reported problem": [0.25, 0.75],
         "Field": [0.29, 0.71],
         "Code or message": [0.43, 0.57],

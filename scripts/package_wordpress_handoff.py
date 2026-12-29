@@ -24,7 +24,7 @@ PLUGIN_ZIP = INSTALL_FOLDER + ".zip"
 DATA = ("ehrman_post_search_index.json", "ehrman_post_topics.json",
         "ehrman_post_categories.json", "ehrman_post_subject_areas.json",
         "ehrman_post_embeddings.jsonl.gz")
-PUBLISHER_FILES = ("Ehrman-Blog-Publisher-Guide.pdf", "Ehrman-Blog-Publisher-Guide.html")
+PUBLISHER_FILES = ("Ehrman-Search-Publisher-Guide.pdf", "Ehrman-Search-Publisher-Guide.html")
 GUIDE_FILES = ("START-HERE.md", *("docs/" + name for name in GUIDE_PDFS + PUBLISHER_FILES))
 
 
@@ -48,7 +48,7 @@ def plugin_files():
                 ENTRY_FILE, "readme.txt", "uninstall.php"):
             files[rel.as_posix()] = path.read_bytes()
     for required in (ENTRY_FILE, "src/Core/Autoloader.php",
-                     "docs/Ehrman-Blog-Publisher-Guide.html", "docs/Ehrman-Blog-Publisher-Guide.pdf"):
+                     "docs/Ehrman-Search-Publisher-Guide.html", "docs/Ehrman-Search-Publisher-Guide.pdf"):
         if required not in files:
             raise ValueError(f"Missing runtime file: {required}")
     if not any(name.startswith("assets/vendor/pdfmake/") for name in files):

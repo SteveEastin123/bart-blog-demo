@@ -3,6 +3,7 @@ import hashlib
 import importlib.util
 import json
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -24,6 +25,7 @@ compare = module("test_compare", ROOT / "developer-tests/compare.py")
 with patch.object(sys, "path", [str(ROOT / "scripts"), *sys.path]):
     import package_wordpress_tests as packager
     import package_wordpress_handoff as handoff
+    import build_wordpress_developer_guide as guides
     from guide_inventory import inventory_pages, source_inventory
 
 
@@ -131,15 +133,26 @@ class DeveloperDeliveryTests(unittest.TestCase):
                 self.assertIn(b"Plugin Name: Ehrman Blog Search", plugin.read("ehrman-blog-search/" + entry))
                 self.assertIn(entry.encode(), source.read("ehrman-blog-search/phpstan.neon.dist"))
 
+    def test_guide_references_match_numbered_headings(self):
+        number = re.compile(r"\b\d+(?:\.\d+)*\b")
+        for source in (guides.DEVELOPER_SOURCE, guides.TESTING_SOURCE, guides.DESIGN_SOURCE):
+            text = source.read_text(encoding="utf-8")
+            headings = {guides.slug(title): title for title in re.findall(r"^#{2,4} (.+)$", text, re.M)}
+            for label, target in re.findall(r"\[([^\]]+)\]\(#([^)]+)\)", text):
+                with self.subTest(guide=source.name, link=label, target=target):
+                    self.assertIn(target, headings)
+                    if match := number.search(label):
+                        self.assertEqual(match.group(), headings[target].split()[0].rstrip("."))
+
     def test_handoff_guide_layout_and_publisher_links(self):
         with tempfile.TemporaryDirectory() as directory:
             folder = Path(directory)
             entry = (handoff.SOURCE / (handoff.PLUGIN + ".php")).read_text(encoding="utf-8")
             version = next(line.split()[-1] for line in entry.splitlines() if "* Version:" in line)
             handoff.write_guides(folder, version)
-            expected = {"START-HERE.md", "docs/Ehrman-Blog-Publisher-Guide.html"}
-            expected.update(f"docs/Ehrman-Blog-{name}-Guide.pdf"
-                            for name in ("Developer", "Technical-Design", "Testing", "Publisher"))
+            expected = {"START-HERE.md", "docs/Ehrman-Search-Publisher-Guide.html"}
+            expected.update(f"docs/Ehrman-Search-{name}.pdf" for name in (
+                "Installation-and-Integration-Guide", "Developer-Reference", "Testing-Guide", "Publisher-Guide"))
             self.assertEqual(expected, set(handoff.GUIDE_FILES))
             self.assertEqual(expected, {p.relative_to(folder).as_posix() for p in folder.rglob("*") if p.is_file()})
             contents = (folder / "START-HERE.md").read_text(encoding="utf-8").split("## 3. Prerequisites")[0]

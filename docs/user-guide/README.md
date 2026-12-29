@@ -1,4 +1,4 @@
-# Ehrman Blog Publisher Guide
+# Ehrman Search Publisher Guide
 
 Publisher-facing instructions for adding posts, reviewing metadata, managing
 Subject Areas/Categories/Topics, reading AI Analytics, and using Settings and
@@ -39,8 +39,8 @@ and major sections. Keep the existing type sizes when adjusting page layouts.
 
 ## Deliverables
 
-- `../../output/pdf/Ehrman-Blog-Publisher-Guide.pdf`: sharing/printing copy.
-- `Ehrman-Blog-Publisher-Guide.html`: self-contained, editable HTML, including images.
+- `../../output/pdf/Ehrman-Search-Publisher-Guide.pdf`: sharing/printing copy.
+- `Ehrman-Search-Publisher-Guide.html`: self-contained, editable HTML, including images.
 - `guide.json`: canonical wording and page structure for rebuilding both formats.
 - `images/`: screenshots from the local WordPress editor and management screens.
 

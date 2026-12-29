@@ -105,13 +105,13 @@ try {
 		$assert( str_contains( $info, number_format_i18n( Database::counts()['external_posts'] ) ), 'Information page lost the current post count.' );
 		$assert( ! str_contains( $info, 'type="radio"' ) && ! str_contains( $info, '<form' ), 'Information page is not read-only.' );
 		$assert( str_contains( $info, '<h1>Guide &amp; System Info</h1>' ), 'The guide and system information heading is missing.' );
-		$assert( strpos( $info, 'Ehrman Blog Publisher Guide' ) < strpos( $info, 'System Information' ), 'Documentation must precede system information.' );
+		$assert( strpos( $info, 'Ehrman Search Publisher Guide' ) < strpos( $info, 'System Information' ), 'Documentation must precede system information.' );
 		foreach ( array( 'html', 'pdf' ) as $extension ) {
-			$guide = 'docs/Ehrman-Blog-Publisher-Guide.' . $extension;
+			$guide = 'docs/Ehrman-Search-Publisher-Guide.' . $extension;
 			$assert( is_readable( EHRMAN_DISCOVERY_PLUGIN_DIR . $guide ), 'The plugin is missing its bundled ' . $extension . ' guide.' );
 			$assert( str_contains( $info, esc_url( EHRMAN_DISCOVERY_PLUGIN_URL . $guide ) ), 'Guide link does not use the installed plugin URL.' );
 		}
-		$assert( str_contains( $info, 'download="Ehrman-Blog-Publisher-Guide.pdf"' ), 'The PDF download attribute is missing.' );
+		$assert( str_contains( $info, 'download="Ehrman-Search-Publisher-Guide.pdf"' ), 'The PDF download attribute is missing.' );
 	}
 } finally {
 	wp_set_current_user( $status_user );

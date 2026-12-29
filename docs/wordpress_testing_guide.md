@@ -1,4 +1,4 @@
-# Ehrman Blog Testing Guide
+# Ehrman Search Testing Guide
 
 **Ehrman Blog Search 1.0.0** | Database schema **1.16.0** | Revised December 29, 2026
 

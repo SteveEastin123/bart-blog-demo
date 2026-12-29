@@ -17,8 +17,8 @@ from guide_pdf import (
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "docs/user-guide"
-PDF = ROOT / "output/pdf/Ehrman-Blog-Publisher-Guide.pdf"
-HTML = SOURCE / "Ehrman-Blog-Publisher-Guide.html"
+PDF = ROOT / "output/pdf/Ehrman-Search-Publisher-Guide.pdf"
+HTML = SOURCE / "Ehrman-Search-Publisher-Guide.html"
 PLUGIN_DOCS = ROOT / "wordpress-plugin/ehrman-blog-discovery/docs"
 
 

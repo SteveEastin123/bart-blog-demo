@@ -13,10 +13,10 @@ $ehrman_blog_discovery_state  = Database::text( $ehrman_blog_discovery_status['i
 <div class="wrap">
 	<h1><?php esc_html_e( 'Guide & System Info', 'ehrman-blog-discovery' ); ?></h1>
 	<section aria-labelledby="ehrman-publisher-guide-label">
-		<h2 id="ehrman-publisher-guide-label"><?php esc_html_e( 'Ehrman Blog Publisher Guide', 'ehrman-blog-discovery' ); ?></h2>
+		<h2 id="ehrman-publisher-guide-label"><?php esc_html_e( 'Ehrman Search Publisher Guide', 'ehrman-blog-discovery' ); ?></h2>
 		<p>
-			<a class="button button-primary" href="<?php echo esc_url( EHRMAN_DISCOVERY_PLUGIN_URL . 'docs/Ehrman-Blog-Publisher-Guide.html' ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Read Guide', 'ehrman-blog-discovery' ); ?></a>
-			<a class="button" href="<?php echo esc_url( EHRMAN_DISCOVERY_PLUGIN_URL . 'docs/Ehrman-Blog-Publisher-Guide.pdf' ); ?>" download="Ehrman-Blog-Publisher-Guide.pdf"><?php esc_html_e( 'Download PDF', 'ehrman-blog-discovery' ); ?></a>
+			<a class="button button-primary" href="<?php echo esc_url( EHRMAN_DISCOVERY_PLUGIN_URL . 'docs/Ehrman-Search-Publisher-Guide.html' ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Read Guide', 'ehrman-blog-discovery' ); ?></a>
+			<a class="button" href="<?php echo esc_url( EHRMAN_DISCOVERY_PLUGIN_URL . 'docs/Ehrman-Search-Publisher-Guide.pdf' ); ?>" download="Ehrman-Search-Publisher-Guide.pdf"><?php esc_html_e( 'Download PDF', 'ehrman-blog-discovery' ); ?></a>
 		</p>
 	</section>
 	<section aria-labelledby="ehrman-system-information-label">

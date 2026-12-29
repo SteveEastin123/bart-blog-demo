@@ -6,7 +6,7 @@ Handoff target: plugin **1.0.0**, database schema **1.16.0**.
 Implemented capabilities below are distinct from final packaging and acceptance
 tasks. This is not confirmation of the version currently deployed on Render.
 Verify the staff's WordPress permissions on the sandbox using sections 3.2 and
-9.2 of the Developer Guide. No role changes are made during installation.
+9.2 of the Installation and Integration Guide. No role changes are made during installation.
 
 ## Existing Foundation
 
@@ -157,7 +157,7 @@ the package. Keep the reviewed search reference and automated tests internal.
 - Installable, versioned plugin ZIP and corresponding source release.
 - The four authoritative JSON files (posts, topics, categories and the selected subject areas).
 - The portable vector export.
-- Manual sandbox test cases with expected results in the Developer Guide.
+- Manual sandbox scenarios and expected results in the Testing Guide.
   Only build a standalone test ZIP on request, using `scripts/package_wordpress_tests.py`.
 - Installation, upgrade, rollback, and API-configuration instructions.
 - Database schema and technical architecture reference.

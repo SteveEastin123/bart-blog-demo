@@ -1,5 +1,5 @@
 {
-  "title": "Ehrman Blog Publisher Guide",
+  "title": "Ehrman Search Publisher Guide",
   "subtitle": "Publishing Posts, Managing Search Content, and Reviewing AI Usage",
   "date": "December 29, 2026",
   "pages": [
@@ -348,7 +348,7 @@
       "id": "system-status", "section": "7. Guide & System Info", "title": "7.1 Read or download the publisher guide",
       "intro": "Open Blog Search > Guide &amp; System Info to find the publisher guide.",
       "blocks": [
-        {"type": "p", "text": "Select <b>Read Guide</b> to open the Ehrman Blog Publisher Guide in a new browser tab, or <b>Download PDF</b> to keep a copy for offline reading or printing. Both copies are included with the installed plugin."},
+        {"type": "p", "text": "Select <b>Read Guide</b> to open the Ehrman Search Publisher Guide in a new browser tab, or <b>Download PDF</b> to keep a copy for offline reading or printing. Both copies are included with the installed plugin."},
         {"type": "image", "file": "guide-buttons.png", "height": 48, "display_width": 260, "caption": "Read online or download a PDF copy."},
         {"type": "h2", "id": "system-information", "text": "7.2 View system information"},
         {"type": "p", "text": "The System Information table on the same screen describes the installed plugin and search index. These values are read-only."},
