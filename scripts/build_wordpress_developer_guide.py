@@ -7,10 +7,10 @@ from reportlab.pdfbase.pdfmetrics import registerFont, stringWidth
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen.canvas import Canvas
 
-from guide_inventory import inventory_pages
+from guide_inventory import FILE_PADDING, FILE_WIDTHS, inventory_pages, source_inventory
 from guide_pdf import (
     ACCENT, BODY_BOTTOM, BOLD, CONTENT, FONT, HEADING_SPACE_AFTER, HEADING_SPACE_BEFORE,
-    HEIGHT, INK, MARGIN, PAGE_TOP, PANEL, WIDTH,
+    HEIGHT, INK, MARGIN, PAGE_TOP, PANEL, PLUGIN_NAME, WIDTH,
     list_flow, paragraph, pdf_contents, pdf_footer, section_heading, table_flow,
 )
 
@@ -32,33 +32,61 @@ else:
     MONO, MONO_SIZE = "Courier", 9
 
 
-def markup(text):
-    html = re.sub(r"`([^`]+)`", rf'<font name="{MONO}" size="{MONO_SIZE}">\1</font>', escape(text))
+def markup(text, files=()):
+    def inline_code(match):
+        name = match[1]
+        code = f'<font name="{MONO}" size="{MONO_SIZE}">{name}</font>'
+        if name in files:
+            return f'<a href="#source-{name}" color="#{ACCENT.hexval()[2:]}">{code}</a>'
+        if files and name.startswith(("src/", "templates/", "assets/")) and not name.endswith("/"):
+            raise ValueError(f"Unknown source file: {name}")
+        return code
+
+    html = re.sub(r"`([^`]+)`", inline_code, escape(text))
+    # Keep Markdown section links local to the PDF. ReportLab rejects missing destinations.
+    html = re.sub(r"\[([^\]]+)\]\(#([a-z0-9-]+)\)",
+                  rf'<a href="#\2" color="#{ACCENT.hexval()[2:]}">\1</a>', html)
     return re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", html)
 
 
-def table(rows):
+def table(rows, files):
     data = [[v.strip() for v in r.strip("|").split("|")] for r in rows]
     if len(data) < 3 or not all(re.fullmatch("-+", cell) for cell in data[1]):
         raise ValueError("Expected a Markdown table with a header separator")
     columns = {
-        "Test": [0.17, 0.42, 0.41],
+        "Area": [0.24, 0.76],
+        "Staff role": [0.23, 0.77],
+        "Audience": [0.22, 0.27, 0.24, 0.27],
         "Purpose": [0.20, 0.49, 0.31],
         "Page": [0.24, 0.44, 0.32],
         "Guide file": [0.47, 0.53],
-        "Change or investigate": [0.48, 0.52],
+        "Reported problem": [0.25, 0.75],
+        "Field": [0.29, 0.71],
+        "Code or message": [0.43, 0.57],
+        "Evidence": [0.27, 0.73],
+        "Changed area": [0.32, 0.68],
+        "Source file": FILE_WIDTHS,
         "Hook or route": [0.46, 0.54],
     }
     header = data[0][0]
-    widths = [0.52, 0.48] if header.startswith("File in ") else columns.get(header, [0.40, 0.60])
+    inventory = header == "Source file"
+    screen_map = data[0][1] == "Entry point and related files"
+    body = []
+    for row in data[2:]:
+        cells = [markup(v, files).replace(" &lt;br&gt; ", "<br/>") for v in row]
+        if inventory:
+            cells[0] = f'<a name="source-{escape(row[0])}"/>' + cells[0]
+        body.append(cells)
     return table_flow({
-        "widths": widths,
+        "widths": [0.25, 0.75] if screen_map else columns.get(header, [0.40, 0.60]),
         "headers": [markup(v) for v in data[0]],
-        "rows": [[markup(v) for v in row] for row in data[2:]],
-    }, CONTENT, row_padding=6)
+        "rows": body,
+    }, CONTENT, row_padding=FILE_PADDING if inventory or screen_map else 6)
 
 
 def slug(text):
+    # The inventory count is generated, not part of the Markdown heading.
+    text = re.sub(r" \(\d+ files\)$", "", text)
     return re.sub(r"[^a-z0-9 -]", "", text.lower()).replace(" ", "-")
 
 
@@ -77,7 +105,7 @@ def contents_sections(pages):
 
 
 def code_block(pdf, lines, y):
-    if lines[0] not in ("```sh", "```text", "```css") or lines[-1] != "```":
+    if lines[0] not in ("```sh", "```text", "```css", "```sql") or lines[-1] != "```":
         raise ValueError("Invalid code block: " + lines[0])
     code = lines[1:-1]
     # Indent commands under their instructions; keep example output at the body margin.
@@ -108,7 +136,7 @@ def architecture(pdf, y):
     y -= 19
     for row in (
         (("WP-CLI", "Install and link"), ("Import", "Validate and match"), ("Plugin tables", "Index and local links")),
-        (("Add Post", "Save or publish"), ("Ingestion", "Generate and approve"), ("OpenAI and database", "Metadata and vectors")),
+        (("Post metadata", "Manual or automatic"), ("Ingestion", "Generate and approve"), ("OpenAI and database", "Metadata and vectors")),
         (("Search page", "Shortcode or REST"), ("Search services", "Find and rank posts"), ("Plugin tables", "Plus OpenAI for Ask AI")),
     ):
         for i, ((left, width), (title, detail)) in enumerate(zip(columns, row)):
@@ -129,7 +157,7 @@ def architecture(pdf, y):
     return y
 
 
-def render_page(pdf, blocks, section):
+def render_page(pdf, blocks, section, files):
     y = PAGE_TOP
     gap = 0
     if not blocks[0].startswith("## "):
@@ -165,13 +193,13 @@ def render_page(pdf, blocks, section):
                 gap = 8
                 continue
             if block.startswith("|"):
-                flow, gap = table(lines), 10
+                flow, gap = table(lines, files), 10
             elif re.match(r"(-|\d+\.) ", block):
-                items = [markup(line.split(" ", 1)[1]) for line in lines]
+                items = [markup(line.split(" ", 1)[1], files) for line in lines]
                 flow, gap = list_flow(items, block[0].isdigit(), CONTENT), 4
             elif len(lines) == 1:
                 style = "note" if block.startswith("> ") else "body"
-                flow, gap = paragraph(markup(block.removeprefix("> ")), style), 8
+                flow, gap = paragraph(markup(block.removeprefix("> "), files), style), 8
             else:
                 raise ValueError("Unsupported Markdown: " + block)
         _, height = flow.wrapOn(pdf, CONTENT, HEIGHT)
@@ -185,8 +213,8 @@ def render_page(pdf, blocks, section):
 
 def build(source, output, version):
     text = source.read_text(encoding="utf-8")
-    if f"**Ehrman Blog Discovery {version}**" not in text:
-        raise ValueError("Guide and plugin versions differ")
+    if f"**{PLUGIN_NAME} {version}**" not in text:
+        raise ValueError(f"The guide must identify the plugin as {PLUGIN_NAME} {version}")
     heading, release, body = text.split("\n\n", 2)
     version_line, date = release.split(" | Revised ")
     guide = {"title": heading.removeprefix("# "), "date": date}
@@ -194,18 +222,20 @@ def build(source, output, version):
     # Markdown has its own compact directory. Derive the print contents from actual headings.
     body = re.sub(r"### Contents\n\n.*?\n\n", "", body, count=1, flags=re.S)
     pages = [re.split(r"\n\n+", page.strip()) for page in body.split("<!-- page -->")]
+    files = {}
     if pages[-1][-1] == "<!-- source inventory -->":
         inventory_title, _ = pages.pop()
-        pages.extend(inventory_pages(ROOT / "wordpress-plugin/ehrman-blog-discovery", inventory_title))
+        files = source_inventory(ROOT / "wordpress-plugin/ehrman-blog-discovery")
+        pages.extend(inventory_pages(files, inventory_title))
     pages[0].insert(1, version_line)
     total = len(pages) + 1
     pdf = Canvas(str(output), pagesize=(WIDTH, HEIGHT), invariant=True)
     pdf.setTitle(guide["title"])
-    pdf.setAuthor("Ehrman Blog Discovery")
+    pdf.setAuthor(PLUGIN_NAME)
     pdf_contents(pdf, guide, contents_sections(pages), total)
     section = None
     for number, blocks in enumerate(pages, 2):
-        section = render_page(pdf, blocks, section)
+        section = render_page(pdf, blocks, section, files)
         pdf_footer(pdf, guide, number, total)
         pdf.linkRect("", "contents", (MARGIN, 17, MARGIN + 220, 36), thickness=0)
         pdf.showPage()

@@ -1,6 +1,6 @@
 <?php
 /**
- * Plugin Name: Ehrman Blog Discovery
+ * Plugin Name: Ehrman Blog Search
  * Plugin URI:  https://github.com/SteveEastin123/bart-blog-demo
  * Description: WordPress foundation for browsing and searching the Ehrman Blog index.
  * Version:     1.0.0

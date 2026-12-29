@@ -45,7 +45,7 @@ final class Plugin {
 	public static function dependency_notice(): void {
 		if ( current_user_can( 'activate_plugins' ) ) {
 			echo '<div class="notice notice-warning"><p>'
-				. esc_html__( 'Reviewer Tools requires Ehrman Blog Discovery 0.10.15 or newer to be active.', 'ehrman-reviewer-tools' )
+				. esc_html__( 'Reviewer Tools requires Ehrman Blog Search 0.10.15 or newer to be active.', 'ehrman-reviewer-tools' )
 				. '</p></div>';
 		}
 	}
@@ -53,7 +53,7 @@ final class Plugin {
 	/** Creates or reconnects the demo page only when this add-on is activated. */
 	public static function activate(): void {
 		if ( ! self::available() ) {
-			wp_die( esc_html__( 'Activate Ehrman Blog Discovery 0.10.15 or newer before Reviewer Tools.', 'ehrman-reviewer-tools' ) );
+			wp_die( esc_html__( 'Activate Ehrman Blog Search 0.10.15 or newer before Reviewer Tools.', 'ehrman-reviewer-tools' ) );
 		}
 		$page_id = Database::integer( get_option( self::PAGE_OPTION, 0 ) );
 		$page    = $page_id > 0 ? get_post( $page_id ) : null;
@@ -142,7 +142,7 @@ final class Plugin {
 	public static function render(): string {
 		Assets::enqueue();
 		if ( 'complete' !== Discovery_Plugin::status_data()['import_state'] ) {
-			return '<div class="ebd-notice">' . esc_html__( 'Discovery data has not been imported yet.', 'ehrman-blog-discovery' ) . '</div>';
+			return '<div class="ebd-notice">' . esc_html__( 'Search data has not been imported yet.', 'ehrman-blog-discovery' ) . '</div>';
 		}
 		wp_enqueue_style( 'ehrman-reviewer-tools', EHRMAN_REVIEWER_URL . 'assets/css/reviewer.css', array( 'ehrman-blog-discovery' ), EHRMAN_REVIEWER_VERSION );
 		wp_enqueue_script( 'ehrman-reviewer-tools', EHRMAN_REVIEWER_URL . 'assets/js/reviewer.js', array( 'ehrman-blog-discovery' ), EHRMAN_REVIEWER_VERSION, true );

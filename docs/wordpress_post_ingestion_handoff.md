@@ -1,7 +1,7 @@
 # WordPress Post Ingestion Handoff
 
 This guide describes the publisher workflow that prepares newly published
-WordPress posts for the Ehrman Blog Discovery index. It is intended for the
+WordPress posts for the Ehrman Blog Search index. It is intended for the
 development team that will install, operate, and maintain the production
 plugin.
 

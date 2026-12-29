@@ -136,8 +136,8 @@ final class Plugin {
 		ob_start();
 		?>
 		<section class="ebd-status" aria-labelledby="ebd-status-heading">
-			<h2 id="ebd-status-heading"><?php echo esc_html__( 'Ehrman Blog Discovery', 'ehrman-blog-discovery' ); ?></h2>
-			<p><?php echo esc_html__( 'WordPress and the discovery database are running.', 'ehrman-blog-discovery' ); ?></p>
+			<h2 id="ebd-status-heading"><?php echo esc_html__( 'Ehrman Blog Search', 'ehrman-blog-discovery' ); ?></h2>
+			<p><?php echo esc_html__( 'WordPress and the search database are running.', 'ehrman-blog-discovery' ); ?></p>
 			<dl class="ebd-status__details">
 				<div>
 					<dt><?php echo esc_html__( 'Plugin', 'ehrman-blog-discovery' ); ?></dt>

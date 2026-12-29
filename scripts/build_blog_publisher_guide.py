@@ -11,7 +11,7 @@ from reportlab.pdfgen import canvas
 from reportlab.platypus import Image, Table, TableStyle
 
 from guide_pdf import (
-    CONTENT, HEADING_SPACE_AFTER, HEADING_SPACE_BEFORE, HEIGHT, MARGIN, WIDTH,
+    CONTENT, HEADING_SPACE_AFTER, HEADING_SPACE_BEFORE, HEIGHT, MARGIN, PLUGIN_NAME, WIDTH,
     list_flow, paragraph, pdf_contents, pdf_footer, section_heading, table_flow,
 )
 
@@ -93,7 +93,7 @@ def build_pdf(guide):
     PDF.parent.mkdir(parents=True, exist_ok=True)
     c = canvas.Canvas(str(PDF), pagesize=(WIDTH, HEIGHT), pageCompression=1)
     c.setTitle(guide["title"])
-    c.setAuthor("Ehrman Blog Discovery")
+    c.setAuthor(PLUGIN_NAME)
     c.setSubject(guide["subtitle"])
     pages = pdf_pages(guide)
     total_pages = len(pages) + 1
@@ -246,7 +246,7 @@ def build_html(guide):
                     + '<title>' + guide["title"] + '</title><style>' + css + '</style></head><body><main>'
                     + '<header><h1>' + html.escape(guide["title"]) + '</h1></header>'
                     + html_contents(guide)
-                    + ''.join(sections) + '<footer>Edition: ' + guide["date"] + '. Ehrman Blog Discovery.</footer></main></body></html>\n', encoding="utf-8")
+                    + ''.join(sections) + f'<footer>Edition: {guide["date"]}. {html.escape(PLUGIN_NAME)}.</footer></main></body></html>\n', encoding="utf-8")
 
 
 def main():

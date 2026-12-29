@@ -189,7 +189,7 @@ final class Page_Controller {
 	public function redirect_legacy_ask_ai(): void {
 		$target = $this->retired_ask_ai_target();
 		if ( '' !== $target ) {
-			wp_safe_redirect( $target, 302, 'Ehrman Blog Discovery' );
+			wp_safe_redirect( $target, 302, 'Ehrman Blog Search' );
 			exit;
 		}
 	}
@@ -319,7 +319,7 @@ final class Page_Controller {
 	 */
 	private function not_ready(): string {
 		Assets::enqueue();
-		return '<div class="ebd-notice">' . esc_html__( 'Discovery data has not been imported yet.', 'ehrman-blog-discovery' ) . '</div>';
+		return '<div class="ebd-notice">' . esc_html__( 'Search data has not been imported yet.', 'ehrman-blog-discovery' ) . '</div>';
 	}
 
 	/**
@@ -349,7 +349,7 @@ final class Page_Controller {
 	public function redirect_legacy_browse(): void {
 		$target = $this->retired_browse_target();
 		if ( '' !== $target ) {
-			wp_safe_redirect( $target, 301, 'Ehrman Blog Discovery' );
+			wp_safe_redirect( $target, 301, 'Ehrman Blog Search' );
 			exit;
 		}
 	}

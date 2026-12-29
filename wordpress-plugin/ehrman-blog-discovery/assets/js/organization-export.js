@@ -80,7 +80,7 @@
 			category = row.category;
 		} );
 		return {
-			info: { title: __( 'Browse Topics Structure', 'ehrman-blog-discovery' ), creator: 'Ehrman Blog Discovery' },
+			info: { title: __( 'Browse Topics Structure', 'ehrman-blog-discovery' ), creator: 'Ehrman Blog Search' },
 			pageSize: 'LETTER', pageMargins: [ 48, 42, 48, 44 ],
 			defaultStyle: { font: 'Roboto', fontSize: 10, lineHeight: 1.2, color: '#1d2327' },
 			content,

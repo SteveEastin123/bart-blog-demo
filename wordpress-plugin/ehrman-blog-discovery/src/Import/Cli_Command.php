@@ -170,7 +170,7 @@ final class Cli_Command {
 	}
 
 	/**
-	 * Import the authoritative Ehrman Blog discovery JSON files.
+	 * Import the authoritative Ehrman Blog Search JSON files.
 	 *
 	 * ## OPTIONS
 	 *

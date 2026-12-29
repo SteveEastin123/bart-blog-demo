@@ -1,11 +1,11 @@
 {
   "title": "Ehrman Blog Publisher Guide",
   "subtitle": "Publishing Posts, Managing Search Content, and Reviewing AI Usage",
-  "date": "December 15, 2026",
+  "date": "December 29, 2026",
   "pages": [
     {
       "id": "start", "section": "1. Introduction", "title": "1. Introduction",
-      "intro": "Blog Search helps readers find articles in Bart's archive, even when they don't know a post's title. This guide shows publishers how to prepare new articles for search, organize the topics readers browse, and review search activity and AI costs.",
+      "intro": "Ehrman Blog Search helps readers find articles in Bart's archive, even when they don't know a post's title. This guide shows publishers how to prepare new articles for search, organize the topics readers browse, and review search activity and AI costs.",
       "blocks": [
         {"type": "h2", "id": "reader-search", "text": "1.1 How readers find articles"},
         {"type": "bullets", "items": [
@@ -75,7 +75,7 @@
       "blocks": [
         {"type": "split", "file": "publish-panel.png", "height": 390, "caption": "The Publish pane with Metadata expanded. When Yoast SEO is active, SEO analysis and Readability analysis appear above Audience.", "items": [
           "<b>Save Draft</b> keeps the article off the public site. <b>Preview</b> opens it for inspection without publishing it.",
-          "<b>Audience:</b> Leave <b>All Users</b> selected to apply neither membership tag, or choose <b>Gold</b> or <b>Platinum</b> to apply that tag. Other tags are preserved. This choice does not set the public preview cutoff.",
+          "<b>Audience:</b> Leave <b>All Users</b> selected to apply neither membership tag, or choose <b>Gold</b> or <b>Platinum</b> to apply that tag. Other tags are preserved. This choice does not set the public preview cutoff.<br/><br/><b>If you receive an audience error:</b> The post may have been published without the intended membership restriction. Reopen the post and verify the <b>Audience</b> selection. If it is incorrect or you are unsure, return the post to <b>Draft</b> and contact your site administrator.",
           "<b>Proofreading Status:</b> leave it at <b>In Progress</b> while editing. When the proofreader finishes, choose <b>Complete</b> and save the draft again. This tells the audio reader to start recording; it does not publish the post. Staff can also check the saved status in <b>Posts > All Posts</b>; readers do not see it.",
           "<b>Metadata:</b> <b>Automatic</b> generates and approves metadata after publication. It requires article text or a transcript before you can publish or schedule. <b>Manual</b> lets you review before approving. For a media-only post without text, choose Manual. If you see <b>Needs text</b>, add and save text before creating metadata. Select <b>Edit</b> to override the marked site default before first publication."
         ]},

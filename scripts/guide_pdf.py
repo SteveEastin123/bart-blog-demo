@@ -10,6 +10,7 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import ListFlowable, ListItem, Paragraph, Table, TableStyle
 
 WIDTH, HEIGHT = 612, 792
+PLUGIN_NAME = "Ehrman Blog Search"
 MARGIN = 46
 CONTENT = WIDTH - 2 * MARGIN
 INK = colors.HexColor("#222b32")
@@ -105,9 +106,14 @@ def pdf_contents(c, guide, sections, total_pages):
         flow.drawOn(c, MARGIN, y - height)
         y -= height + 16
     rows = [[paragraph("Section", "head"), paragraph("Page", "head")]]
-    # Fit the longer developer contents on one page without reducing the type size.
-    compact = sum(1 + len(s["children"]) for s in sections) > 30
+    # Keep longer contents on one page without reducing the type size.
+    count = sum(1 + len(s["children"]) for s in sections)
+    compact = count > 30
     pad = 1.25 if compact else 3
+    if count > 35:
+        pad = 0.9
+    elif 28 < count <= 30:
+        pad = 2.25
     styles = [
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
         ("LEFTPADDING", (0, 0), (-1, -1), 0),

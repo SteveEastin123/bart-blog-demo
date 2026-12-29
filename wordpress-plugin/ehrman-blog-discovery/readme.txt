@@ -1,4 +1,4 @@
-=== Ehrman Blog Discovery ===
+=== Ehrman Blog Search ===
 Contributors: steveeastin
 Tags: search, topics, discovery
 Requires at least: 6.5
@@ -25,7 +25,7 @@ installation, integration, testing, deployment and maintenance.
 For the source inventory and development checks, see
 docs/Ehrman-Blog-Technical-Design-Guide.pdf in the same handoff package.
 
-Install only ehrman-blog-discovery.zip as a plugin. Activation alone does
+Install only ehrman-blog-search.zip as a plugin. Activation alone does
 not import the search data or link it to WordPress posts.
 
 == Publisher help ==

@@ -24,7 +24,7 @@ compare = module("test_compare", ROOT / "developer-tests/compare.py")
 with patch.object(sys, "path", [str(ROOT / "scripts"), *sys.path]):
     import package_wordpress_tests as packager
     import package_wordpress_handoff as handoff
-    from guide_inventory import inventory_pages
+    from guide_inventory import inventory_pages, source_inventory
 
 
 def capture():
@@ -104,14 +104,32 @@ class DeveloperDeliveryTests(unittest.TestCase):
         source = handoff.SOURCE.relative_to(ROOT).as_posix()
         expected = handoff.git("ls-files", "--", source).splitlines()
         listed = []
-        for page in inventory_pages(handoff.SOURCE, "## 7. Source file inventory"):
+        for page in inventory_pages(source_inventory(handoff.SOURCE), "## 7. Source file inventory"):
             lines = page[-1].splitlines()
-            base = lines[0].split("|")[1].strip().removeprefix("File in ")
+            self.assertEqual(lines[0], "| Source file | Responsibility |")
             for row in lines[2:]:
                 name, summary = row.strip("|").split("|")
                 self.assertTrue(summary.strip())
-                listed.append(("" if base == "plugin root" else base) + name.strip())
-        self.assertCountEqual(listed, [name.removeprefix(source + "/") for name in expected])
+                listed.append(name.strip())
+        expected = [name.removeprefix(source + "/") for name in expected]
+        expected.remove("ehrman-blog-discovery.php")
+        self.assertCountEqual(listed, [*expected, "ehrman-blog-search.php"])
+
+    def test_search_archives_have_one_matching_install_folder(self):
+        entry = "ehrman-blog-search.php"
+        sources = handoff.delivery_files(handoff.SOURCE)
+        files = {name: sources[name].read_bytes() for name in (entry, "readme.txt")}
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory)
+            handoff.write_plugin_archives(folder, files)
+            with zipfile.ZipFile(folder / "ehrman-blog-search.zip") as plugin, \
+                    zipfile.ZipFile(folder / "plugin-source.zip") as source:
+                self.assertCountEqual(source.namelist(), ["ehrman-blog-search/" + name for name in source_inventory(handoff.SOURCE)])
+                self.assertEqual(set(plugin.namelist()), {"ehrman-blog-search/" + name for name in files})
+                for name in plugin.namelist():
+                    self.assertEqual(plugin.read(name), source.read(name))
+                self.assertIn(b"Plugin Name: Ehrman Blog Search", plugin.read("ehrman-blog-search/" + entry))
+                self.assertIn(entry.encode(), source.read("ehrman-blog-search/phpstan.neon.dist"))
 
     def test_handoff_guide_layout_and_publisher_links(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -125,6 +143,7 @@ class DeveloperDeliveryTests(unittest.TestCase):
             self.assertEqual(expected, set(handoff.GUIDE_FILES))
             self.assertEqual(expected, {p.relative_to(folder).as_posix() for p in folder.rglob("*") if p.is_file()})
             contents = (folder / "START-HERE.md").read_text(encoding="utf-8").split("## 3. Prerequisites")[0]
+            self.assertIn(handoff.PLUGIN_ZIP, contents)
             links = (handoff.SOURCE / "templates/admin/plugin-information.php").read_text(encoding="utf-8")
             for path in expected:
                 self.assertIn(Path(path).name, contents)
@@ -143,9 +162,9 @@ class DeveloperDeliveryTests(unittest.TestCase):
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_bytes(b"fixture")
             digest = hashlib.sha256(b"fixture").hexdigest()
-            plugin = handoff.PLUGIN + ".zip"
+            plugin = handoff.PLUGIN_ZIP
             with zipfile.ZipFile(folder / plugin, "x") as archive:
-                archive.writestr(handoff.PLUGIN + "/index.php", b"fixture")
+                archive.writestr(handoff.INSTALL_FOLDER + "/index.php", b"fixture")
             info = {"sourceCommit": "fixture", "pluginFiles": {"index.php": digest},
                     "guideFiles": {name: digest for name in handoff.GUIDE_FILES}}
             (folder / "release.json").write_text(json.dumps(info))

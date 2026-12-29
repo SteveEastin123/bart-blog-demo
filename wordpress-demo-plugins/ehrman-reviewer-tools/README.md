@@ -20,7 +20,7 @@ directives are not access controls.
 
 ## Installation and Removal
 
-Activate Ehrman Blog Discovery 0.10.15+ first, then activate Ehrman Reviewer Tools.
+Activate Ehrman Blog Search 0.10.15+ first, then activate Ehrman Reviewer Tools.
 WordPress 6.5+, PHP 8.1+ are required, matching the production plugin.
 
 ```sh

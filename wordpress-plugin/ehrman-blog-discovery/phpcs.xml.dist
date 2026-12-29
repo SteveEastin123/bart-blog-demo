@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
-<ruleset name="Ehrman Blog Discovery">
-    <description>WordPress Coding Standards for the Ehrman Blog Discovery plugin.</description>
+<ruleset name="Ehrman Blog Search">
+    <description>WordPress Coding Standards for the Ehrman Blog Search plugin.</description>
 
     <file>.</file>
     <exclude-pattern>vendor/*</exclude-pattern>

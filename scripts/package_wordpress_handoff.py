@@ -15,10 +15,12 @@ from zipfile import ZipFile, ZIP_DEFLATED
 
 import package_wordpress_tests
 from build_wordpress_developer_guide import DEVELOPER_SOURCE, GUIDE_PDFS, build_guides
+from wordpress_package_layout import ENTRY_FILE, INSTALL_FOLDER, delivery_files
 
 ROOT = Path(__file__).resolve().parents[1]
 PLUGIN = "ehrman-blog-discovery"
 SOURCE = ROOT / "wordpress-plugin" / PLUGIN
+PLUGIN_ZIP = INSTALL_FOLDER + ".zip"
 DATA = ("ehrman_post_search_index.json", "ehrman_post_topics.json",
         "ehrman_post_categories.json", "ehrman_post_subject_areas.json",
         "ehrman_post_embeddings.jsonl.gz")
@@ -38,15 +40,14 @@ def plugin_files():
     if git("status", "--porcelain", "--", f"wordpress-plugin/{PLUGIN}"):
         raise ValueError("Commit plugin changes before packaging.")
     files = {}
-    for name in git("ls-files", "--", f"wordpress-plugin/{PLUGIN}").splitlines():
-        path = ROOT / name
-        rel = path.relative_to(SOURCE)
+    for name, path in delivery_files(SOURCE).items():
+        rel = Path(name)
         if path.is_symlink() or any(p.startswith(".") for p in rel.parts):
             raise ValueError(f"Unexpected source: {name}")
         if rel.parts[0] in ("src", "templates", "assets", "docs") or rel.as_posix() in (
-                PLUGIN + ".php", "readme.txt", "uninstall.php"):
+                ENTRY_FILE, "readme.txt", "uninstall.php"):
             files[rel.as_posix()] = path.read_bytes()
-    for required in (PLUGIN + ".php", "src/Core/Autoloader.php",
+    for required in (ENTRY_FILE, "src/Core/Autoloader.php",
                      "docs/Ehrman-Blog-Publisher-Guide.html", "docs/Ehrman-Blog-Publisher-Guide.pdf"):
         if required not in files:
             raise ValueError(f"Missing runtime file: {required}")
@@ -67,19 +68,26 @@ def write_guides(folder, version):
         copy(SOURCE / "docs" / name, folder / "docs" / name)
 
 
-def prepare(folder):
-    files = plugin_files()
-    version = re.search(rb"\* Version:\s+(\S+)", files[PLUGIN + ".php"])[1].decode()
-    folder.mkdir(parents=True, exist_ok=False)
-    with ZipFile(folder / (PLUGIN + ".zip"), "x", ZIP_DEFLATED) as archive:
+def write_plugin_archives(folder, files):
+    with ZipFile(folder / PLUGIN_ZIP, "x", ZIP_DEFLATED) as archive:
         for name, data in sorted(files.items()):
-            archive.writestr(f"{PLUGIN}/{name}", data)
+            archive.writestr(f"{INSTALL_FOLDER}/{name}", data)
     # Build from the same checkout as the runtime so Git's line-ending
     # conversion cannot change the delivered source relative to the plugin.
     with ZipFile(folder / "plugin-source.zip", "x", ZIP_DEFLATED) as archive:
-        for name in git("ls-files", "--", f"wordpress-plugin/{PLUGIN}").splitlines():
-            path = ROOT / name
-            archive.write(path, path.relative_to(SOURCE.parent).as_posix())
+        for name, path in delivery_files(SOURCE).items():
+            data = path.read_bytes()
+            if name == "phpstan.neon.dist":
+                # PHPStan lists the main file explicitly, unlike the runtime loader.
+                data = data.replace((PLUGIN + ".php").encode(), ENTRY_FILE.encode())
+            archive.writestr(f"{INSTALL_FOLDER}/{name}", data)
+
+
+def prepare(folder):
+    files = plugin_files()
+    version = re.search(rb"\* Version:\s+(\S+)", files[ENTRY_FILE])[1].decode()
+    folder.mkdir(parents=True, exist_ok=False)
+    write_plugin_archives(folder, files)
     for name in DATA:
         copy(ROOT / "data/index" / name, folder / "ehrman-data" / name)
     write_guides(folder, version)
@@ -106,13 +114,13 @@ def finish(folder, reference, approved):
     expected = {"data/index/" + name: digest((folder / "ehrman-data" / name).read_bytes()) for name in DATA[:4]}
     if expected != {r["path"]: r["sha256"] for r in actual["dataFingerprint"]["files"]}:
         raise ValueError("Search reference is for a different data set")
-    with ZipFile(folder / (PLUGIN + ".zip")) as archive:
-        hashes = {name.removeprefix(PLUGIN + "/"): digest(archive.read(name)) for name in archive.namelist()}
-        if hashes != info["pluginFiles"]:
+    with ZipFile(folder / PLUGIN_ZIP) as archive:
+        hashes = {name: digest(archive.read(name)) for name in archive.namelist()}
+        if hashes != {f"{INSTALL_FOLDER}/{name}": value for name, value in info["pluginFiles"].items()}:
             raise ValueError("Runtime changed after preparation")
     if info["guideFiles"] != {n: digest((folder / n).read_bytes()) for n in GUIDE_FILES}:
         raise ValueError("A handoff guide changed after preparation")
-    allowed = {"release.json", "plugin-source.zip", PLUGIN + ".zip", *GUIDE_FILES}
+    allowed = {"release.json", "plugin-source.zip", PLUGIN_ZIP, *GUIDE_FILES}
     allowed.update("ehrman-data/" + name for name in DATA)
     if allowed != {p.relative_to(folder).as_posix() for p in folder.rglob("*") if p.is_file()}:
         raise ValueError("Unexpected or missing file in the handoff directory")

@@ -1,4 +1,4 @@
-# Bart Ehrman Blog Discovery
+# Ehrman Blog Search
 
 This repository contains the discovery system for browsing and searching Bart
 Ehrman's blog. The current product and handoff target is the WordPress/MariaDB

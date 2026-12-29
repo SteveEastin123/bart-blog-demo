@@ -56,7 +56,7 @@ try {
         & docker compose run --rm wpcli core install `
             --path=/var/www/html `
             "--url=$siteUrl" `
-            "--title=Ehrman Blog Discovery Demo" `
+            "--title=Ehrman Blog Search Demo" `
             "--admin_user=$AdminUser" `
             "--admin_password=$AdminPassword" `
             "--admin_email=$AdminEmail" `
@@ -71,7 +71,7 @@ try {
 
     & docker compose run --rm wpcli plugin activate ehrman-blog-discovery --path=/var/www/html
     if ($LASTEXITCODE -ne 0) {
-        throw "The Ehrman Blog Discovery plugin could not be activated."
+        throw "The Ehrman Blog Search plugin could not be activated."
     }
 
     & docker compose run --rm wpcli theme activate ehrman-discovery-demo --path=/var/www/html

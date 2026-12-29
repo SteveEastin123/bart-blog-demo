@@ -2,7 +2,7 @@
 
 ## Purpose
 
-We are preparing the Ehrman Blog Discovery WordPress plugin for integration into Bart's production website. The information below will help us align the plugin with the production theme, technical environment, development standards, and deployment process before handing it over.
+We are preparing the Ehrman Blog Search WordPress plugin for integration into Bart's production website. The information below will help us align the plugin with the production theme, technical environment, development standards, and deployment process before handing it over.
 
 Providing this information should reduce the amount of design and integration work required from the development company and limit avoidable rework.
 

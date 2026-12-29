@@ -10,13 +10,13 @@ from check_wordpress_versions import check_versions
 
 SOURCE = """<?php
 /**
- * Plugin Name: Ehrman Blog Discovery
+ * Plugin Name: Ehrman Blog Search
  * Version:     1.2.3
  */
 define( 'EHRMAN_DISCOVERY_VERSION', '1.2.3' );
 define( 'EHRMAN_DISCOVERY_SCHEMA_VERSION', '9.0.0' );
 """
-README = '=== Ehrman Blog Discovery ===\nStable tag: 1.2.3\n'
+README = '=== Ehrman Blog Search ===\nStable tag: 1.2.3\n'
 
 
 class WordPressVersionTests(unittest.TestCase):
@@ -31,6 +31,10 @@ class WordPressVersionTests(unittest.TestCase):
         (self.plugin / 'readme.txt').write_text(readme, encoding='utf-8')
 
     def test_matching_versions_allow_independent_schema_version(self):
+        self.assertEqual(check_versions(self.plugin), '1.2.3')
+
+    def test_delivered_entry_point(self):
+        (self.plugin / 'ehrman-blog-discovery.php').rename(self.plugin / 'ehrman-blog-search.php')
         self.assertEqual(check_versions(self.plugin), '1.2.3')
 
     def test_each_version_mismatch_is_reported(self):

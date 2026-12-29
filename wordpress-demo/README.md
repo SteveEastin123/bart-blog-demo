@@ -1,7 +1,7 @@
 # Local WordPress/MySQL Demo
 
 This isolated Docker Compose environment runs the WordPress/MySQL version of
-the Ehrman Blog Discovery demo. It runs alongside the
+the Ehrman Blog Search demo. It runs alongside the
 existing standalone HTML, PHP/SQLite, and Python/SQLite implementations.
 
 The optional **Ask AI** proof of concept maps a natural-language
@@ -25,7 +25,7 @@ ranking signals.
 - WordPress with Apache and PHP 8.3
 - MySQL 8.4
 - Optional WP-CLI utility container
-- Bind-mounted `Ehrman Blog Discovery` plugin source
+- Bind-mounted `Ehrman Blog Search` plugin source
 - Bind-mounted `Ehrman Discovery Demo` companion theme source
 - Read-only access to the authoritative JSON index files for Phase 3 imports
 

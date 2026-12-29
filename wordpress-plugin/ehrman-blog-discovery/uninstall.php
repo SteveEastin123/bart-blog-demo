@@ -1,6 +1,6 @@
 <?php
 /**
- * Uninstall behavior for the Ehrman Blog Discovery plugin.
+ * Uninstall behavior for the Ehrman Blog Search plugin.
  *
  * @package EhrmanBlogDiscovery
  */

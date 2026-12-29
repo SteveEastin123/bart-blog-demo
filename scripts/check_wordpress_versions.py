@@ -5,6 +5,8 @@ import argparse
 from pathlib import Path
 import re
 
+from wordpress_package_layout import ENTRY_FILE
+
 ROOT = Path(__file__).resolve().parents[1]
 PLUGIN = ROOT / 'wordpress-plugin/ehrman-blog-discovery'
 
@@ -17,7 +19,10 @@ def single_value(pattern: str, text: str, label: str) -> str:
 
 
 def check_versions(plugin_dir: Path) -> str:
-    source = (plugin_dir / 'ehrman-blog-discovery.php').read_text(encoding='utf-8-sig')
+    entry = plugin_dir / ENTRY_FILE
+    if not entry.exists():
+        entry = plugin_dir / (PLUGIN.name + '.php')
+    source = entry.read_text(encoding='utf-8-sig')
     readme = (plugin_dir / 'readme.txt').read_text(encoding='utf-8-sig')
     header = re.search(r'/\*\*(.*?)\*/', source, re.DOTALL)
     if header is None:

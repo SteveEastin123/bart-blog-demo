@@ -29,7 +29,7 @@ final class Harness {
 			throw new RuntimeException( 'Run developer tests on a staging/test site, not production.' );
 		}
 		if ( ! class_exists( Search_Service::class ) ) {
-			throw new RuntimeException( 'Activate Ehrman Blog Discovery before running developer tests.' );
+			throw new RuntimeException( 'Activate Ehrman Blog Search before running developer tests.' );
 		}
 	}
 

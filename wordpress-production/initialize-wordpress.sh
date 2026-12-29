@@ -50,7 +50,7 @@ if ! wp core is-installed --allow-root >/dev/null 2>&1; then
   wp core install \
     --allow-root \
     --url="$WORDPRESS_SITE_URL" \
-    --title="Ehrman Blog Discovery Demo" \
+    --title="Ehrman Blog Search Demo" \
     --admin_user="$WORDPRESS_ADMIN_USER" \
     --admin_password="$WORDPRESS_ADMIN_PASSWORD" \
     --admin_email="$WORDPRESS_ADMIN_EMAIL" \

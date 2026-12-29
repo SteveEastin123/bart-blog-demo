@@ -1,6 +1,6 @@
 {
     "name": "steveeastin/ehrman-blog-discovery",
-    "description": "Development tooling for the Ehrman Blog Discovery WordPress plugin.",
+    "description": "Development tooling for the Ehrman Blog Search WordPress plugin.",
     "type": "wordpress-plugin",
     "license": "GPL-2.0-or-later",
     "autoload": {

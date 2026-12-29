@@ -1,6 +1,6 @@
 # WordPress Developer Handoff: Remaining Work
 
-This checklist tracks the work required before providing the Ehrman Blog Discovery plugin and data package to the development company.
+This checklist tracks the work required before providing the Ehrman Blog Search plugin and data package to the development company.
 
 Handoff target: plugin **1.0.0**, database schema **1.16.0**.
 Implemented capabilities below are distinct from final packaging and acceptance
@@ -172,7 +172,7 @@ substitute for acceptance of the exact archives and data delivered.
 - Verify the receiving team's WordPress, PHP, MariaDB, theme, REST access,
   foreground-request timeouts, and cron configuration. Test declared minimum
   versions or explicitly revise the supported-version statement.
-- [Verify Add Post compatibility](wordpress_testing_guide.md#3-adding-a-post)
+- [Verify Add Post compatibility](wordpress_testing_guide.md#2-adding-a-post)
   on staging. Document which legacy controls to disable and how to restore
   them. Keep the old extension available until the publishers sign off.
 - Test a fresh WordPress installation and an upgrade from the current plugin version.

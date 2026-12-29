@@ -3,14 +3,19 @@ from collections import defaultdict
 from html import escape
 from math import ceil
 import re
-import subprocess
 
 from guide_pdf import BODY_BOTTOM, CONTENT, HEIGHT, PAGE_TOP, paragraph
+from wordpress_package_layout import ENTRY_FILE, delivery_files
 
 
 # For files without a useful class or template summary, keep a short editorial description.
 DESCRIPTIONS = {
+    "src/Analytics/AI_Analytics_Page.php": "Selects the report for each AI Analytics tab and handles exports.",
+    "src/Analytics/AI_Analytics_Renderer.php": "Renders the Ask AI report within AI Analytics.",
+    "src/Analytics/AI_Cost_Renderer.php": "Renders the Overview and Post Metadata cost reports.",
     "src/AskAI/AI_Search_Cache.php": "Builds separate cache keys for question vectors and AI reviews.",
+    "src/Core/Admin_Menu.php": "Registers Blog Search menu items, permissions and screen handlers.",
+    "src/Core/Plugin.php": "Registers plugin services and renders Settings and Guide & System Info.",
     "src/Core/Page_Controller.php": "Registers search shortcodes and manages the WordPress search pages.",
     "src/Shared/Post_Visibility.php": "Checks publication status for results linked to local posts.",
     "src/Browse/Browse_Upgrade.php": "Migrates the older Browse Topics hierarchy to one active path.",
@@ -29,14 +34,14 @@ DESCRIPTIONS = {
     "templates/admin/post-ingestion/review.php": "Review form for proposed metadata and approval.",
     "assets/README.md": "Public asset ownership, build commands and checks.",
     "assets/css/admin-settings.css": "Site settings controls and save feedback.",
-    "assets/css/discovery.css": "Generated public styles. Change src/css/ instead.",
+    "assets/css/discovery.css": "Generated public styles. Edit assets/src/css/ instead.",
     "assets/css/post-ingestion-editor.css": "Editor metadata panel and review controls.",
     "assets/css/post-ingestion-selections.css": "Selected topics and keywords and the term picker.",
     "assets/css/post-publisher-editor.css": "Visual editor styling for public preview shortcodes.",
     "assets/css/post-publisher.css": "Add Post form, panels and publishing controls.",
     "assets/css/search-organization.css": "Manage Topics forms and relationship lists.",
     "assets/js/admin-settings.js": "Saves settings when a radio selection changes.",
-    "assets/js/discovery.js": "Generated public script. Change src/js/ instead.",
+    "assets/js/discovery.js": "Generated public script. Edit assets/src/js/ instead.",
     "assets/js/organization-export.js": "Generates the Manage Topics PDF in the browser.",
     "assets/js/post-ingestion-editor.js": "Connects the editor metadata panel to REST actions.",
     "assets/js/post-ingestion-progress.js": "Submits the foreground generation request.",
@@ -74,7 +79,7 @@ DESCRIPTIONS = {
     "composer.lock": "Pins the development dependency versions.",
     "docs/Ehrman-Blog-Publisher-Guide.html": "Installed copy opened by Read Guide.",
     "docs/Ehrman-Blog-Publisher-Guide.pdf": "Installed copy served by Download PDF.",
-    "ehrman-blog-discovery.php": "Plugin header, constants, autoloading and startup.",
+    ENTRY_FILE: "Plugin header, constants, autoloading and startup.",
     "phpcs.xml.dist": "WordPress coding standard rules and paths.",
     "phpstan-bootstrap.php": "Bootstrap definitions for static analysis.",
     "phpstan.neon.dist": "PHPStan configuration and analysis scope.",
@@ -101,40 +106,79 @@ def description(root, name):
     raise ValueError(f"Add a design guide description for {name}")
 
 
-def inventory_pages(root, title):
-    paths = subprocess.check_output(["git", "ls-files", "--", "."], cwd=root, text=True).splitlines()
-    if not paths:
-        raise ValueError("No plugin source files found")
-    groups = defaultdict(list)
-    for name in paths:
-        folder = name.split("/")[0]
-        base = folder + "/" if folder in ("src", "templates", "assets") else ""
-        groups[base].append((name.removeprefix(base), description(root, name)))
+def source_inventory(root):
+    return {name: description(root, name) for name in delivery_files(root)}
 
-    title = f"{title} ({len(paths)} files)"
-    # Keep rows together, allowing for both heading levels and a table header.
-    space = PAGE_TOP - BODY_BOTTOM - 127
-    for base, section in [("src/", "7.1 PHP classes"), ("templates/", "7.2 Templates"),
-                          ("assets/", "7.3 Scripts, styles and libraries"), ("", "7.4 Plugin files and tooling")]:
-        rows = groups[base]
-        heights = [12 + max(paragraph(escape(value), "cell").wrap(CONTENT * ratio - 14, HEIGHT)[1]
-                            for value, ratio in zip(row, (0.52, 0.48))) for row in rows]
-        start = 0
-        while start < len(rows):
-            # Distribute the remaining height to avoid a nearly empty last page.
-            remaining = sum(heights[start:])
-            target = remaining / ceil(remaining / space)
-            end, used = start, 0
-            while end < len(rows) and used + heights[end] <= space and used < target:
-                used += heights[end]
-                end += 1
-            if end == start:
-                raise ValueError(f"Inventory row too long: {rows[start][0]}")
-            section_title = f"### {section} ({len(rows)})" + (" (continued)" if start else "")
-            lines = [f"| File in {base or 'plugin root'} | Responsibility |", "| --- | --- |"]
-            lines.extend(f"| {name} | {summary} |" for name, summary in rows[start:end])
-            blocks = [section_title, "\n".join(lines)]
-            if base == "src/" and not start:
-                blocks.insert(0, title)
-            yield blocks
-            start = end
+
+# Match more specific prefixes before their parent. Each source file appears once.
+SECTIONS = {
+    "7.1 PHP classes": {
+        "Startup, administration and REST requests": ("src/Core/", "src/Http/"),
+        "Analytics and cost reporting": ("src/Analytics/",),
+        "Ask AI and Keyword Search": ("src/AskAI/", "src/KeywordSearch/"),
+        "Browse Topics and Manage Topics": ("src/Browse/",),
+        "Import, linking and shared utilities": ("src/Import/", "src/Shared/"),
+        "Metadata generation and review": ("src/Ingestion/Post_Ingestion_", "src/Ingestion/Imported_"),
+        "Add Post and publishing controls": ("src/Ingestion/",),
+    },
+    "7.2 Templates": {
+        "AI Analytics": ("templates/admin/analytics/",),
+        "Add Post and Post Metadata": ("templates/admin/post-",),
+        "Manage Topics, Settings and Guide & System Info": ("templates/admin/",),
+        "Public search pages": ("templates/public/",),
+    },
+    "7.3 Scripts, styles and libraries": {
+        "Browser scripts and the generated search bundle": ("assets/js/",),
+        "Stylesheets and public CSS sources": ("assets/css/", "assets/src/css/"),
+        "Public JavaScript sources and the PDF export library": ("assets/src/js/", "assets/vendor/", "assets/README.md"),
+    },
+    "7.4 Plugin files and tooling": {
+        "Plugin entry points, publisher guides and development tools": ("",),
+    },
+}
+FILE_WIDTHS = (0.52, 0.48)
+FILE_PADDING = 4
+
+
+def split_rows(rows):
+    # Reserve space for the section, subsection, feature label and column headings.
+    space = PAGE_TOP - BODY_BOTTOM - 147
+    heights = [2 * FILE_PADDING + max(paragraph(escape(value), "cell").wrap(CONTENT * ratio - 14, HEIGHT)[1]
+                                     for value, ratio in zip(row, FILE_WIDTHS)) for row in rows]
+    start = 0
+    while start < len(rows):
+        remaining = sum(heights[start:])
+        target = remaining / ceil(remaining / space)
+        end, used = start, 0
+        while end < len(rows) and used + heights[end] <= space and used < target:
+            used += heights[end]
+            end += 1
+        if end == start:
+            raise ValueError(f"Inventory row too long: {rows[start][0]}")
+        yield rows[start:end]
+        start = end
+
+
+def inventory_pages(files, title):
+    groups = defaultdict(list)
+    for name, summary in files.items():
+        group = next(label for section in SECTIONS.values() for label, prefixes in section.items()
+                     if name.startswith(prefixes))
+        groups[group].append((name, summary))
+
+    first_page = True
+    for section, labels in SECTIONS.items():
+        count = sum(len(groups[label]) for label in labels)
+        continued = ""
+        for label in labels:
+            pages = list(split_rows(groups[label]))
+            for number, rows in enumerate(pages, 1):
+                part = f" ({number} of {len(pages)})" if len(pages) > 1 else ""
+                lines = ["| Source file | Responsibility |", "| --- | --- |"]
+                lines.extend(f"| {name} | {summary} |" for name, summary in rows)
+                blocks = [f"### {section} ({count}){continued}", f"#### {label}{part}", "\n".join(lines)]
+                if first_page:
+                    blocks.insert(0, f"{title} ({len(files)} files)")
+                    first_page = False
+                yield blocks
+                continued = " (continued)"
