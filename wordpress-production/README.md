@@ -40,7 +40,7 @@ never generates or overwrites an approved baseline. Data changes may require
 review and explicit approval of a replacement reference.
 
 The preflight checks that the plugin header version, `EHRMAN_DISCOVERY_VERSION`,
-and readme Stable tag agree. GitHub Actions runs the same check. To run it alone
+and the `Plugin Version` in `readme.txt` agree. GitHub Actions runs the same check. To run it alone
 without Docker: `python -B scripts/check_wordpress_versions.py`.
 
 The command runs data/diagram checks, frontend and developer-package unit tests,

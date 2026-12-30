@@ -1,4 +1,4 @@
-"""Check the plugin header, runtime version constant, and readme Stable tag."""
+"""Check the plugin header, runtime version constant, and readme Plugin Version."""
 from __future__ import annotations
 
 import argparse
@@ -33,8 +33,8 @@ def check_versions(plugin_dir: Path) -> str:
         'EHRMAN_DISCOVERY_VERSION': single_value(
             r'''^[ \t]*define\(\s*['"]EHRMAN_DISCOVERY_VERSION['"]\s*,\s*['"]([^'"\s]+)['"]\s*\);[ \t]*$''',
             source, 'EHRMAN_DISCOVERY_VERSION'),
-        'Readme Stable tag': single_value(
-            r'^Stable tag:[ \t]*([^\s]+)[ \t]*$', readme, 'Readme Stable tag'),
+        'Readme Plugin Version': single_value(
+            r'^Plugin Version:[ \t]*([^\s]+)[ \t]*$', readme, 'Readme Plugin Version'),
     }
     if len(set(versions.values())) != 1:
         details = '; '.join(f'{label}={value}' for label, value in versions.items())
@@ -52,7 +52,7 @@ def main() -> int:
     except (ValueError, OSError) as error:
         print(f'FAIL: {error}')
         return 1
-    print(f'PASS: plugin header, EHRMAN_DISCOVERY_VERSION, and readme Stable tag all match {version}.')
+    print(f'PASS: plugin header, EHRMAN_DISCOVERY_VERSION, and readme Plugin Version all match {version}.')
     return 0
 
 

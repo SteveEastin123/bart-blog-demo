@@ -1,34 +1,46 @@
 === Ehrman Blog Search ===
-Contributors: steveeastin
+Contributors: Steve Eastin
 Tags: search, topics, discovery
-Requires at least: 6.5
-Requires PHP: 8.1
-Stable tag: 1.0.0
+Requires WordPress: 6.5 or later
+Requires PHP: 8.1 or later
+Plugin Version: 1.0.0
 License: GPLv2 or later
 
-Browse Topics, Keyword Search, Ask AI, and post metadata publishing for the Ehrman Blog.
+Search and publishing tools for the Ehrman Blog.
 
-== Description ==
+== Overview ==
 
-Readers can browse topics, search by keyword with autocomplete, or ask
-questions about the blog. The plugin uses the existing WordPress database.
+Readers can explore the archive with Browse Topics, Keyword Search and Ask AI.
 
-Publishers can set the audience, add a public preview cutoff, track
-proofreading and generate search metadata automatically or manually.
-Blog Search includes topic management, metadata review and AI cost reports.
+Publishers can set the audience and public preview cutoff, track proofreading
+and generate post metadata automatically or manually. The Blog Search menu
+provides metadata review, topic management and AI usage reports.
 
-== Installation ==
+== Additional requirements ==
 
-Start with the Ehrman Search Installation and Integration Guide:
-START-HERE.md or docs/Ehrman-Search-Installation-and-Integration-Guide.pdf.
+Installation requires WP-CLI and the PHP extensions DOM and zlib. See section
+3.2 of the Installation and Integration Guide for the full server checklist.
 
-For manual sandbox tests, see docs/Ehrman-Search-Testing-Guide.pdf.
-For code and troubleshooting, see docs/Ehrman-Search-Developer-Reference.pdf.
+Ask AI, metadata generation and new search vectors require an OpenAI project
+key. The package does not include a key. See section 5.2 for setup.
 
-Install only ehrman-blog-search.zip as a plugin. Activation alone does
-not import the search data or link it to WordPress posts.
+== Documentation ==
 
-== Publisher help ==
+Install only ehrman-blog-search.zip as a WordPress plugin. For complete
+instructions and commands you can copy, open the Installation and Integration
+Guide (START-HERE.md) in the extracted handoff package.
 
-In WordPress, open Blog Search > Guide & System Info to read or download
-the Ehrman Search Publisher Guide.
+The package's docs/ folder contains four guides:
+
+* Ehrman-Search-Installation-and-Integration-Guide.pdf
+  Install the plugin, import and link data, integrate search and go live.
+* Ehrman-Search-Developer-Reference.pdf
+  Find source files, trace workflows and troubleshoot problems.
+* Ehrman-Search-Testing-Guide.pdf
+  Check publishing and membership access in a private sandbox.
+* Ehrman-Search-Publisher-Guide.pdf
+  Publish posts, review metadata, manage topics and read AI reports.
+
+== License ==
+
+GNU General Public License, version 2 or later (GPLv2 or later).

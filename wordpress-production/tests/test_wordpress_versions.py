@@ -16,7 +16,7 @@ SOURCE = """<?php
 define( 'EHRMAN_DISCOVERY_VERSION', '1.2.3' );
 define( 'EHRMAN_DISCOVERY_SCHEMA_VERSION', '9.0.0' );
 """
-README = '=== Ehrman Blog Search ===\nStable tag: 1.2.3\n'
+README = '=== Ehrman Blog Search ===\nPlugin Version: 1.2.3\n'
 
 
 class WordPressVersionTests(unittest.TestCase):
@@ -53,7 +53,7 @@ class WordPressVersionTests(unittest.TestCase):
             (SOURCE.replace(' * Version:     1.2.3\n', ''), README),
             (SOURCE.replace('Version:     1.2.3', 'Version:     '), README),
             (SOURCE.replace("define( 'EHRMAN_DISCOVERY_VERSION', '1.2.3' );\n", ''), README),
-            (SOURCE, README.replace('Stable tag: 1.2.3', 'Stable tag:')),
+            (SOURCE, README.replace('Plugin Version: 1.2.3', 'Plugin Version:')),
         ):
             with self.subTest(source=source, readme=readme):
                 self.write_files(source, readme)
@@ -64,7 +64,7 @@ class WordPressVersionTests(unittest.TestCase):
         for source, readme in (
             (SOURCE.replace(' * Version:     1.2.3', ' * Version:     1.2.3\n * Version:     1.2.3'), README),
             (SOURCE + "define( 'EHRMAN_DISCOVERY_VERSION', '1.2.3' );\n", README),
-            (SOURCE, README + 'Stable tag: 1.2.3\n'),
+            (SOURCE, README + 'Plugin Version: 1.2.3\n'),
         ):
             with self.subTest(source=source, readme=readme):
                 self.write_files(source, readme)

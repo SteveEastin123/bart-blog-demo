@@ -60,12 +60,35 @@ Before deployment, the development team should use a private copy of the blog (a
 
 Extract the ZIP outside the web root on the target server. **Install only `ehrman-blog-search.zip` as a plugin.** Keep the package private and intact through verification.
 
+The outer folder name varies by release.
+
+```text
+Ehrman-Blog-Search-<release>/
+|-- START-HERE.md
+|-- ehrman-blog-search.zip
+|-- plugin-source.zip
+|-- release.json
+|-- SHA256SUMS.txt
+|-- docs/
+|   |-- Ehrman-Search-Installation-and-Integration-Guide.pdf
+|   |-- Ehrman-Search-Developer-Reference.pdf
+|   |-- Ehrman-Search-Testing-Guide.pdf
+|   |-- Ehrman-Search-Publisher-Guide.pdf
+|   +-- Ehrman-Search-Publisher-Guide.html
++-- ehrman-data/
+    |-- ehrman_post_categories.json
+    |-- ehrman_post_embeddings.jsonl.gz
+    |-- ehrman_post_search_index.json
+    |-- ehrman_post_subject_areas.json
+    +-- ehrman_post_topics.json
+```
+
 | Item in the extracted folder | Purpose |
 | --- | --- |
-| `START-HERE.md` | This guide in Markdown. Copy installation commands from here. |
-| `ehrman-blog-search.zip` | Installs **Ehrman Blog Search**, including the search pages and Publisher Guide. |
+| `START-HERE.md` | This guide in Markdown, with commands you can copy. |
+| `ehrman-blog-search.zip` | Installs the plugin, search pages and Publisher Guide. |
 | `plugin-source.zip` | Plugin source and PHP development configuration. |
-| `ehrman-data/` | Four metadata files (JSON) and a compressed vector index for Ask AI. No full articles. |
+| `ehrman-data/` | Post metadata and the Ask AI vector index. No full articles. |
 | `release.json` and `SHA256SUMS.txt` | Version, archive dates, counts, review status for expected search results and file checksums. |
 
 **Guides in `docs/`**
@@ -73,9 +96,9 @@ Extract the ZIP outside the web root on the target server. **Install only `ehrma
 | Guide file | When to use it |
 | --- | --- |
 | `Ehrman-Search-Installation-and-Integration-Guide.pdf` | Install, integrate and maintain the plugin. |
-| `Ehrman-Search-Developer-Reference.pdf` | Trace a workflow, inspect the database or find the source file to change. |
-| `Ehrman-Search-Testing-Guide.pdf` | Run six publishing and member access checks in the sandbox. |
-| `Ehrman-Search-Publisher-Guide.pdf` | Train staff on adding posts (section 2), metadata (3), topics (4) and AI Analytics (5). Also available as `Ehrman-Search-Publisher-Guide.html`. |
+| `Ehrman-Search-Developer-Reference.pdf` | Trace workflows, database tables and code. |
+| `Ehrman-Search-Testing-Guide.pdf` | Test publishing and member access in the sandbox. |
+| `Ehrman-Search-Publisher-Guide.pdf` | Train staff on posts, metadata, topics and AI Analytics. Also available as HTML. |
 
 <!-- page -->
 
