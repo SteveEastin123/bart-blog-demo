@@ -372,8 +372,9 @@ tie-breakers. Counts and 25-row pages are queried in the database; list queries
 do not load post bodies, proposals, or vector payloads. Pagination preserves
 filters and retains access to records older than the former 100-row limit.
 
-The normal post editor remains the primary workflow. Administrators may also
-select **Create Metadata** for an unprocessed published post on the worklist.
+The normal post editor remains the primary workflow. Authors, Editors and
+Administrators may also select **Create Metadata** for an unprocessed published
+post they can edit on the worklist.
 This nonce-protected POST checks publishing and post-edit permissions, reads
 the saved post server-side, and opens a progress screen immediately with the post
 title, a spinner, and **Creating metadata...**. After the screen is displayed, its

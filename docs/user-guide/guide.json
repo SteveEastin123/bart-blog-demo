@@ -23,7 +23,7 @@
           ["<a href=\"#settings\"><b><u>Blog Search > Settings</u></b></a>","Set publishing defaults, choose which editor panels open, and control deletion."],
           ["<a href=\"#system-status\"><b><u>Blog Search > Guide &amp; System Info</u></b></a>","Read or download this guide and check system information."]
         ]},
-        {"type": "p", "text": "<b>WordPress roles:</b> Authors can publish and manage metadata for their own posts. Editors can also work on other writers' posts. Only Administrators see Manage Topics, AI Analytics, Settings and Guide &amp; System Info."},
+        {"type": "p", "text": "<b>WordPress roles:</b> Authors manage their own posts and metadata. Editors can also work on others' posts, view and export the topic structure, and read all AI reports. Only Administrators can change the structure or settings, export AI reports or reset analytics."},
         {"type": "note", "text": "Screenshots use a demonstration site. Your theme, available controls, and report totals may differ."}
       ]
     },
@@ -167,14 +167,14 @@
     },
     {
       "id": "manage", "section": "4. Managing Topics", "title": "4.1 Find an item in Manage Topics",
-      "intro": "Open Blog Search > Manage Topics. The tabs are Subject Areas, Categories, Topics, and Export. Subject Areas opens by default.",
+      "intro": "Open Blog Search > Manage Topics. Editors and Administrators can view descriptions and links and export the structure (Section 4.5). Only Administrators can make changes.",
       "blocks": [
-        {"type": "image", "file": "topic-search.png", "height": 300, "caption": "The search field, Browse All, and Add controls work the same way on all three editing tabs."},
+        {"type": "image", "file": "topic-search.png", "height": 300, "caption": "Subject Areas opens first. Editors and Administrators see Export. Only Administrators see Add."},
         {"type": "steps", "items": [
           "Choose the appropriate tab and click in its search box. An alphabetical list opens <b>before you type</b>. Scroll within the list to reveal more choices.",
-          "Type any part of the name to narrow the list. Clear the text to show all choices again. Click a result to open its relationship editor; there is no separate Search button during normal use.",
+          "Type any part of a name to narrow the list. Select a result to see its description and links. Clear the text to see the full list again.",
           "Use <b>Browse All</b> for the full alphabetical directory, or <b>View All Matches</b> when offered for a longer result list. These directories have page controls. <b>Clear Search</b> returns to the search-first view; it does not delete anything.",
-          "Every directory has an <b>Edit Relationships</b> link. Categories also have clickable names and show their linked Subject Areas and Topics. Select <b>Show all N topics</b> to expand a longer list, or <b>Show fewer</b> to collapse it."
+          "Editors select <b>View</b>. Administrators select <b>Edit Relationships</b>. Categories also have clickable names and show their Subject Areas and Topics. Select <b>Show all N topics</b> to expand a list or <b>Show fewer</b> to collapse it."
         ]},
         {"type": "note", "text": "Keyboard: use the arrow keys to focus a suggestion, then Enter to open it. Enter while still in the search box opens the full matching results. Escape closes suggestions. If live suggestions are unavailable, a Search button remains as a fallback."}
       ]
@@ -243,7 +243,7 @@
     },
     {
       "id": "export", "section": "4. Managing Topics", "title": "4.5 Export the structure",
-      "intro": "Open Blog Search > Manage Topics and select the Export tab to download the Subject Area, Category, and Topic structure.",
+      "intro": "Editors and Administrators can download Subject Areas, Categories and Topics as a PDF or CSV. Open Blog Search > Manage Topics > Export.",
       "blocks": [
         {"type": "image", "file": "export.png", "height": 235, "caption": "The Export tab provides a readable PDF or a spreadsheet-friendly CSV."},
         {"type": "steps", "items": [
@@ -258,7 +258,7 @@
     },
     {
       "id": "analytics", "section": "5. AI Analytics", "title": "5.1 Start with Overview",
-      "intro": "Open Blog Search > AI Analytics. Overview combines the costs of reader questions and post metadata generation.",
+      "intro": "Editors and Administrators can view all three reports in Blog Search > AI Analytics. Overview combines the costs of reader questions and post metadata generation.",
       "blocks": [
         {"type": "image", "file": "analytics-overview.png", "height": 235, "caption": "All three tabs share the same date shortcuts. All retained is selected by default."},
         {"type": "steps", "items": [
@@ -290,7 +290,7 @@
         {"type": "steps", "items": [
           "Select a date range. To focus on unsuccessful searches, check <b>Zero results</b> and select <b>Apply filters</b>.",
           "Read the <b>Questions</b> table. It shows the question, cost, result count, source, and token usage. <b>AI review details</b> provides more technical detail when needed.",
-          "Select <b>Export questions CSV</b> to download records matching the active filters. Treat question text as potentially sensitive when sharing the file."
+          "Administrators can select <b>Export questions CSV</b> to download matching records. Treat readers' questions as potentially sensitive."
         ]},
         {"type": "note", "text": "A cached question may reuse earlier work and cost less. The Cost by period table lower on the page shows its own Today / This month / All retained totals, independently of the filters above."}
       ]
@@ -303,7 +303,7 @@
         {"type": "steps", "items": [
           "Choose the reporting dates. Read <b>Total estimated cost</b>, <b>Average cost per generation run</b>, and <b>Generation runs</b>.",
           "Find the article in <b>Generation runs</b>. Expand its generation details when you need to understand the charges making up the total.",
-          "Select <b>Export metadata costs CSV</b> to download the filtered cost records for further review."
+          "Administrators can select <b>Export metadata costs CSV</b> to download the filtered cost records."
         ]},
         {"type": "h2", "text": "A run is not the same as a post"},
         {"type": "p", "text": "Generating metadata again starts another run, even for the same article. Retries within a run remain part of that run. The total includes both the metadata request and its post-vector work. For example, generating an article twice can produce two runs for one article."},
@@ -317,7 +317,7 @@
     },
     {
       "id": "settings", "section": "6. Settings", "title": "6.1 Choose publishing defaults",
-      "intro": "Open Blog Search > Settings. These are site-wide starting choices, not changes to individual published articles.",
+      "intro": "Administrators: open Blog Search > Settings. These defaults apply to new posts, not previously published articles.",
       "blocks": [
         {"type": "h2", "text": "Metadata Generation"},
         {"type": "table", "widths": [0.26,0.74], "headers": ["Choice", "What happens after first publication"], "rows": [
@@ -346,7 +346,7 @@
     },
     {
       "id": "system-status", "section": "7. Guide & System Info", "title": "7.1 Read or download the publisher guide",
-      "intro": "Open Blog Search > Guide &amp; System Info to find the publisher guide.",
+      "intro": "Authors, Editors and Administrators can open Blog Search > Guide &amp; System Info.",
       "blocks": [
         {"type": "p", "text": "Select <b>Read Guide</b> to open the Ehrman Search Publisher Guide in a new browser tab, or <b>Download PDF</b> to keep a copy for offline reading or printing. Both copies are included with the installed plugin."},
         {"type": "image", "file": "guide-buttons.png", "height": 48, "display_width": 260, "caption": "Read online or download a PDF copy."},

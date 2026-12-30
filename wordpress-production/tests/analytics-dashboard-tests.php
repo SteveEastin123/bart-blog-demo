@@ -46,6 +46,7 @@ $render_dashboard = static function ( array $values, int $page = 1, bool $was_re
 };
 $assert( false !== $wpdb->query( 'START TRANSACTION' ), 'Could not start analytics test transaction.' );
 try {
+	wp_set_current_user( (int) $status_admins[0] );
 	$insert = static function ( $table, $values ) use ( $wpdb, $assert ) {
 		$assert( false !== $wpdb->insert( $table, $values ), 'Analytics fixture insertion failed: ' . $wpdb->last_error );
 	};
@@ -239,6 +240,7 @@ try {
 	$assert( ! str_contains( $html, $marker . ' taxonomy' ) && ! str_contains( $html, $marker . ' experiment' ), 'Hidden methods appeared in dashboard details.' );
 	$assert( str_contains( $html, '1.200' ) && str_contains( $html, '0.400' ), 'Combined and average costs are missing from dashboard.' );
 	$dashboard = $dashboard_dom( $html );
+	require __DIR__ . '/blog-search-access-tests.php';
 	$assert( ! str_contains( $html, 'Token and cache details' ) && ! str_contains( $html, 'WordPress-cached stages:' ), 'Aggregate token/cache section is still displayed.' );
 	$assert_same( 0, $dashboard->query( '//a[contains(.,"Export AI reviews CSV") or contains(@href,"dataset=refinements")]' )->length, 'AI review download is still offered.' );
 	$assert_same( 1, $dashboard->query( '//a[normalize-space(.)="Export questions CSV"]' )->length, 'Question export must appear only once.' );

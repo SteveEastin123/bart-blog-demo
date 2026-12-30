@@ -34,6 +34,19 @@ final class Admin_Menu {
 		add_action( 'admin_menu', array( self::class, 'redirect_legacy' ), 1 );
 	}
 
+	/**
+	 * Resolve page access, including read-only topic exports, but not analytics exports.
+	 *
+	 * @param string $slug Plugin page slug.
+	 */
+	public static function view_capability( string $slug ): string {
+		return match ( $slug ) {
+			self::METADATA, self::INFORMATION => Post_Ingestion_Access::CAPABILITY,
+			self::ORGANIZATION, self::ANALYTICS => current_user_can( 'manage_options' ) ? 'manage_options' : 'edit_others_posts',
+			default => 'manage_options',
+		};
+	}
+
 	/** Registers the ordered menu and screen-specific request handlers. */
 	public static function add_pages(): void {
 		add_menu_page(
@@ -53,7 +66,7 @@ final class Admin_Menu {
 		);
 		foreach ( $pages as $slug => $page ) {
 			$label      = self::METADATA === $slug ? Post_Ingestion_Admin_Status::menu_title( $page[0] ) : $page[0];
-			$capability = self::METADATA === $slug ? Post_Ingestion_Access::CAPABILITY : 'manage_options';
+			$capability = self::view_capability( $slug );
 			$hook       = add_submenu_page( self::METADATA, $page[0], $label, $capability, $slug, $page[1] );
 			if ( false !== $hook ) {
 				self::$screens[ $slug ] = $hook;
@@ -85,7 +98,7 @@ final class Admin_Menu {
 		if ( 'tools.php' !== $pagenow || ! in_array( $page, array( self::METADATA, self::ORGANIZATION, self::ANALYTICS, self::SETTINGS, self::INFORMATION ), true ) ) {
 			return;
 		}
-		if ( ! current_user_can( self::METADATA === $page ? Post_Ingestion_Access::CAPABILITY : 'manage_options' ) ) {
+		if ( ! current_user_can( self::view_capability( $page ) ) ) {
 			wp_die( esc_html__( 'You are not allowed to access this page.', 'ehrman-blog-discovery' ), '', array( 'response' => 403 ) );
 		}
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Query values are URL-encoded, not executed; destinations validate their own inputs.

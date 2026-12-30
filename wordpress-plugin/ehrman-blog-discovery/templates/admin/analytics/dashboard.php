@@ -44,7 +44,9 @@ $reset_context  = array(
 	<p><?php echo esc_html( $view['cost_details'] ); ?></p>
 	<p><?php echo esc_html__( 'Costs are estimates based on API-reported usage and recorded pricing. Confirm billed amounts in the OpenAI usage dashboard. Index preparation is reported separately.', 'ehrman-blog-discovery' ); ?></p>
 	<h2><?php echo esc_html__( 'Questions', 'ehrman-blog-discovery' ); ?></h2>
-	<p><a class="button" href="<?php echo esc_url( $view['export_url'] ); ?>"><?php echo esc_html__( 'Export questions CSV', 'ehrman-blog-discovery' ); ?></a></p>
+	<?php if ( current_user_can( 'manage_options' ) ) : ?>
+		<p><a class="button" href="<?php echo esc_url( $view['export_url'] ); ?>"><?php echo esc_html__( 'Export questions CSV', 'ehrman-blog-discovery' ); ?></a></p>
+	<?php endif; ?>
 	<?php
 	// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The trusted partial escapes its display values.
 	echo Template::render( 'admin/analytics/questions.php', array( 'rows' => $view['questions'] ) );
@@ -62,7 +64,9 @@ $reset_context  = array(
 	<?php echo esc_html( $view['index_note'] ); ?>
 	</p>
 	<?php
-	// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The trusted partial escapes its display values.
-	echo Template::render( 'admin/analytics/reset.php', $reset_context );
+	if ( current_user_can( 'manage_options' ) ) {
+		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The trusted partial escapes its display values.
+		echo Template::render( 'admin/analytics/reset.php', $reset_context );
+	}
 	?>
 </div>

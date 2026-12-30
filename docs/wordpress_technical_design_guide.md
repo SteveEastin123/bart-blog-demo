@@ -54,7 +54,7 @@ Both `ehrman-blog-search.zip` and `plugin-source.zip` use the folder `ehrman-blo
 
 Select a colored path to find the file in [section 7](#7-source-file-inventory). All paths start at the plugin root.
 
-`src/Core/Admin_Menu.php` registers the menu in `add_pages()`. The first three entries call `render()`.
+`src/Core/Admin_Menu.php` registers the menu in `add_pages()`. Check `view_capability()` for page access. Authors can open Guide & System Info. Editors can also view and export the topic structure and read full AI reports. Topic changes, settings, AI exports and resets require `manage_options`.
 
 | Blog Search menu | Entry point and related files |
 | --- | --- |
@@ -105,7 +105,7 @@ The `external_posts` table holds the live search records for imported articles a
 
 #### Ask AI vector coverage
 
-An eligible article has a source ID, a summary and no Ignore topic. Sample output from **Installation and Integration Guide section 8.1**:
+An eligible article has a source ID, a summary and no Ignore topic. Sample output from **Installation and Integration Guide section 7.1**:
 
 ```text
 Content embeddings: 120 current of 120 eligible (0 missing, 0 stale, 0 obsolete).
@@ -248,7 +248,7 @@ For label mapping, compare `src/Ingestion/Post_Ingestion_Worklist.php` with `src
 
 **Scheduled:** The plugin records an authorized publisher when the article is saved. If WordPress later publishes the scheduled post without a logged-in user, the job can use that saved identity. The worker rechecks permission and source content before analysis.
 
-> For posts scheduled before installation, check Post Metadata after publication. See section 7.3 of the Installation and Integration Guide for recovery.
+> For posts scheduled before installation, check Post Metadata when they go live. See section 6.3 of the Installation and Integration Guide for how to handle missing metadata.
 
 <!-- page -->
 
@@ -380,7 +380,7 @@ The editor and `assets/js/post-ingestion-progress.js` use REST for metadata gene
 | --- | --- |
 | `admin_post_ehrman_ingestion_*` | `admin-post.php` dispatches Post Metadata actions to `Post_Ingestion_Admin_Actions`. |
 | `load-{screen}` | `Admin_Menu` connects Manage Topics to `Topic_Organization_Page::save()` and Post Metadata to `Post_Ingestion_Page::prepare_progress()`. |
-| `admin_post_ehrman_organization_export` | `Organization_Export_Page` handles the export request. |
+| `admin_post_ehrman_organization_export` | `Organization_Export_Page` checks Manage Topics access for both PDF and CSV. |
 | `wp_ajax_ehrman_public_preview` | `Post_Public_Preview::editor_action()` handles cutoff changes in the editor. |
 | `wp_ajax_ehrman_post_video` | `Post_Video::preview()` handles video preview requests. |
 | `GET` or `POST` on `/wp/v2/settings` | `assets/js/admin-settings.js` uses the WordPress settings endpoint, outside the plugin namespace. |
@@ -407,7 +407,7 @@ Use the URLs supplied by WordPress. The first three rows are public; the remaini
 
 The Gold and Platinum tags are standard WordPress post tags. Preview shortcodes are stored in the article. The site's shortcode handlers control the call to action and protected text. These are separate decisions: choosing All Users does not remove an existing preview cutoff.
 
-Before changing either path, review the existing editor extensions and site rules. Check section 5.3 of the Installation and Integration Guide for setup and section 4 of the Testing Guide for reader checks. A successful save does not prove the restriction works.
+Before changing either path, review the existing editor extensions and site rules. See section 5.3 of the Installation and Integration Guide for setup. Use the **Audience and scheduling** and **Public Preview Cutoff** checks in the Testing Guide to verify reader access.
 
 #### Theme and public search pages
 
@@ -417,7 +417,7 @@ For controls or result markup, follow the renderer and template in [section 2.3]
 
 #### OpenAI and scheduled work
 
-`OpenAI_Credentials` resolves the server-side key. The web process and any separate scheduled worker both need access. See sections 5.2 and 9.3 of the Installation and Integration Guide for setup and model defaults.
+`OpenAI_Credentials` resolves the server-side key. The web process and any separate scheduled worker both need access. See sections 5.2 and 8.3 of the Installation and Integration Guide for setup and model defaults.
 
 | Request | Data used |
 | --- | --- |
@@ -472,7 +472,7 @@ Reproduce the symptom in a private sandbox with the affected role. Record the lo
 
 | Reported problem | Confirm the cause, correct it and retest |
 | --- | --- |
-| **Delete is unavailable** | Check Allow Deletion and the item's blockers. Trace `preview()` in `src/Browse/Organization_Deletion_Service.php`. Resolve only unintended links through Manage Topics. Confirm an assigned topic remains protected. |
+| **Delete is unavailable** | Editors have read-only access. For Administrators, check Allow Deletion and the item's blockers. Trace `preview()` in `src/Browse/Organization_Deletion_Service.php`. Confirm an assigned topic remains protected. |
 | **Costs do not reconcile** | Match dates, attempts and cache hits before comparing totals. Follow `overview()` in `src/Analytics/AI_Cost_Report.php`. Correct the filter or grouping, not historical charges. Reconcile both detail tabs with Overview for the same dates. |
 
 <!-- page -->
@@ -506,7 +506,7 @@ Draft `147` shows both states as `queued` and a last update of 14:00 UTC. After 
 
 #### 3. Recover once and verify
 
-Restore the scheduler if needed. Recheck the row: a late worker may have finished. If idle and unresolved, recover through Post Metadata. Never edit status fields or republish to retry. With charges approved, test immediate and scheduled publication (**Testing Guide**, section 2.2). Confirm each eligible Automatic post has one live record and one current vector.
+Restore the scheduler if needed. Recheck the row: a late worker may have finished. If idle and unresolved, recover through Post Metadata. Never edit status fields or republish to retry. With charges approved, test immediate and scheduled publication in the sandbox. Confirm each eligible Automatic post has one live record and one current vector.
 
 <!-- page -->
 
@@ -536,7 +536,7 @@ Restore the scheduler if needed. Recheck the row: a late worker may have finishe
 | --- | --- |
 | `ehrman_ai_semantic_rate_limit` | **429.** The plugin temporarily limited questions. Wait before testing again. |
 | `ehrman_embedding_not_configured` | **503.** Check server-side credentials for the process making the request. Never print the key. |
-| `ehrman_semantic_index_empty` | **503.** No usable results. Check vector coverage (Installation and Integration Guide, section 8.1). |
+| `ehrman_semantic_index_empty` | **503.** No usable results. Check vector coverage (Installation and Integration Guide, section 7.1). |
 | `ehrman_ai_refine_invalid` | Invalid review. Even **200** can mean a fallback to broader matches. Check the review error and notice. |
 
 <!-- page -->
@@ -588,24 +588,24 @@ For a plugin fix, retain the original release and a clean copy of the changed so
 
 1. **Stage the runtime files.** Create a clean `ehrman-blog-search/` folder. Copy `ehrman-blog-search.php`, `readme.txt`, `uninstall.php` and the complete `src/`, `templates/`, `assets/` and `docs/` directories from the checked plugin. Keep the bundled export library under `assets/vendor/`.
 2. **Inspect the ZIP.** Compress that folder as `ehrman-blog-search.zip`. Its first level must be the single plugin folder, with the main PHP file immediately inside. Exclude the root Composer `vendor/` directory, development tools, secrets, test data and the separate search data package.
-3. **Rehearse an upgrade.** Back up a private sandbox. Record versions, links and vector coverage. Follow section 8.4 of the Installation and Integration Guide. Do not repeat the initial import. Reproduce the issue with the same role and data.
+3. **Rehearse an upgrade.** Back up a private sandbox. Record versions, links and vector coverage. Follow section 7.4 of the Installation and Integration Guide. Do not repeat the initial import. Reproduce the issue with the same role and data.
 
 #### Choose regression tests
 
-Repeat the failing scenario first. Use the **Testing Guide** sections below for publishing and search. Check public pages on desktop and mobile. Obtain approval for any AI charges.
+Repeat the failing scenario first. Use the **Testing Guide** for publishing and membership checks. Check public pages on desktop and mobile. Obtain approval for any AI charges.
 
 | Changed area | What to verify after a fix |
 | --- | --- |
-| Search pages and ranking | Repeat the affected query and an unrelated one. Verify all three tools (section 5). |
-| Permissions and import links | Compare owner, Editor and second Author access (section 3.1). Check linked articles in section 3.3. |
-| Editor and proofreading | Drafts, images and status persist across the handoff (sections 2.1 and 3.2). |
-| Metadata workflows | Verify manual approval, revisions and automatic processing for immediate and scheduled posts (section 2.2). |
-| Video and transcript | Verify playback, required text and transcript privacy (sections 2.1 and 2.3). |
-| Audience and preview | Verify tags and cutoffs in separate reader sessions (section 4). |
+| Search pages and ranking | Repeat the affected query and an unrelated one. Verify all three tools using sections 5.1 and 5.2 of the Installation and Integration Guide. |
+| Permissions and import links | Compare access as the author, an Editor and another Author. Check linked articles using step 4.4.3 of the Installation and Integration Guide. |
+| Editor and proofreading | Check that drafts, images and proofreading status persist across the handoff. |
+| Metadata workflows | Verify who can manage metadata and confirm a scheduled post generates metadata when it goes live. |
+| Video and transcript | Verify playback, transcript privacy and the transcript requirement for a video without text. |
+| Audience and preview | Verify tags and cutoffs in separate reader sessions. |
 
-**For administration fixes**, retest the affected feature directly. For Manage Topics, verify links, descriptions, exports and deletion safeguards. For AI Analytics, compare filters, costs and exports for the same period.
+**For administration fixes**, compare an Editor and an Administrator. Both can export the topic structure as PDF or CSV and see the same questions, AI reviews and per-post costs. Only the Administrator can change the structure or settings, export AI reports or reset analytics.
 
-**Pass:** The issue is fixed, other workflows still work and editorial changes are intact. Record the release, evidence and skipped tests. If verification fails, follow section 7.4 of the Installation and Integration Guide.
+**Pass:** The issue is fixed, other workflows still work and editorial changes are intact. Record the release, evidence and skipped tests. If verification fails, follow section 6.4 of the Installation and Integration Guide.
 
 <!-- page -->
 

@@ -147,7 +147,14 @@ Ask AI uses the selected title-and-summary vector pipeline, combining
 semantic similarity with lexical and exact topic, alias, and secondary-keyword
 ranking signals.
 
-## Administrator Post Ingestion
+## Post Ingestion and Blog Search Access
+
+Authors can manage their own posts and metadata and open **Guide & System Info**.
+Editors can also work on other authors' posts, view and export the topic structure
+as PDF or CSV, and read every **AI Analytics** report, including questions, AI reviews
+and per-post costs. Administrators alone can change the topic structure or settings,
+export AI reports, reset analytics or view unlinked imports. These are standard WordPress
+roles; the plugin checks capabilities and does not change role assignments.
 
 The normal local copy stays `EHRMAN_DISCOVERY_POST_SOURCE=json` for downloaded
 post preparation. The plugin defaults to database-managed approval when the
@@ -170,8 +177,8 @@ therefore include metadata retained for trashed, draft, or private posts. Actual
 Keyword Search, Browse Topics, and Ask AI results still enforce publication
 visibility. Permanent-deletion cleanup removes the owned autocomplete metadata.
 
-The plugin includes an administrator-only **Post Metadata** panel in the normal
-WordPress post editor. After publishing, select **Create Metadata**; WordPress
+The **Post Metadata** panel requires permission to publish and edit the post.
+In Manual mode, select **Create Metadata** after publishing. WordPress
 supplies the post ID, title, URL, author, publication date, and complete text.
 No manual ID entry or copying is required. **Blog Search > Post Metadata** retains
 review, approval, retry and history functions at
@@ -186,7 +193,7 @@ or editable Reviewer Notes field. The
 stored proposal retains validation and review evidence. Manual mode requires
 explicit approval before live search changes.
 Metadata generation defaults to Automatic unless a site preference is saved
-at **Blog Search > Settings**. Administrators can override that choice under
+at **Blog Search > Settings**. Publishers can override that choice under
 **Publish > Metadata** before first publication. Automatic mode validates and
 approves metadata and creates its vector in a background job. Changing the
 default does not process existing posts.
@@ -317,7 +324,7 @@ during a historical rollback: it force-imports canonical JSON.
 - MariaDB stores WordPress and discovery-index data in the local and target Render configurations.
 - Only `wp-content/uploads` requires a WordPress persistent disk.
 - Result links open Bart's existing post URLs; full post bodies are not stored.
-- The ingestion workflow retains full post text only in pending administrator
+- The ingestion workflow retains full post text only in pending metadata
   drafts and removes it after approval.
 - `/healthz` does not depend on WordPress installation state.
 - The production plugin does not register the test-only parity route.

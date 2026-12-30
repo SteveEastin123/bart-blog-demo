@@ -75,7 +75,9 @@ $unknown  = $metadata ? $summary['unknown'] : $overview['metadata']['unknown'] +
 			<p><?php echo esc_html__( 'Cached input tokens are provider-side prompt-cache reads and are included in input tokens. Reasoning tokens are included in output tokens. Totals reflect recorded usage within the active filters; unreported usage is not included.', 'ehrman-blog-discovery' ); ?></p>
 		</details>
 		<h2><?php echo esc_html__( 'Generation runs', 'ehrman-blog-discovery' ); ?></h2>
-		<p><a class="button" href="<?php echo esc_url( $view['export_url'] ); ?>"><?php echo esc_html__( 'Export metadata costs CSV', 'ehrman-blog-discovery' ); ?></a></p>
+		<?php if ( current_user_can( 'manage_options' ) ) : ?>
+			<p><a class="button" href="<?php echo esc_url( $view['export_url'] ); ?>"><?php echo esc_html__( 'Export metadata costs CSV', 'ehrman-blog-discovery' ); ?></a></p>
+		<?php endif; ?>
 		<?php
 		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Trusted partial escapes all event fields.
 		echo Template::render( 'admin/analytics/metadata-runs.php', array( 'rows' => $view['runs'] ) );

@@ -1,14 +1,14 @@
 # Manage Topics: Subject Areas, Categories, and Topics
 
-Administrators can open **Blog Search > Manage Topics > Topics** to create topics
-and manage their category links. This is part of the production plugin, not the
-demo-only reviewer tools.
+Editors and Administrators can search, browse and export the structure under
+**Blog Search > Manage Topics**. Editors select **View** to see descriptions and
+relationships. Only Administrators can create, edit or delete items and change links.
 
-Tabs are ordered **Subject Areas**, **Categories**, **Topics**, **Export**. Subject Areas is
+Tabs are ordered **Subject Areas**, **Categories**, **Topics**, then **Export**. Subject Areas is
 the default when opening Manage Topics; older unscoped topic-edit links
 remain supported. All newly generated links specify their tab explicitly.
 The **Subject Areas** tab uses the same search-first layout and category picker.
-The three editing tabs place the search field, **Browse All**, and **Add** in that order.
+The first three tabs have a search field and **Browse All**. Administrators also see **Add**.
 The separate **Search** button is hidden only after live suggestions initialize;
 it remains available when JavaScript is disabled or the search script fails to load.
 Selecting a search result or directory entry opens its category links. The full directory is
@@ -20,9 +20,9 @@ optional; each tab preserves its own navigation through searches and saves.
   choices on click or keyboard focus, even before typing. It initially renders
   up to 24 entries; scrolling or advancing with the arrow keys reveals more.
   Typing filters the complete directory, and clearing the field restores all
-  choices. Selecting an entry opens its relationship editor. Escape or moving
+  choices. Selecting an entry opens its details. Escape or moving
   outside the search closes the choices. Matching uses the current directory
-  already loaded on this administrator-only page, without additional requests.
+  already loaded on the page, without additional requests.
 - Use **Browse All Topics** for the alphabetical list, 25 records at a time, or
   **View All Matches** to see paginated search results. The search form also works
   without JavaScript. Enter in the search field can still submit a full search;
@@ -197,8 +197,9 @@ PDF generation runs locally in the browser using bundled pdfmake and Roboto asse
 there are no external requests or new PHP runtime dependencies. CSV also works
 without JavaScript. PDF requires JavaScript.
 
-Downloads use a dedicated `admin-post.php` action protected by `manage_options`,
-a POST request, and a nonce. Unknown, stale, malformed, or other-path selections
+Both downloads use the same capability check as Manage Topics
+(`edit_others_posts` or `manage_options`). The dedicated `admin-post.php` action
+requires a POST request and a nonce. Unknown, stale, malformed, or other-path selections
 are rejected. The export cannot change the database or import data.
 These are review documents, not a replacement for the JSON/vector handoff package.
 

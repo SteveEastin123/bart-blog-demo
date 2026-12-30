@@ -20,7 +20,7 @@ final class AI_Analytics_Reset_Handler {
 	 */
 	public function handle(): void {
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'You are not allowed to reset AI search analytics.', 'ehrman-blog-discovery' ) );
+			wp_die( esc_html__( 'You are not allowed to reset AI search analytics.', 'ehrman-blog-discovery' ), '', array( 'response' => 403 ) );
 		}
 		check_admin_referer( 'ehrman_ai_analytics_reset' );
 

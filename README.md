@@ -3,7 +3,7 @@
 This repository contains the discovery system for browsing and searching Bart
 Ehrman's blog. The current product and handoff target is the WordPress/MariaDB
 implementation. The production plugin provides Browse Topics, Keyword Search,
-Ask AI, AI analytics, and administrator metadata publishing. Reviewer Tools is
+Ask AI, AI analytics, and post metadata publishing. Reviewer Tools is
 a separate demo-only companion, not part of the production plugin.
 
 The repository is private because its indexing sources include member-only post

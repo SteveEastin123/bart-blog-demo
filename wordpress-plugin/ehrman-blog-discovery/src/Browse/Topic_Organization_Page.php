@@ -50,7 +50,7 @@ final class Topic_Organization_Page {
 	 * @param string $hook Current administration screen.
 	 */
 	public static function enqueue( string $hook ): void {
-		if ( ! Admin_Menu::is_screen( self::SLUG, $hook ) || ! current_user_can( 'manage_options' ) ) {
+		if ( ! Admin_Menu::is_screen( self::SLUG, $hook ) || ! current_user_can( Admin_Menu::view_capability( self::SLUG ) ) ) {
 			return;
 		}
 		foreach ( array( 'js', 'css' ) as $extension ) {
@@ -67,17 +67,30 @@ final class Topic_Organization_Page {
 		}
 	}
 
+	/**
+	 * Reject admin-only requests before WordPress sends the page header.
+	 *
+	 * @param bool $saving Whether the load hook is processing a form submission.
+	 */
+	private static function check_access( bool $saving = false ): void {
+		if ( current_user_can( 'manage_options' ) ) {
+			return;
+		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Check access before processing any request or nonce.
+		if ( $saving || isset( $_GET['action'] ) || isset( $_GET['description'] ) ) {
+			wp_die( esc_html__( 'You cannot manage search organization.', 'ehrman-blog-discovery' ), '', array( 'response' => 403 ) );
+		}
+	}
+
 	/** Handles a nonce-protected POST; validation errors keep the form populated. */
 	public static function save(): void {
 		self::$submitted = null;
 		self::$error     = '';
 
 		$method = isset( $_SERVER['REQUEST_METHOD'] ) && is_string( $_SERVER['REQUEST_METHOD'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) : '';
+		self::check_access( 'POST' === $method );
 		if ( 'POST' !== $method ) {
 			return;
-		}
-		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'You cannot manage search organization.', 'ehrman-blog-discovery' ), '', array( 'response' => 403 ) );
 		}
 		$tab = self::tab();
 		if ( 'export' === $tab ) {
@@ -135,16 +148,18 @@ final class Topic_Organization_Page {
 
 	/** Renders search, the optional directory, or one organization form. */
 	public static function render(): void {
-		if ( ! current_user_can( 'manage_options' ) ) {
+		if ( ! current_user_can( Admin_Menu::view_capability( self::SLUG ) ) ) {
 			return;
 		}
-		if ( 'export' === self::tab() ) {
+		self::check_access();
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Read-only navigation; each value is normalized below.
+		$input      = Database::associative_row( wp_unslash( $_GET ) ) ?? array();
+		$tab        = self::tab();
+		$can_manage = current_user_can( 'manage_options' );
+		if ( 'export' === $tab ) {
 			Organization_Export_Page::render();
 			return;
 		}
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Read-only navigation; each value is normalized below.
-		$input         = Database::associative_row( wp_unslash( $_GET ) ) ?? array();
-		$tab           = self::tab();
 		$subject_areas = 'subject-areas' === $tab;
 		$category_tab  = 'categories' === $tab;
 		$service       = self::service( $tab );
@@ -167,7 +182,7 @@ final class Topic_Organization_Page {
 		$editing_description = null !== $item && ( null !== self::$submitted ? 'description' === self::$submitted['action'] : 'edit' === Database::text( $input['description'] ?? null ) );
 		$confirming_delete   = null !== $item && ( 'delete' === Database::text( $input['action'] ?? null ) || 'delete' === ( self::$submitted['action'] ?? '' ) );
 		$is_form             = $creating || null !== $item;
-		$relationship_form   = $is_form && ! $editing_description && ! $confirming_delete;
+		$relationship_form   = $can_manage && $is_form && ! $editing_description && ! $confirming_delete;
 		// Direct edits need only the selected record; directories belong to the search view.
 		$all = $is_form ? array() : match ( true ) {
 			$service instanceof Category_Organization_Service => $service->categories(),
@@ -181,7 +196,8 @@ final class Topic_Organization_Page {
 		$page    = min( $pages, max( 1, self::positive_id( $input['pagenum'] ?? null ) ) );
 		$linked  = array_map( static fn( array $row ): int => Database::integer( $row['id'] ), Database::associative_rows( $item['categories'] ?? null ) );
 		$context = array(
-			'deletion'            => null !== $item ? ( new Organization_Deletion_Service() )->preview( $tab, $id ) : null,
+			'can_manage'          => $can_manage,
+			'deletion'            => $can_manage && null !== $item ? ( new Organization_Deletion_Service() )->preview( $tab, $id ) : null,
 			'confirming_delete'   => $confirming_delete,
 			'tab'                 => $tab,
 			'category_tab'        => $category_tab,
@@ -191,10 +207,10 @@ final class Topic_Organization_Page {
 			'labels'              => Organization_Page_Labels::for_tab( $tab ),
 			'item_id'             => Database::integer( $item['id'] ?? null ),
 			'is_form'             => $is_form,
-			'edit_label'          => __( 'Edit Relationships', 'ehrman-blog-discovery' ),
+			'edit_label'          => $can_manage ? __( 'Edit Relationships', 'ehrman-blog-discovery' ) : __( 'View', 'ehrman-blog-discovery' ),
 			'editing_description' => $editing_description,
 			'error'               => $error,
-			'saved'               => sanitize_key( Database::text( $input['saved'] ?? null ) ),
+			'saved'               => $can_manage ? sanitize_key( Database::text( $input['saved'] ?? null ) ) : '',
 			'creating'            => $creating,
 			'item'                => $item,
 			'categories'          => $relationship_form && ! $category_tab ? ( new Topic_Organization_Service() )->categories() : array(),

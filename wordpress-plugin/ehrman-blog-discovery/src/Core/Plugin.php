@@ -100,7 +100,7 @@ final class Plugin {
 
 	/** Renders publisher documentation and read-only system information. */
 	public function render_information_page(): void {
-		if ( ! current_user_can( 'manage_options' ) ) {
+		if ( ! current_user_can( Admin_Menu::view_capability( Admin_Menu::INFORMATION ) ) ) {
 			return;
 		}
 

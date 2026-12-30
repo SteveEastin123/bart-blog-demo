@@ -24,7 +24,9 @@ $list_url     = $url();
 		<input id="ebd-find-topic" name="s" type="search" autocomplete="off" aria-controls="ebd-topic-matches" value="<?php echo esc_attr( $view['query'] ); ?>">
 		<button type="submit" class="button"><?php echo esc_html( $labels['search'] ); ?></button>
 		<a class="button" href="<?php echo esc_url( $url( array( 'view' => 'all' ) ) ); ?>"><?php echo esc_html( $labels['browse'] ); ?></a>
-		<a class="button button-primary" href="<?php echo esc_url( $url( array( 'action' => 'new' ) ) ); ?>"><?php echo esc_html( $labels['add'] ); ?></a>
+		<?php if ( $view['can_manage'] ) : ?>
+			<a class="button button-primary" href="<?php echo esc_url( $url( array( 'action' => 'new' ) ) ); ?>"><?php echo esc_html( $labels['add'] ); ?></a>
+		<?php endif; ?>
 		<?php if ( $view['show_list'] ) : ?>
 			<a href="<?php echo esc_url( $list_url ); ?>"><?php esc_html_e( 'Clear Search', 'ehrman-blog-discovery' ); ?></a>
 		<?php endif; ?>

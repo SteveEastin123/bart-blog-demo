@@ -51,7 +51,10 @@ The builder also copies both finished formats into
 installable plugin: **Blog Search > Guide & System Info** links to these bundled
 copies using the installed plugin URL. No Render or local-demo URL is required.
 They are static, public-readable documentation with no credentials or live data;
-the administrative information page itself requires `manage_options`.
+the Guide & System Info page in WordPress requires `publish_posts` (Author,
+Editor or Administrator). Editors can also read all AI reports and view and
+export the topic structure as PDF or CSV. Only Administrators can change the
+structure or settings, export AI reports or reset analytics.
 
 ## Maintenance
 

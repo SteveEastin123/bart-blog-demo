@@ -20,6 +20,24 @@ $subject_areas = $view['subject_areas'];
 $category_tab  = $view['category_tab'];
 $edit_label    = $view['edit_label'];
 $list_url      = $url();
+if ( ! $view['can_manage'] ) {
+	$groups = $category_tab ? array(
+		__( 'Subject Areas', 'ehrman-blog-discovery' ) => $item['subject_areas'],
+		__( 'Topics', 'ehrman-blog-discovery' )        => array_merge( $item['topics'], $item['protected_topics'] ),
+	) : array(
+		__( 'Categories', 'ehrman-blog-discovery' ) => $item['categories'],
+	);
+	?>
+	<h2><?php echo esc_html( $item['name'] ); ?></h2>
+	<p><?php echo esc_html( $item['description'] ); ?></p>
+	<?php foreach ( $groups as $heading => $links ) : ?>
+		<h3><?php echo esc_html( $heading ); ?></h3>
+		<p><?php echo $links ? esc_html( implode( '; ', array_column( $links, 'name' ) ) ) : esc_html__( 'None linked', 'ehrman-blog-discovery' ); ?></p>
+	<?php endforeach; ?>
+	<a class="button" href="<?php echo esc_url( $list_url ); ?>"><?php echo esc_html( $labels['back'] ); ?></a>
+	<?php
+	return;
+}
 ?>
 <h2><?php echo $view['creating'] ? esc_html( $labels['add'] ) : esc_html( $edit_label ); ?></h2>
 <form method="post" action="<?php echo esc_url( $url( $view['creating'] ? array( 'action' => 'new' ) : array( 'edit' => $item_id ) ) ); ?>" class="ehrman-organization__form" data-ebd-topic-form>

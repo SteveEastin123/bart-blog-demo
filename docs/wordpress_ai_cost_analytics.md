@@ -1,6 +1,8 @@
 # AI Cost Analytics
 
-Administrators open **Blog Search > AI Analytics**. The default Overview tab summarizes
+Editors and Administrators can view and filter every report in **Blog Search > AI Analytics**,
+including individual questions, AI reviews and per-post costs. Only Administrators
+can export CSV files or reset analytics. The default Overview tab summarizes
 ongoing Ask AI and Post Metadata costs. Ask AI retains question-level
 usage and review details. Post Metadata groups API attempts by generation run and
 provides a CSV export. Switching tabs preserves the date range.

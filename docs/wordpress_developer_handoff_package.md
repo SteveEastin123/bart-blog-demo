@@ -6,7 +6,7 @@
 
 Ehrman Blog Search gives readers three ways to find articles. The same WordPress plugin helps staff publish posts and keep the search index current.
 
-**First sandbox installation:** Follow [sections 2](#2-package-contents) through [6](#6-sandbox-testing). **First production deployment:** Start with [section 7](#7-production-deployment). **Plugin already installed:** Use [section 8.4](#84-plan-an-upgrade) instead of repeating the import.
+**First sandbox installation:** Follow [sections 2](#2-package-contents) through [5](#5-website-integration), then use the **Testing Guide**. **First production deployment:** Start with [section 6](#6-production-deployment). **Plugin already installed:** Use [section 7.4](#74-plan-an-upgrade) instead of repeating the import.
 
 ### Contents
 
@@ -25,10 +25,9 @@ Ehrman Blog Search gives readers three ways to find articles. The same WordPress
     - [4.3 Import search data](#43-import-and-verify-the-search-data) | Validate, install and verify the supplied records
     - [4.4 Link articles](#44-link-metadata-to-wordpress-articles) | Match records to existing WordPress posts
 5. [Website integration](#5-website-integration) | Navigation, styling, AI, publishing and membership
-6. [Sandbox testing](#6-sandbox-testing) | Prepare the test site and review results
-7. [Production deployment](#7-production-deployment) | Final data, release checks and rollback
-8. [Maintenance](#8-maintenance) | Changes after launch and troubleshooting
-9. [Technical reference](#9-technical-reference) | Source files, permissions and OpenAI settings
+6. [Production deployment](#6-production-deployment) | Final data, release checks and rollback
+7. [Maintenance](#7-maintenance) | Changes after launch and troubleshooting
+8. [Technical reference](#8-technical-reference) | Source files, permissions and OpenAI settings
 
 ### 1.1 What's included
 
@@ -39,8 +38,8 @@ Ehrman Blog Search gives readers three ways to find articles. The same WordPress
 | Ask AI | Readers find relevant articles by asking a question. |
 | Add Post extension | Publishers set the audience, proofreading status, public preview cutoff and metadata mode in the WordPress editor. |
 | Post Metadata | Staff can generate metadata automatically or manually, review and edit it, and check search vector status. |
-| Manage Topics | Administrators link subject areas, categories and topics. |
-| AI Analytics | Usage and estimated costs for Ask AI and metadata generation. |
+| Manage Topics | Editors and Administrators can view and export subject areas, categories and topics as PDF or CSV. Only Administrators can make changes. |
+| AI Analytics | Editors and Administrators can review questions, AI reviews and costs by post. |
 | Settings and Guide & System Info | Site defaults, installation status and the Publisher Guide. |
 | Historical search data | Archive metadata and search vectors for eligible posts. |
 
@@ -75,7 +74,7 @@ Extract the ZIP outside the web root on the target server. **Install only `ehrma
 | --- | --- |
 | `Ehrman-Search-Installation-and-Integration-Guide.pdf` | Install, integrate and maintain the plugin. |
 | `Ehrman-Search-Developer-Reference.pdf` | Trace a workflow, inspect the database or find the source file to change. |
-| `Ehrman-Search-Testing-Guide.pdf` | Check publishing, staff roles, member access and search on a private sandbox. |
+| `Ehrman-Search-Testing-Guide.pdf` | Run six publishing and member access checks in the sandbox. |
 | `Ehrman-Search-Publisher-Guide.pdf` | Train staff on adding posts (section 2), metadata (3), topics (4) and AI Analytics (5). Also available as `Ehrman-Search-Publisher-Guide.html`. |
 
 <!-- page -->
@@ -88,7 +87,7 @@ Extract the ZIP outside the web root on the target server. **Install only `ehrma
 
 1. **Inventory existing features.** List plugins, theme code and save actions that affect Add Post. Ask publishers which controls they still need.
 2. **Resolve overlaps.** If the existing extension only customizes Add Post, deactivate it on the sandbox after the backup in [step 4.1.3](#413-pause-publishing-and-back-up). If it also handles membership, shortcodes or SEO, disable only overlapping controls and save actions.
-3. **Record how to reverse each change.** After setup, verify the editor using **sections 2 and 3 of the Testing Guide**. Apply only approved changes to production.
+3. **Record how to reverse each change.** After setup, use the **Testing Guide** to check the editor with the publishing team. Apply only approved changes to production.
 
 **Do not uninstall the existing extension or delete its data during this review.**
 
@@ -98,7 +97,7 @@ Extract the ZIP outside the web root on the target server. **Install only `ehrma
 - **Command line:** Both methods require a Linux shell, `sha256sum` and WP-CLI (`wp`). The dashboard installs the plugin only. Run WP-CLI as the site's maintenance user to import, verify and link data.
 - **Database:** Use the WordPress connection. MariaDB is the tested target. Allow table and index creation, upgrades, transactions and named locks. Use InnoDB for plugin tables, WordPress options and, for linking, WordPress posts.
 - **Services:** Check REST access, scheduled tasks (cron) and outbound HTTPS to `api.openai.com`.
-- **Staff:** Authors manage their own posts and metadata. Editors can also work on other authors' posts. Administrators manage plugin settings. See [section 9.2](#92-wordpress-permissions).
+- **Staff:** Authors manage their own posts and metadata. Editors can also work on others' posts, view and export the topic structure, and read all AI reports. Only Administrators can change the structure or settings, export AI reports or reset analytics. See [section 8.2](#82-wordpress-permissions).
 
 #### Prevent premature access to search pages
 
@@ -107,7 +106,7 @@ After activation, the plugin automatically creates and publishes any missing Bro
 - **Sandbox:** Keep the test site private. If you copied the live blog, disable email and feed delivery to subscribers before activating the plugin.
 - **Production:** Before activation, restrict access to the three search tools. **The rest of the blog can stay online.** Sitewide maintenance mode is optional.
 
-Give the release team access to test the pages. Keep the restrictions until the checks in [section 7.2](#72-production-installation) pass. These temporary measures do not replace the blog's membership rules.
+Give the release team access to test the pages. Keep the restrictions until the checks in [section 6.2](#62-production-installation) pass. These temporary measures do not replace the blog's membership rules.
 
 <!-- page -->
 
@@ -132,7 +131,7 @@ A **full sandbox** contains every imported article as a published WordPress post
 
 | Sandbox contents | Installation and testing |
 | --- | --- |
-| **All original articles** | Complete [sections 4.1](#41-confirm-the-destination-and-back-up) through [4.4](#44-link-metadata-to-wordpress-articles), then [sections 5](#5-website-integration) and [6](#6-sandbox-testing). Check access to a linked article using **Testing Guide**, section 3.3. |
+| **All original articles** | Complete [sections 4.1](#41-confirm-the-destination-and-back-up) through [4.4](#44-link-metadata-to-wordpress-articles), including the linked article check in [step 4.4.3](#443-verify-all-links). Then complete [section 5](#5-website-integration). |
 | **Some or all articles missing** | Complete [sections 4.1](#41-confirm-the-destination-and-back-up) through [4.3](#43-import-and-verify-the-search-data). Skip [section 4.4](#44-link-metadata-to-wordpress-articles) entirely and continue with [section 5](#5-website-integration). Test search and new sandbox posts within the approved scope. Linking and editing imported metadata remain untested. |
 
 Imported results open the original blog URLs in either sandbox. Do not edit the live blog during testing. Unlinked imports are read-only.
@@ -147,7 +146,7 @@ Imported results open the original blog URLs in either sandbox. Do not edit the 
 
 ### 4.1 Confirm the destination and back up
 
-**New installations only.** Already installed? Stop and plan an upgrade ([section 8.4](#84-plan-an-upgrade)).
+**New installations only.** Already installed? Stop and plan an upgrade ([section 7.4](#74-plan-an-upgrade)).
 
 #### 4.1.1 Verify the package files
 
@@ -183,7 +182,7 @@ echo "Prefix: ", $wpdb->prefix, PHP_EOL;'
 
 Pause edits, publishing, scheduled jobs and imports. Back up the site files, settings and database.
 
-**Pass:** Updates are paused and the backup is ready to restore. Resolve approved editor and page conflicts before activation. Resume jobs only in [section 6](#6-sandbox-testing) (sandbox) or [7.3](#73-after-deployment) (production).
+**Pass:** Updates are paused and the backup is ready to restore. Resolve approved editor and page conflicts before activation. Resume jobs only as directed in [section 5.2](#52-configure-openai-before-testing) for the sandbox or [section 6.3](#63-after-deployment) for production.
 
 <!-- page -->
 
@@ -331,7 +330,7 @@ wp --path="$WP_ROOT" ehrman-discovery status \
 
 **Pass:** Every row, including **Linked posts**, says `PASS`. The last line reads `Success: All imported posts are linked to their published WordPress articles.`
 
-In **Blog Search > Post Metadata**, select **View** for a known import. Confirm **Approved**, the original URL, the correct WordPress ID and an enabled **Edit Metadata** button. On failure, keep publishing paused and see [section 7.4](#74-recovery). Otherwise, continue to [section 5](#5-website-integration).
+In **Blog Search > Post Metadata**, select **View** for a known import. Confirm **Approved**, the original URL, the correct WordPress ID and an enabled **Edit Metadata** button. On failure, keep publishing paused and see [section 6.4](#64-recovery). Otherwise, continue to [section 5](#5-website-integration).
 
 <!-- page -->
 
@@ -369,7 +368,7 @@ With **Plain** permalinks, both options use addresses such as `?page_id=5`. Keep
 
 **For either option**, add or select **Search** in the site's navigation editor. For option 1, use a submenu heading. For option 2, link it to the Search page. Add the three existing pages beneath it. Include any separate mobile menu. If the blog stays online, preview the menu changes and publish them at launch.
 
-**Pass:** Each link opens the right tool on desktop and mobile. See [section 5.4](#54-customizing-search-page-appearance) for styling and [section 6](#6-sandbox-testing) for testing.
+**Pass:** Each menu link opens the right tool on desktop and mobile. Open a result from Browse Topics or Keyword Search and confirm it leads to the correct article.
 
 <!-- page -->
 
@@ -377,9 +376,7 @@ With **Plain** permalinks, both options use addresses such as `?page_id=5`. Keep
 
 Ask AI, post metadata generation and new search vectors share one OpenAI project key. The package contains the imported vectors, not the key.
 
-**Sandbox with AI:** Get approval for AI charges, then configure and check the key below. Use approved test content only.
-
-**Sandbox without AI:** Without approval or a key, skip the configuration steps. Installation, linking, Browse Topics and Keyword Search do not require OpenAI. Follow the limits in [section 6](#6-sandbox-testing) and note which checks were skipped.
+**Sandbox:** Importing and linking articles do not require OpenAI. Before the publishing team starts testing, configure and verify OpenAI as described below. Once integration is complete, review pending jobs and restart the sandbox scheduler. Use approved test content only.
 
 **Production:** Configure and verify the live server separately before making the search tools public or restarting jobs. Do not run sandbox tests on the live blog.
 
@@ -388,7 +385,7 @@ Ask AI, post metadata generation and new search vectors share one OpenAI project
 Metadata generation sends OpenAI the article, including protected text, and any transcript. Descriptions and keywords may reflect that content.
 
 1. Obtain the blog's OpenAI project key from the site owner through a secure channel. Keep it out of delivery files, browser code, logs and test reports.
-2. In the hosting provider's environment settings, create `OPENAI_API_KEY` and set it to the project key. All other OpenAI settings are optional ([section 9.3](#93-openai-settings)).
+2. In the hosting provider's environment settings, create `OPENAI_API_KEY` and set it to the project key. All other OpenAI settings are optional ([section 8.3](#83-openai-settings)).
 3. Make the variable available to WordPress PHP and any separate scheduled worker. Restart the affected services as needed.
 
 #### 5.2.2 Check the configuration without making an API call
@@ -405,7 +402,9 @@ echo EhrmanBlogDiscovery\Post_Ingestion_Settings::is_configured()
 
 **Pass:** WordPress shows no configuration warning and, if checked, WP-CLI reports `Key present`. If it reports `Key missing`, check the shell's environment.
 
-These checks confirm that a value is present, not that OpenAI accepts it. With approval, use the **Testing Guide** to verify metadata generation and scheduling (section 2.2) and Ask AI (section 5).
+#### 5.2.3 Verify Ask AI in the sandbox (paid)
+
+The previous checks confirm only that the key is present. With charges approved, ask one question about a familiar blog topic in **Ask AI**. Confirm it returns results without an API error.
 
 <!-- page -->
 
@@ -425,7 +424,7 @@ Closing: [/mepr-show]
 
 **Pass:** Both tags and shortcode handlers are available. Reopen **Public Preview Cutoff** and confirm the saved format and rule ID match the site's active rule.
 
-**Configuration does not prove access is restricted.** After the sandbox is ready ([section 6](#6-sandbox-testing)), verify access using **section 4 of the Testing Guide** as a visitor and as Gold and Platinum members. On production, check existing articles only.
+**Configuration does not prove access is restricted.** Use the **Testing Guide** to check audience and preview restrictions in the sandbox. On production, check existing articles only.
 
 <!-- page -->
 
@@ -475,29 +474,15 @@ These rules style the enabled **Submit** button in Ask AI and space results on w
 
 Preserve form IDs, field names, CSS classes, `data-ebd-*` attributes and results containers. The search scripts use them.
 
-**Pass:** On desktop, tablet and phone, all three pages have readable contrast, visible keyboard focus, wrapping titles and unclipped suggestions. See section 5 of the Testing Guide.
+**Pass:** On desktop, tablet and phone, all three pages have readable contrast, visible keyboard focus, wrapping titles and unclipped suggestions.
+
+**Next for the sandbox:** Have the publishing team run the six checks in the **Testing Guide**. Resolve any issues before production.
 
 <!-- page -->
 
-## 6. Sandbox testing
+## 6. Production deployment
 
-Run the tests in the **Testing Guide** on a private sandbox, not on the live blog.
-
-Before testing:
-
-- Confirm that installation and website integration are complete.
-- Check that test accounts cover the WordPress roles and membership levels being tested.
-- If OpenAI is configured and charges are approved ([section 5.2](#52-configure-openai-before-testing)), review pending jobs and restart the scheduler. Otherwise, leave jobs paused and skip publishing and AI tests.
-
-Give testers the sandbox URL, the **Testing Guide** and login details for their test accounts. Share credentials securely.
-
-Resolve any issues identified during testing and repeat the affected tests before proceeding to [production deployment](#7-production-deployment).
-
-<!-- page -->
-
-## 7. Production deployment
-
-### 7.1 Before production deployment
+### 6.1 Before production deployment
 
 **Do not install the sandbox package on the live blog.** Its metadata covers only articles published through the original handoff date. The release owner will provide a **new, complete production package** with updated metadata through the final cutoff and search vectors for eligible articles.
 
@@ -505,7 +490,7 @@ Resolve any issues identified during testing and repeat the affected tests befor
 2. **List scheduled posts.** In **Posts > All Posts > Scheduled**, record each post's title, WordPress ID and publication time. Leave these posts scheduled. Unpublished posts are not in the package.
 3. **Confirm coverage.** Check that the final package includes every article published since handoff. Match each WordPress ID to `wpId` in `ehrman-data/ehrman_post_search_index.json`. If any are missing or another article goes live, stop and request a refreshed package.
 
-### 7.2 Production installation
+### 6.2 Production installation
 
 Back up the production database. Then repeat [sections 2](#2-package-contents) through [5](#5-website-integration) on the live WordPress site using the updated production package. Do not replace the live database with the sandbox database. You could overwrite posts, comments and membership information.
 
@@ -513,13 +498,13 @@ Back up the production database. Then repeat [sections 2](#2-package-contents) t
 
 **Before launch:** Confirm the import and linking checks pass. Open a linked article and verify that **Edit Metadata** is available. Check all three search pages and verify access to existing posts as a visitor, Gold member and Platinum member. Do not run the sandbox test suite on the live blog.
 
-### 7.3 After deployment
+### 6.3 After deployment
 
 Remove the temporary restrictions on search or turn off maintenance mode. Publish the menu changes, check all three links as a visitor and resume scheduled jobs and publishing.
 
 **Check each previously scheduled post after it goes live.** Automatic generation may not start because the plugin did not record who scheduled it. In **Blog Search > Post Metadata**, check the metadata and vector status. For missing metadata or failed vectors, see **Publisher Guide**, section 3.3. Do not republish the article.
 
-### 7.4 Recovery
+### 6.4 Recovery
 
 If verification fails, keep publishing paused and the new search tools private. Reconcile any newer changes before restoring a backup.
 
@@ -528,9 +513,9 @@ If verification fails, keep publishing paused and the new search tools private. 
 
 <!-- page -->
 
-## 8. Maintenance
+## 7. Maintenance
 
-### 8.1 Check system status after launch
+### 7.1 Check system status after launch
 
 When troubleshooting search or preparing for an upgrade, set `WP_ROOT` as in [step 4.1.2](#412-identify-the-wordpress-installation) and run:
 
@@ -548,7 +533,7 @@ Investigate any discrepancies before upgrading. For help interpreting the vector
 
 Use `--verify-package` only during installation. After launch, new posts and edits can change the counts from those in the original package.
 
-### 8.2 Managing search data after installation
+### 7.2 Managing search data after installation
 
 Manage search metadata in WordPress. For new posts, publishers can use automatic or manual metadata generation. The development team does not need to rebuild the search index on a schedule.
 
@@ -560,41 +545,41 @@ Moving a post to Trash removes it from search results but preserves its linked m
 
 <!-- page -->
 
-### 8.3 Troubleshooting
+### 7.3 Troubleshooting
 
 Start with the action below. For a code-level diagnosis, use the section shown in the **Developer Reference**.
 
 | Symptom | First action and section in the Developer Reference |
 | --- | --- |
-| Imported metadata is read-only | Check the ID ([step 4.4.3](#443-verify-all-links)) and access ([section 9.2](#92-wordpress-permissions)). For details, see **6.1**. |
+| Imported metadata is read-only | Check the ID ([step 4.4.3](#443-verify-all-links)) and access ([section 8.2](#82-wordpress-permissions)). For details, see **6.1**. |
 | Metadata stays queued | Check the scheduler and the job status. Follow the example in **6.3** before retrying. Do not republish. |
 | Manual generation fails | Read the error. Check saved text, API access and timeouts. Use **6.4** to locate the failing request. |
 | Approved but the vector failed | Select **Retry Vector** in the editor or **Retry semantic vector** in Post Metadata. See **3.5** for job states. |
 | Wrong search page or results | Check the address and shortcode ([step 5.1.1](#511-verify-the-search-pages)). For unexpected results, see **6.2** and **4.5** (caching). |
 | Membership warning | Check signed-out access immediately, then verify the tag, rule and cutoff codes. See **5.3**. |
 
-### 8.4 Plan an upgrade
+### 7.4 Plan an upgrade
 
 Use this procedure when Ehrman Blog Search is already installed. Do not repeat the initial import or linking steps. The live database may contain editorial changes that are not in the original package.
 
-1. **Identify the starting point.** Record the plugin and schema versions from **Blog Search > Guide & System Info**. Save the status output from [section 8.1](#81-check-system-status-after-launch) and note any existing vector issues.
+1. **Identify the starting point.** Record the plugin and schema versions from **Blog Search > Guide & System Info**. Save the status output from [section 7.1](#71-check-system-status-after-launch) and note any existing vector issues.
 2. **Confirm the upgrade path.** Obtain the release owner's instructions for the installed and target versions. Check for required schema, configuration or vector changes. If no upgrade path is confirmed, stop.
 3. **Rehearse on a private copy.** Back up the site files and database. Apply the update as directed. Check versions, search results, a linked article and recent editorial changes. Repeat the relevant checks in the Testing Guide.
-4. **Deploy after approval.** Pause edits and jobs, take a fresh backup and repeat the rehearsed update on production. Verify the site before resuming publishing. If verification fails, keep updates paused and follow [section 7.4](#74-recovery).
+4. **Deploy after approval.** Pause edits and jobs, take a fresh backup and repeat the rehearsed update on production. Verify the site before resuming publishing. If verification fails, keep updates paused and follow [section 6.4](#64-recovery).
 
 **Pass:** The plugin and schema versions match the target release. Existing links, editorial changes and settings are intact. Any changes to vector counts are explained by the upgrade instructions.
 
 <!-- page -->
 
-## 9. Technical reference
+## 8. Technical reference
 
-### 9.1 Source files and support
+### 8.1 Source files and support
 
-For styling, start with [section 5.4](#54-customizing-search-page-appearance). For code changes, use `plugin-source.zip` and the **Developer Reference**: find the screen in section 2.3, trace its data in section 3 and diagnose the problem in section 6. Sections 6.5 and 6.6 explain how to build and verify a fix. Frontend build tools require the development repository.
+For styling, see [section 5.4](#54-customizing-search-page-appearance). For code changes, use `plugin-source.zip` and the **Developer Reference**: screens (2.3), data (3), diagnosis and repairs (6). Frontend builds require the development repository.
 
-### 9.2 WordPress permissions
+### 8.2 WordPress permissions
 
-The plugin checks capabilities on each post, not role names. See [section 3.2](#32-technical-prerequisites) for standard roles.
+The plugin checks WordPress capabilities, not role names. See [section 3.2](#32-technical-prerequisites) for standard roles.
 
 | Function | Required capabilities |
 | --- | --- |
@@ -603,15 +588,17 @@ The plugin checks capabilities on each post, not role names. See [section 3.2](#
 | Set Audience | Add Post access and permission to assign WordPress tags |
 | View or change Proofreading Status | `edit_post` for the post |
 | View unlinked imports (read-only) | `manage_options` and `publish_posts` |
-| Manage Topics, AI Analytics, Settings and Guide & System Info | `manage_options` |
+| Guide & System Info | `publish_posts` |
+| View and export topics; read AI reports | `edit_others_posts` or `manage_options` |
+| Topic edits, settings, AI exports and resets | `manage_options` |
 
 Access follows the current post author. Do not grant `manage_options` just to let staff publish.
 
-### 9.3 OpenAI settings
+### 8.3 OpenAI settings
 
-**Alternative API key setup:** If your host cannot provide the environment variable described in [section 5.2](#52-configure-openai-before-testing), define `OPENAI_API_KEY` as a PHP constant in `wp-config.php` using a server-side secret. Use only one method. The constant overrides the environment variable, even when the constant is blank.
+**Alternative API key setup:** If the host cannot set the variable in [section 5.2](#52-configure-openai-before-testing), define `OPENAI_API_KEY` in `wp-config.php` from a server-side secret. Use one method: the PHP constant overrides the environment variable even when blank.
 
-**Built-in defaults:** Installation does not create the four environment variables below. Leave them unset to use the defaults. Changing the embedding model or dimensions requires a compatible vector index.
+**Built-in defaults:** Installation leaves these variables unset. Changing the embedding model or dimensions requires a compatible vector index.
 
 | Purpose | Optional setting | Default |
 | --- | --- | --- |

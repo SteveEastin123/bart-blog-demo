@@ -6,7 +6,7 @@ Handoff target: plugin **1.0.0**, database schema **1.16.0**.
 Implemented capabilities below are distinct from final packaging and acceptance
 tasks. This is not confirmation of the version currently deployed on Render.
 Verify the staff's WordPress permissions on the sandbox using sections 3.2 and
-9.2 of the Installation and Integration Guide. No role changes are made during installation.
+8.2 of the Installation and Integration Guide. No role changes are made during installation.
 
 ## Existing Foundation
 

@@ -1,6 +1,6 @@
 <?php
 /**
- * Administrator-only organization downloads.
+ * Read-only downloads for users who can view Manage Topics.
  *
  * @package EhrmanBlogDiscovery
  */
@@ -34,7 +34,7 @@ final class Organization_Export_Page {
 
 	/** Returns a protected CSV or the data used by the browser's PDF generator. */
 	public static function download(): void {
-		if ( ! current_user_can( 'manage_options' ) ) {
+		if ( ! current_user_can( Admin_Menu::view_capability( Admin_Menu::ORGANIZATION ) ) ) {
 			wp_die( esc_html__( 'You cannot export this structure.', 'ehrman-blog-discovery' ), '', array( 'response' => 403 ) );
 		}
 		if ( ! isset( $_SERVER['REQUEST_METHOD'] ) || 'POST' !== $_SERVER['REQUEST_METHOD'] ) {

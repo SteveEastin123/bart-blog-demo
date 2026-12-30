@@ -21,7 +21,7 @@ final class AI_Analytics_Page {
 
 	/** Renders the analytics dashboard. */
 	public static function render(): void {
-		if ( ! current_user_can( 'manage_options' ) ) {
+		if ( ! current_user_can( Admin_Menu::view_capability( Admin_Menu::ANALYTICS ) ) ) {
 			return;
 		}
 
@@ -33,7 +33,7 @@ final class AI_Analytics_Page {
 		( new AI_Analytics_Renderer() )->render(
 			$request->filters(),
 			max( 1, absint( $request->query_value( 'paged', '1' ) ) ),
-			'1' === $request->query_value( 'analytics_reset' )
+			current_user_can( 'manage_options' ) && '1' === $request->query_value( 'analytics_reset' )
 		);
 	}
 
@@ -45,7 +45,7 @@ final class AI_Analytics_Page {
 	/** Exports all filtered rows as a protected CSV download. */
 	public static function export_csv(): void {
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'You are not allowed to export AI search analytics.', 'ehrman-blog-discovery' ) );
+			wp_die( esc_html__( 'You are not allowed to export AI search analytics.', 'ehrman-blog-discovery' ), '', array( 'response' => 403 ) );
 		}
 		check_admin_referer( 'ehrman_ai_analytics_csv' );
 

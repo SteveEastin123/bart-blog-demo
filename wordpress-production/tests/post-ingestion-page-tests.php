@@ -278,24 +278,11 @@ try {
 	$assert( ! is_wp_error( $writer ), 'Could not create worklist author.' );
 	$worklist = new Post_Ingestion_Worklist();
 	$other_title = get_the_title( $native );
-	$check_admin_screens = static function () use ( $assert_same ): void {
-		ob_start();
-		try {
-			EhrmanBlogDiscovery\Topic_Organization_Page::render();
-			EhrmanBlogDiscovery\AI_Analytics_Page::render();
-			EhrmanBlogDiscovery\Plugin::instance()->render_admin_page();
-			EhrmanBlogDiscovery\Plugin::instance()->render_information_page();
-			$assert_same( '', ob_get_contents(), 'Publisher gained access to administrator screens.' );
-		} finally {
-			ob_end_clean();
-		}
-	};
 	$blocked_redirect = static function () { throw new RuntimeException( 'Unexpected metadata redirect instead of access denial.' ); };
 	add_filter( 'wp_die_handler', $die );
 	add_filter( 'wp_redirect', $blocked_redirect, 0 );
 	try {
 		wp_set_current_user( $writer );
-		$check_admin_screens();
 		$own_post = wp_insert_post( array( 'post_title' => 'Worklist role test', 'post_content' => 'An article by another user.', 'post_status' => 'publish', 'post_author' => $writer, 'meta_input' => array( '_ehrman_metadata_mode' => 'manual' ) ) );
 		$assert( $own_post > 0, 'Could not create author worklist fixture.' );
 		$assert_same( 1, $worklist->page( array() )['total'], 'Author saw posts or imported records belonging to others.' );
@@ -331,7 +318,6 @@ try {
 		wp_update_post( array( 'ID' => $native, 'post_author' => $page_admin ) );
 		( new WP_User( $writer ) )->set_role( 'editor' );
 		wp_set_current_user( $writer );
-		$check_admin_screens();
 		$assert( str_contains( $page_render( $native_draft ), $other_title ), 'Editor cannot review another publisher draft.' );
 		$assert_same( 1, $worklist->page( array( 'search' => $other_title ) )['total'], 'Editor cannot find another publisher draft.' );
 		$assert_same( 0, $page_http_calls, 'Role checks made an external request.' );

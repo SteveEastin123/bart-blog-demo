@@ -54,9 +54,7 @@ def table(rows, files):
     if len(data) < 3 or not all(re.fullmatch("-+", cell) for cell in data[1]):
         raise ValueError("Expected a Markdown table with a header separator")
     columns = {
-        "Area": [0.24, 0.76],
-        "Staff role": [0.23, 0.77],
-        "Audience": [0.22, 0.27, 0.24, 0.27],
+        "Test to perform": [0.50, 0.50],
         "Purpose": [0.20, 0.49, 0.31],
         "Page": [0.24, 0.44, 0.32],
         "Guide file": [0.58, 0.42],
@@ -227,17 +225,23 @@ def build(source, output, version):
         inventory_title, _ = pages.pop()
         files = source_inventory(ROOT / "wordpress-plugin/ehrman-blog-discovery")
         pages.extend(inventory_pages(files, inventory_title))
+    has_contents = len(pages) > 1
+    if not has_contents:
+        pages[0].insert(0, "## " + guide["title"])
     pages[0].insert(1, version_line)
-    total = len(pages) + 1
+    first_page = 2 if has_contents else 1
+    total = len(pages) + first_page - 1
     pdf = Canvas(str(output), pagesize=(WIDTH, HEIGHT), invariant=True)
     pdf.setTitle(guide["title"])
     pdf.setAuthor(PLUGIN_NAME)
-    pdf_contents(pdf, guide, contents_sections(pages), total)
+    if has_contents:
+        pdf_contents(pdf, guide, contents_sections(pages), total)
     section = None
-    for number, blocks in enumerate(pages, 2):
+    for number, blocks in enumerate(pages, first_page):
         section = render_page(pdf, blocks, section, files)
         pdf_footer(pdf, guide, number, total)
-        pdf.linkRect("", "contents", (MARGIN, 17, MARGIN + 220, 36), thickness=0)
+        if has_contents:
+            pdf.linkRect("", "contents", (MARGIN, 17, MARGIN + 220, 36), thickness=0)
         pdf.showPage()
     pdf.save()
 
