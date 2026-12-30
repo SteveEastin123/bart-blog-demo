@@ -26,7 +26,7 @@ Ehrman Blog Search gives readers three ways to find articles. The same WordPress
     - [4.4 Link articles](#44-link-metadata-to-wordpress-articles) | Match records to existing WordPress posts
 5. [Website integration](#5-website-integration) | Navigation, styling, AI, publishing and membership
 6. [Production deployment](#6-production-deployment) | Final data, release checks and rollback
-7. [Maintenance](#7-maintenance) | Changes after launch and troubleshooting
+7. [Maintenance and Troubleshooting](#7-maintenance-and-troubleshooting) | Status checks, search data and upgrades
 8. [Technical reference](#8-technical-reference) | Source files, permissions and OpenAI settings
 
 ### 1.1 What's included
@@ -536,7 +536,7 @@ If verification fails, keep publishing paused and the new search tools private. 
 
 <!-- page -->
 
-## 7. Maintenance
+## 7. Maintenance and Troubleshooting
 
 ### 7.1 Check system status after launch
 
