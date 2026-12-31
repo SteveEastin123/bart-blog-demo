@@ -1,8 +1,8 @@
 {
   "version": 1,
   "createdAt": "2026-08-02",
-  "updatedAt": "2026-12-26",
-  "auditScope": "All 4506 posts in the canonical search index",
+  "updatedAt": "2026-12-31",
+  "auditScope": "All 4511 posts in the canonical search index",
   "auditMethod": "Each full local post text was reviewed individually. Existing topics were retained only when they represented a primary or major sustained subject; only existing topics could be added.",
   "sourceFiles": [
     "data/index/ehrman_post_search_index.json",
@@ -10,7 +10,7 @@
     "data/raw/posts.jsonl"
   ],
   "canonicalAssignmentsChanged": true,
-  "reviewedPostCount": 4506,
+  "reviewedPostCount": 4511,
   "noChangeCount": 3774,
   "pendingApprovalCount": 0,
   "posts": [
@@ -86957,8 +86957,108 @@
       "topicsRemoved": [],
       "reason": "The newly downloaded post was reviewed in full before its topic assignments were approved.",
       "appliedAt": "2026-12-26"
+    },
+    {
+      "auditSequence": 4507,
+      "sourceIndex": 0,
+      "wpId": "51379",
+      "dateText": "December 31, 2026",
+      "title": "Prophecy and Politics: The Unexpected Role of Early Israelite Prophets",
+      "status": "applied",
+      "topicsBefore": [],
+      "topicsRecommended": [
+        "Hebrew Bible Prophets",
+        "Jesus' Miracle Stories"
+      ],
+      "topicsAdded": [
+        "Hebrew Bible Prophets",
+        "Jesus' Miracle Stories"
+      ],
+      "topicsRemoved": [],
+      "reason": "The newly downloaded post was reviewed in full before its topic assignments were approved.",
+      "appliedAt": "2026-12-31"
+    },
+    {
+      "auditSequence": 4508,
+      "sourceIndex": 1,
+      "wpId": "51377",
+      "dateText": "December 30, 2026",
+      "title": "What Actually Were Prophets in the Old Testament? (Not what most people think!)",
+      "status": "applied",
+      "topicsBefore": [],
+      "topicsRecommended": [
+        "Hebrew Bible Prophets"
+      ],
+      "topicsAdded": [
+        "Hebrew Bible Prophets"
+      ],
+      "topicsRemoved": [],
+      "reason": "The newly downloaded post was reviewed in full before its topic assignments were approved.",
+      "appliedAt": "2026-12-31"
+    },
+    {
+      "auditSequence": 4509,
+      "sourceIndex": 2,
+      "wpId": "51375",
+      "dateText": "December 29, 2026",
+      "title": "A Most Infamous “Heretic”: Marcion of Pontus and His Non-Human Jesus",
+      "status": "applied",
+      "topicsBefore": [],
+      "topicsRecommended": [
+        "Marcion",
+        "Christology (General)",
+        "Early Christian Orthodoxy and Heresy"
+      ],
+      "topicsAdded": [
+        "Marcion",
+        "Christology (General)",
+        "Early Christian Orthodoxy and Heresy"
+      ],
+      "topicsRemoved": [],
+      "reason": "The newly downloaded post was reviewed in full before its topic assignments were approved.",
+      "appliedAt": "2026-12-31"
+    },
+    {
+      "auditSequence": 4510,
+      "sourceIndex": 3,
+      "wpId": "51440",
+      "dateText": "December 28, 2026",
+      "title": "The End of the Blog?  The End of the Year…",
+      "status": "applied",
+      "topicsBefore": [],
+      "topicsRecommended": [
+        "Blog Updates and Fundraising"
+      ],
+      "topicsAdded": [
+        "Blog Updates and Fundraising"
+      ],
+      "topicsRemoved": [],
+      "reason": "The newly downloaded post was reviewed in full before its topic assignments were approved.",
+      "appliedAt": "2026-12-31"
+    },
+    {
+      "auditSequence": 4511,
+      "sourceIndex": 4,
+      "wpId": "51327",
+      "dateText": "December 27, 2026",
+      "title": "Some Hard Questions About the Identity of Christ",
+      "status": "applied",
+      "topicsBefore": [],
+      "topicsRecommended": [
+        "Philippians 2 Christ Poem",
+        "Exaltation Christology",
+        "Resurrection of Jesus"
+      ],
+      "topicsAdded": [
+        "Philippians 2 Christ Poem",
+        "Exaltation Christology",
+        "Resurrection of Jesus"
+      ],
+      "topicsRemoved": [],
+      "reason": "The newly downloaded post was reviewed in full before its topic assignments were approved.",
+      "appliedAt": "2026-12-31"
     }
   ],
-  "appliedChangeCount": 732,
+  "appliedChangeCount": 737,
   "pendingDescriptionRecommendations": []
 }

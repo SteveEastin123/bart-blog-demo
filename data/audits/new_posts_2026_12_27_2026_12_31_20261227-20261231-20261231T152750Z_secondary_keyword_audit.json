@@ -1,0 +1,145 @@
+{
+  "schemaVersion": 1,
+  "createdAt": "2026-12-31T15:31:11.706127+00:00",
+  "runId": "20261227-20261231-20261231T152750Z",
+  "dateRange": {
+    "from": "2026-12-27",
+    "to": "2026-12-31"
+  },
+  "purpose": "Documents full-text editorial review of newly downloaded posts before canonical ingestion.",
+  "auditedKeywords": [
+    "1 Kings",
+    "1 Samuel",
+    "2 Kings",
+    "Baal",
+    "Charity and Altruism",
+    "Circumcision",
+    "Docetism",
+    "Elijah",
+    "Elisha",
+    "Exodus",
+    "Gospel of Luke",
+    "Hosea",
+    "Irenaeus",
+    "Israelite Kings",
+    "Jonah",
+    "Mark Goodacre",
+    "New Testament Canon",
+    "Paul",
+    "Prophecy",
+    "Q Source",
+    "Samuel",
+    "Separationism",
+    "Synoptic Problem",
+    "Tertullian",
+    "YHWH"
+  ],
+  "newKeywords": [
+    "Baal"
+  ],
+  "posts": [
+    {
+      "wpId": "51379",
+      "title": "Prophecy and Politics: The Unexpected Role of Early Israelite Prophets",
+      "url": "https://ehrmanblog.org/prophecy-and-politics-the-unexpected-role-of-early-israelite-prophets/",
+      "dateText": "December 31, 2026",
+      "author": "BDEhrman",
+      "description": "Shows how Elijah and Elisha challenged Israel's rulers and why miracles alone do not establish that Jesus was divine.",
+      "searchSummary": "Ehrman reads the stories of Elijah and Elisha in Kings as challenges to rulers who promoted the worship of Baal. Their miracles establish their authority to speak for God, especially when Elijah confronts King Ahab and the prophets of Baal. Comparing their deeds with those of Jesus, Ehrman argues that a miracle could identify someone as God's prophet without implying that the person was God.",
+      "topics": [
+        "Hebrew Bible Prophets",
+        "Jesus' Miracle Stories"
+      ],
+      "secondaryKeywords": [
+        "Elijah",
+        "Elisha",
+        "1 Kings",
+        "2 Kings",
+        "YHWH",
+        "Baal"
+      ]
+    },
+    {
+      "wpId": "51377",
+      "title": "What Actually Were Prophets in the Old Testament? (Not what most people think!)",
+      "url": "https://ehrmanblog.org/what-actually-were-prophets-in-the-old-testament-not-what-most-people-think/",
+      "dateText": "December 30, 2026",
+      "author": "BDEhrman",
+      "description": "Explains why Israel's prophets addressed the conduct of rulers and communities in their own time rather than predicting a distant messiah.",
+      "searchSummary": "Ehrman explains why prophets became prominent during Israel's monarchy, when they judged rulers by their loyalty to Yahweh. In 1 Samuel, the young Samuel earns recognition as a trustworthy prophet when his warning about the fate of Eli's family comes true. The story illustrates how prophetic predictions addressed the consequences of present conduct and why readers need to understand the circumstances in which each prophet spoke.",
+      "topics": [
+        "Hebrew Bible Prophets"
+      ],
+      "secondaryKeywords": [
+        "Samuel",
+        "1 Samuel",
+        "Israelite Kings",
+        "YHWH",
+        "Prophecy"
+      ]
+    },
+    {
+      "wpId": "51375",
+      "title": "A Most Infamous “Heretic”: Marcion of Pontus and His Non-Human Jesus",
+      "url": "https://ehrmanblog.org/a-most-infamous-heretic-marcion-of-pontus-and-his-non-human-jesus/",
+      "dateText": "December 29, 2026",
+      "author": "BDEhrman",
+      "description": "Traces how Marcion's reading of Paul led him to distinguish two gods and deny that Jesus had a human body.",
+      "searchSummary": "Ehrman reconstructs Marcion's theology largely from the writings of his opponents. Marcion read Paul's contrast between law and gospel as evidence that the God who sent Jesus was distinct from the creator, so Jesus could only appear to inhabit a material body. This conviction shaped Marcion's revisions to Luke and ten Pauline letters, though what he believed Jesus experienced on the cross remains uncertain.",
+      "topics": [
+        "Marcion",
+        "Christology (General)",
+        "Early Christian Orthodoxy and Heresy"
+      ],
+      "secondaryKeywords": [
+        "Docetism",
+        "Paul",
+        "Tertullian",
+        "Gospel of Luke",
+        "New Testament Canon"
+      ]
+    },
+    {
+      "wpId": "51440",
+      "title": "The End of the Blog?  The End of the Year…",
+      "url": "https://ehrmanblog.org/the-end-of-the-blog-the-end-of-the-year/",
+      "dateText": "December 28, 2026",
+      "author": "BDEhrman",
+      "description": "Appeals for year-end donations to reach the blog's $650,000 charity goal and offers a matching gift and events for donors.",
+      "searchSummary": "Ehrman clarifies that the blog is continuing and asks readers to help raise its 2026 charitable distributions from roughly $600,000 to $650,000. He offers to match up to $10,000 in donations. Donor events include a discussion with Mark Goodacre about whether Luke used Matthew or both evangelists drew on a lost source called Q, a follow-up question session and a lecture on scholarly disagreement.",
+      "topics": [
+        "Blog Updates and Fundraising"
+      ],
+      "secondaryKeywords": [
+        "Charity and Altruism",
+        "Mark Goodacre",
+        "Q Source",
+        "Synoptic Problem"
+      ]
+    },
+    {
+      "wpId": "51327",
+      "title": "Some Hard Questions About the Identity of Christ",
+      "url": "https://ehrmanblog.org/some-hard-questions-about-the-identity-of-christ/",
+      "dateText": "December 27, 2026",
+      "author": "BDEhrman",
+      "description": "Examines Christ's status in Philippians, the distinction between Jesus and Christ, circumcision and sacrifice, and the timing of the resurrection.",
+      "searchSummary": "Ehrman argues that in Philippians 2 Christ was divine before becoming human but gained equality with God at the resurrection. He also discusses Christians who distinguished Jesus from the divine Christ and leaves open whether circumcision replaced the sacrifice of firstborn sons. He favors a Friday crucifixion and distinguishes rising on the third day from rising three days later, suggesting possible influences from Hosea and Jonah.",
+      "topics": [
+        "Philippians 2 Christ Poem",
+        "Exaltation Christology",
+        "Resurrection of Jesus"
+      ],
+      "secondaryKeywords": [
+        "Paul",
+        "Irenaeus",
+        "Separationism",
+        "Circumcision",
+        "Exodus",
+        "Hosea",
+        "Jonah"
+      ]
+    }
+  ],
+  "heldPosts": []
+}

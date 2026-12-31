@@ -1,7 +1,7 @@
 {
   "version": 1,
   "createdAt": "2026-07-31",
-  "updatedAt": "2026-12-26",
+  "updatedAt": "2026-12-31",
   "auditOrder": "linked post count descending, then topic name",
   "sourceFiles": [
     "data/index/ehrman_post_search_index.json",
@@ -11556,7 +11556,7 @@
       "auditSequence": 14,
       "status": "completed",
       "postCountBefore": 70,
-      "postCountAfter": 104,
+      "postCountAfter": 105,
       "descriptionBefore": "Posts about blog anniversaries, year-in-review updates, fundraising appeals, charity campaigns, stewardship, and support for charitable work.",
       "descriptionRecommendation": "Posts about blog anniversaries, year-in-review updates, fundraising appeals, charity campaigns, stewardship, and support for charitable work.",
       "categoriesBefore": [
@@ -12160,6 +12160,13 @@
           "decision": "add",
           "confidence": "high",
           "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
+        },
+        {
+          "wpId": "51440",
+          "title": "The End of the Blog?  The End of the Year…",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
         }
       ],
       "notes": [
@@ -12175,7 +12182,8 @@
         "Post-by-post topic-link audit for audit sequence 1751-2000 updated this assignment.",
         "Ingestion run 20261012-20261110-review added full-text-reviewed posts.",
         "Ingestion run 20261111-20261215-review added full-text-reviewed posts.",
-        "Ingestion run 20261215-20261226-20261226T190815Z added full-text-reviewed posts."
+        "Ingestion run 20261215-20261226-20261226T190815Z added full-text-reviewed posts.",
+        "Ingestion run 20261227-20261231-20261231T152750Z added full-text-reviewed posts."
       ]
     },
     {
@@ -30805,7 +30813,7 @@
       "auditSequence": 56,
       "status": "completed",
       "postCountBefore": 38,
-      "postCountAfter": 38,
+      "postCountAfter": 39,
       "descriptionBefore": "Covers miracle stories connected with Jesus, including healings, exorcisms, nature miracles, Gospel summaries, and historical questions about miracle claims.",
       "descriptionRecommendation": "Covers miracle stories connected with Jesus, including healings, exorcisms, nature miracles, Gospel summaries, and historical questions about miracle claims.",
       "categoriesBefore": [
@@ -31102,6 +31110,13 @@
           "decision": "add",
           "confidence": "high",
           "reason": "The proposed Roman-collaboration theory is developed through alleged Roman staging of Jesus' miracles, crucifixion, and appearances after death."
+        },
+        {
+          "wpId": "51379",
+          "title": "Prophecy and Politics: The Unexpected Role of Early Israelite Prophets",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
         }
       ],
       "notes": [
@@ -31110,7 +31125,8 @@
         "Approved recommendations were applied to live topic assignments.",
         "Post-by-post topic-link audit for posts 701-900 updated this assignment.",
         "Post-by-post topic-link audit for posts 1101-1300 updated this assignment.",
-        "Post-by-post topic-link audit for posts 1301-1500 updated this assignment."
+        "Post-by-post topic-link audit for posts 1301-1500 updated this assignment.",
+        "Ingestion run 20261227-20261231-20261231T152750Z added full-text-reviewed posts."
       ]
     },
     {
@@ -34344,7 +34360,7 @@
       "auditSequence": 67,
       "status": "completed",
       "postCountBefore": 33,
-      "postCountAfter": 35,
+      "postCountAfter": 36,
       "descriptionBefore": "Covers Marcion, his teachings, canon, view of Jewish scriptures, relationship to Paul, and later Christian judgments of his theology.",
       "descriptionRecommendation": "Covers Marcion, his teachings, canon, view of Jewish scriptures, relationship to Paul, and later Christian judgments of his theology.",
       "categoriesBefore": [
@@ -34598,12 +34614,20 @@
           "decision": "add",
           "confidence": "high",
           "reason": "The post substantially uses Marcion's form of Luke to evaluate whether Luke originally contained chapters 1-2."
+        },
+        {
+          "wpId": "51375",
+          "title": "A Most Infamous “Heretic”: Marcion of Pontus and His Non-Human Jesus",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
         }
       ],
       "notes": [
         "Reviewed all 33 linked posts against the full local text.",
         "Checked unlinked posts conservatively for strong omissions.",
-        "Approved recommendations were applied to live topic assignments."
+        "Approved recommendations were applied to live topic assignments.",
+        "Ingestion run 20261227-20261231-20261231T152750Z added full-text-reviewed posts."
       ]
     },
     {
@@ -35479,7 +35503,7 @@
       "auditSequence": 71,
       "status": "completed",
       "postCountBefore": 32,
-      "postCountAfter": 32,
+      "postCountAfter": 33,
       "descriptionBefore": "Covers Jesus' resurrection broadly, including historical reconstruction, early Christian belief, miracle claims, tomb traditions, and how the resurrection was understood.",
       "descriptionRecommendation": "Covers Jesus' resurrection broadly, including historical reconstruction, early Christian belief, miracle claims, tomb traditions, and how the resurrection was understood.",
       "categoriesBefore": [
@@ -35747,6 +35771,13 @@
           "decision": "add",
           "confidence": "high",
           "reason": "The post gives sustained treatment to Ludemann's reconstruction of resurrection belief as arising from visions of Jesus."
+        },
+        {
+          "wpId": "51327",
+          "title": "Some Hard Questions About the Identity of Christ",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
         }
       ],
       "notes": [
@@ -35756,7 +35787,8 @@
         "Post-by-post topic-link audit for posts 901-1100 updated this assignment.",
         "Post-by-post topic-link audit for audit sequence 1751-2000 updated this assignment.",
         "Post-by-post topic-link audit for audit sequence 3651-3950 updated this assignment.",
-        "Post-by-post topic-link audit for audit sequence 3951-4250 updated this assignment."
+        "Post-by-post topic-link audit for audit sequence 3951-4250 updated this assignment.",
+        "Ingestion run 20261227-20261231-20261231T152750Z added full-text-reviewed posts."
       ]
     },
     {
@@ -39326,7 +39358,7 @@
       "auditSequence": 85,
       "status": "completed",
       "postCountBefore": 29,
-      "postCountAfter": 29,
+      "postCountAfter": 30,
       "descriptionBefore": "Covers Philippians 2:6-11, including Christ's status, humility, exaltation, and possible preexistence or incarnation.",
       "descriptionRecommendation": "Covers Philippians 2:6-11, including Christ's status, humility, exaltation, and possible preexistence or incarnation.",
       "categoriesBefore": [
@@ -39547,11 +39579,19 @@
           "decision": "add",
           "confidence": "high",
           "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
+        },
+        {
+          "wpId": "51327",
+          "title": "Some Hard Questions About the Identity of Christ",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
         }
       ],
       "notes": [
         "Full-text audit completed; approved decisions applied.",
-        "Ingestion run 20261111-20261215-review added full-text-reviewed posts."
+        "Ingestion run 20261111-20261215-review added full-text-reviewed posts.",
+        "Ingestion run 20261227-20261231-20261231T152750Z added full-text-reviewed posts."
       ]
     },
     {
@@ -44595,7 +44635,7 @@
       "auditSequence": 106,
       "status": "completed",
       "postCountBefore": 25,
-      "postCountAfter": 34,
+      "postCountAfter": 35,
       "descriptionBefore": "Covers broad questions about Jesus' identity, divine status, relationship to God, and the Jewish or ancient background for later Christian claims about Christ.",
       "descriptionRecommendation": "Covers broad questions about Jesus' identity, divine status, relationship to God, and the Jewish or ancient background for later Christian claims about Christ.",
       "categoriesBefore": [
@@ -44849,6 +44889,13 @@
           "decision": "add",
           "confidence": "high",
           "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
+        },
+        {
+          "wpId": "51375",
+          "title": "A Most Infamous “Heretic”: Marcion of Pontus and His Non-Human Jesus",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
         }
       ],
       "notes": [
@@ -44858,7 +44905,8 @@
         "Post-by-post topic-link audit for audit sequence 3151-3400 updated this assignment.",
         "Post-by-post topic-link audit for audit sequence 1751-2000 updated this assignment.",
         "Ingestion run 20261111-20261215-review added full-text-reviewed posts.",
-        "Ingestion run 20261215-20261226-20261226T190815Z added full-text-reviewed posts."
+        "Ingestion run 20261215-20261226-20261226T190815Z added full-text-reviewed posts.",
+        "Ingestion run 20261227-20261231-20261231T152750Z added full-text-reviewed posts."
       ]
     },
     {
@@ -50240,7 +50288,7 @@
       "auditSequence": 131,
       "status": "completed",
       "postCountBefore": 21,
-      "postCountAfter": 25,
+      "postCountAfter": 26,
       "descriptionBefore": "Covers debates over orthodoxy and heresy in early Christianity, including early Christian diversity, Bauer's thesis, Eusebius, Marcion, adoptionist views, Jewish-Christian texts, and the rise of proto-orthodox Christianity.",
       "descriptionRecommendation": "Covers debates over orthodoxy and heresy in early Christianity, including early Christian diversity, Bauer's thesis, Eusebius, Marcion, adoptionist views, Jewish-Christian texts, and the rise of proto-orthodox Christianity.",
       "categoriesBefore": [
@@ -50424,6 +50472,13 @@
           "decision": "add",
           "confidence": "high",
           "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
+        },
+        {
+          "wpId": "51375",
+          "title": "A Most Infamous “Heretic”: Marcion of Pontus and His Non-Human Jesus",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
         }
       ],
       "notes": [
@@ -50431,7 +50486,8 @@
         "Post-by-post topic-link audit for posts 501-700 updated this assignment.",
         "Post-by-post topic-link audit for posts 701-900 updated this assignment.",
         "Ingestion run 20261111-20261215-review added full-text-reviewed posts.",
-        "Ingestion run 20261215-20261226-20261226T190815Z added full-text-reviewed posts."
+        "Ingestion run 20261215-20261226-20261226T190815Z added full-text-reviewed posts.",
+        "Ingestion run 20261227-20261231-20261231T152750Z added full-text-reviewed posts."
       ]
     },
     {
@@ -50439,7 +50495,7 @@
       "auditSequence": 132,
       "status": "completed",
       "postCountBefore": 21,
-      "postCountAfter": 22,
+      "postCountAfter": 24,
       "descriptionBefore": "Covers Hebrew Bible prophets, including Isaiah, Hosea, Zechariah, Daniel, prophecy, suffering servant traditions, and prophetic interpretation.",
       "descriptionRecommendation": "Covers Hebrew Bible prophets, including Isaiah, Hosea, Zechariah, Daniel, prophecy, suffering servant traditions, and prophetic interpretation.",
       "categoriesBefore": [
@@ -50602,11 +50658,26 @@
           "decision": "add",
           "confidence": "high",
           "reason": "The newly downloaded post was reviewed in full and treats this topic as a primary or sustained subject."
+        },
+        {
+          "wpId": "51379",
+          "title": "Prophecy and Politics: The Unexpected Role of Early Israelite Prophets",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
+        },
+        {
+          "wpId": "51377",
+          "title": "What Actually Were Prophets in the Old Testament? (Not what most people think!)",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
         }
       ],
       "notes": [
         "Full-text audit completed; approved decisions applied.",
-        "Newly downloaded August 2026 posts were reviewed in full."
+        "Newly downloaded August 2026 posts were reviewed in full.",
+        "Ingestion run 20261227-20261231-20261231T152750Z added full-text-reviewed posts."
       ]
     },
     {
@@ -57662,7 +57733,7 @@
       "auditSequence": 172,
       "status": "completed",
       "postCountBefore": 15,
-      "postCountAfter": 26,
+      "postCountAfter": 27,
       "descriptionBefore": "Posts on views that Jesus became or was declared God's Son, Lord, or exalted figure at resurrection, baptism, or another decisive moment.",
       "descriptionRecommendation": "Posts on views that Jesus became or was declared God's Son, Lord, or exalted figure at resurrection, baptism, or another decisive moment.",
       "categoriesBefore": [
@@ -57867,6 +57938,13 @@
           "decision": "add",
           "confidence": "high",
           "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
+        },
+        {
+          "wpId": "51327",
+          "title": "Some Hard Questions About the Identity of Christ",
+          "decision": "add",
+          "confidence": "high",
+          "reason": "The post was reviewed in full and treats this topic as a primary or sustained subject."
         }
       ],
       "notes": [
@@ -57876,7 +57954,8 @@
         "Post-by-post topic-link audit for posts 2551-2850 updated this assignment.",
         "Post-by-post topic-link audit for audit sequence 1751-2000 updated this assignment.",
         "Post-by-post topic-link audit for audit sequence 3951-4250 updated this assignment.",
-        "Ingestion run 2026-09-15-0907-to-0915 added full-text-reviewed posts."
+        "Ingestion run 2026-09-15-0907-to-0915 added full-text-reviewed posts.",
+        "Ingestion run 20261227-20261231-20261231T152750Z added full-text-reviewed posts."
       ]
     },
     {
