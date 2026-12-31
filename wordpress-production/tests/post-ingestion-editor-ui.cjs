@@ -80,6 +80,9 @@ const topicNames = JSON.parse(fs.readFileSync(path.join(root, 'data/index/ehrman
   const panel = page.locator('.ehrman-ingestion-editor');
   const button = name => panel.getByRole('button', { name, exact: true });
   async function open({ waitForMetadata = true } = {}) {
+    // Unrelated WordPress REST requests can remain open after this panel is usable.
+    const loaded = waitForMetadata ? page.waitForResponse(response =>
+      response.request().method() === 'GET' && metadataRoute(new URL(response.url()))) : null;
     await page.goto(base + `/wp-admin/post.php?post=${postId}&action=edit`);
     await page.waitForFunction(() => !!window.wp?.data?.select('core/editor')?.getCurrentPostId());
     await page.evaluate(() => {
@@ -90,10 +93,10 @@ const topicNames = JSON.parse(fs.readFileSync(path.join(root, 'data/index/ehrman
     await panel.waitFor();
     const toggle = panel.getByRole('button', { name: 'Post Metadata', exact: true });
     if (await toggle.getAttribute('aria-expanded') !== 'true') await toggle.click();
-    if (waitForMetadata) {
-      await page.waitForFunction(() => !document.querySelector('.ehrman-ingestion-editor')?.textContent.includes('Loading post metadata...'));
-      // Let WordPress finish its own REST requests before navigating away from the editor.
-      await page.waitForLoadState('networkidle');
+    if (loaded) {
+      assert((await loaded).ok(), 'Editor did not load metadata for this post');
+      await panel.getByText('Loading post metadata...', { exact: true }).waitFor({ state: 'hidden' });
+      await panel.getByRole('link', { name: 'Open Post Metadata', exact: true }).waitFor();
     }
   }
   async function reloadState() {

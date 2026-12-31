@@ -126,7 +126,7 @@ final class Post_Ingestion_Page {
 					'message' => Database::text( $notice['message'] ?? null ),
 				) : null,
 				'missing_draft'          => ( null === $draft && $draft_id > 0 ) || ( null === $indexed && $indexed_id > 0 ),
-				'draft'                  => null !== $draft ? self::draft_view( $service, $draft ) : null,
+				'draft'                  => null !== $draft ? self::draft_view( $worklist, $draft ) : null,
 				'indexed'                => $indexed,
 				'worklist'               => null === self::$progress_post && null === $draft && null === $indexed ? self::worklist_view( $worklist->page( $input ) ) : null,
 			)
@@ -138,26 +138,29 @@ final class Post_Ingestion_Page {
 	/**
 	 * Prepares one draft or approved audit record for display.
 	 *
-	 * @param Post_Ingestion_Service $service Ingestion service.
-	 * @param array<string,mixed>    $draft   Draft record.
+	 * @param Post_Ingestion_Worklist $worklist Metadata worklist.
+	 * @param array<string,mixed>     $draft    Draft record.
 	 * @return array<string,mixed> Draft display values.
 	 */
-	private static function draft_view( Post_Ingestion_Service $service, array $draft ): array {
+	private static function draft_view( Post_Ingestion_Worklist $worklist, array $draft ): array {
 		$draft_id   = Database::integer( $draft['id'] ?? null );
 		$status     = Database::text( $draft['status'] ?? null );
 		$proposal   = Database::associative_row( json_decode( Database::text( $draft['proposal_json'] ?? null ), true ) ) ?? array();
 		$active     = Post_Ingestion_Service::analysis_is_active( $draft );
 		$native_id  = Database::integer( $draft['wordpress_post_id'] ?? null );
-		$latest     = $service->latest_for_post( $native_id );
+		$versions   = $worklist->version_context( $native_id );
 		$parent_id  = Database::integer( $draft['revision_parent_id'] ?? null );
-		$can_revise = $native_id > 0 && 'publish' === get_post_status( $native_id ) && Post_Ingestion_Access::can_manage( $native_id ) && Database::integer( $latest['id'] ?? null ) === $draft_id;
+		$can_revise = $versions['latest'] === $draft_id && 'publish' === get_post_status( $native_id );
 		return array(
 			'is_revision'      => $parent_id > 0,
 			'automatic'        => Post_Ingestion_Automation::active( $draft ),
 			'approval_mode'    => Database::text( $draft['approval_mode'] ?? 'manual' ),
 			'parent_url'       => $parent_id > 0 ? self::page_url( $parent_id ) : '',
 			'can_revise'       => $can_revise,
-			'latest_url'       => null !== $latest && Database::integer( $latest['id'] ) !== $draft_id ? self::page_url( Database::integer( $latest['id'] ) ) : '',
+			'latest_url'       => $versions['latest'] > 0 && $versions['latest'] !== $draft_id ? self::page_url( $versions['latest'] ) : '',
+			'versions_url'     => $versions['total'] > 1 ? add_query_arg( 'versions', $native_id, self::page_url() ) : '',
+			'in_use'           => $versions['live'] === $draft_id,
+			'status_label'     => Post_Ingestion_Worklist::status_label( $draft ),
 			'regenerate'       => array(
 				'id'        => $draft_id,
 				'native_id' => $native_id,
@@ -234,10 +237,11 @@ final class Post_Ingestion_Page {
 	/**
 	 * Prepares paginated native posts, imported metadata, and generation records.
 	 *
-	 * @param list<array<string,mixed>> $drafts Draft and approval records.
+	 * @param list<array<string,mixed>> $drafts   Draft and approval records.
+	 * @param array<string,mixed>|null  $versions Article-specific version context.
 	 * @return list<array<string,string>> History display rows.
 	 */
-	private static function history_rows( array $drafts ): array {
+	private static function history_rows( array $drafts, ?array $versions ): array {
 		$rows = array();
 		foreach ( $drafts as $draft ) {
 			$status = sanitize_key( Database::text( $draft['workflow_status'] ?? null ) );
@@ -247,13 +251,23 @@ final class Post_Ingestion_Page {
 			if ( 'post' === $kind && 'needs_text' === $status ) {
 				$url = get_edit_post_link( $id, 'raw' ) ?? '';
 			}
+			$version = '';
+			if ( null !== $versions ) {
+				$version = $id === $versions['latest'] ? __( 'Latest', 'ehrman-blog-discovery' ) : __( 'Previous', 'ehrman-blog-discovery' );
+				if ( $id === $versions['live'] && $id !== $versions['latest'] ) {
+					$version = __( 'Approved version in use', 'ehrman-blog-discovery' );
+				}
+			}
 			$rows[] = array(
+				'version'    => $version,
+				'updated'    => null !== $versions ? get_date_from_gmt( Database::text( $draft['updated_at'] ?? null ), 'Y-m-d H:i:s' ) : '',
+				'history'    => ! empty( $draft['has_history'] ) ? add_query_arg( 'versions', Database::integer( $draft['wordpress_post_id'] ?? null ), self::page_url() ) : '',
 				'published'  => substr( Database::text( $draft['published_at'] ?? null ), 0, 10 ),
 				'title'      => Database::text( $draft['title'] ?? null ),
 				'post_id'    => (string) Database::integer( $draft['wordpress_post_id'] ?? null ),
 				'kind'       => $kind,
 				'needs_text' => 'needs_text' === $status ? '1' : '',
-				'status'     => Post_Ingestion_Worklist::statuses()[ $status ] ?? $status,
+				'status'     => null === $versions ? ( Post_Ingestion_Worklist::statuses()[ $status ] ?? $status ) : Post_Ingestion_Worklist::status_label( $draft ),
 				'vector'     => ucfirst( str_replace( '_', ' ', Database::text( $draft['embedding_status'] ?? null ) ) ),
 				'url'        => $url,
 				'action'     => 'needs_text' === $status ? __( 'Add text', 'ehrman-blog-discovery' ) : ( 'needs_approval' === $status ? __( 'Review and approve', 'ehrman-blog-discovery' ) : __( 'View', 'ehrman-blog-discovery' ) ),
@@ -269,8 +283,9 @@ final class Post_Ingestion_Page {
 	 * @return array<string,mixed> Template context.
 	 */
 	private static function worklist_view( array $page ): array {
-		$filters              = Post_Ingestion_Worklist::filters( Database::associative_row( $page['filters'] ?? null ) ?? array() );
-		$page['rows']         = self::history_rows( Database::associative_rows( $page['rows'] ?? null ) );
+		$filters              = Database::associative_row( $page['filters'] ?? null ) ?? array();
+		$filters['paged']     = Database::integer( $filters['paged'] ?? null );
+		$page['rows']         = self::history_rows( Database::associative_rows( $page['rows'] ?? null ), Database::associative_row( $page['versions'] ?? null ) );
 		$page['statuses']     = Post_Ingestion_Worklist::statuses();
 		$page['previous_url'] = $filters['paged'] > 1 ? add_query_arg( array_merge( $filters, array( 'paged' => $filters['paged'] - 1 ) ), self::page_url() ) : '';
 		$page['next_url']     = $filters['paged'] < Database::integer( $page['pages'] ?? null ) ? add_query_arg( array_merge( $filters, array( 'paged' => $filters['paged'] + 1 ) ), self::page_url() ) : '';

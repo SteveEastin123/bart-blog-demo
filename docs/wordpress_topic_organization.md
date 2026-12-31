@@ -44,9 +44,9 @@ removing selected items. A native multiple select remains available without JS.
 
 Creating a topic makes it available to future metadata generation and to the
 existing metadata topic picker. It does not assign the topic to old posts or
-generate vectors. Existing pending metadata proposals continue to use the
-vocabulary-change safety check; adding a topic can require regeneration before
-approval. Category-link changes alone do not change that vocabulary fingerprint.
+generate vectors. Adding an unrelated topic or changing category links does
+not invalidate proposals with per-term checks. Older proposals without these
+checks still require a match against the original vocabulary.
 
 ## Subject Areas
 
@@ -131,10 +131,9 @@ Topic editors display three safeguards:
   different subject. This is writing guidance, not an automated semantic check.
 - Topic descriptions guide future AI assignments. Existing posts are not retagged
   and their vectors are not regenerated.
-- Changing a topic description changes the ingestion vocabulary fingerprint.
-  Pending metadata based on the previous vocabulary requires regeneration before
-  approval. Approved metadata remains unchanged. Subject-area and category
-  descriptions do not affect the ingestion vocabulary.
+- If pending metadata still includes a topic whose description has changed,
+  regenerate it before approval. Subject-area and category descriptions do not
+  affect approval.
 
 `Organization_Description_Service` locks the record, checks a description revision,
 and updates only its description in a transaction. Concurrent description edits
@@ -177,8 +176,8 @@ references inside a transaction. Vocabulary locks coordinate with existing
 organization writers; approval holds shared locks on selected Topics and rejects
 ones deleted since vocabulary validation. Database failures roll back the whole
 deletion. Stale confirmations must be reopened. Successful deletions invalidate
-search caches; Topic deletion changes the ingestion vocabulary fingerprint, so
-pending metadata using the earlier vocabulary requires regeneration.
+search caches. Remove or replace a deleted topic in pending metadata, or
+regenerate the proposal before approval.
 
 ## Export
 

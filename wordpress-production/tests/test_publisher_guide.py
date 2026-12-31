@@ -196,7 +196,7 @@ class PublisherGuideTests(unittest.TestCase):
         sidebar = json.dumps(self.pages["prepare-publish"])
         for phrase in ("Save Draft", "Proofreading Status", "In Progress", "Complete", "Posts > All Posts",
                        "Automatic", "Manual", "site default", "All Users", "Gold", "Platinum",
-                       "Other tags are preserved", "Schedule"):
+                       "Other tags are preserved", "Schedule", "editing lock", "narrator"):
             self.assertIn(phrase, sidebar)
         preview = json.dumps(self.pages["audience-cutoff"])
         self.assertEqual(self.pages["audience-cutoff"]["blocks"][0]["text"], "Audio/Video Transcript (optional)")
@@ -216,13 +216,13 @@ class PublisherGuideTests(unittest.TestCase):
         publishing = self.pages["publishing-modes"]
         text = json.dumps(publishing)
         for phrase in ("Posts list", "View Metadata", "background", "actual publication", "Add/Edit Post screen",
-                       "Create Metadata", "Approve and Add to Search", "same screen"):
+                       "Generating", "Refresh status", "Create Metadata", "Approve and Add to Search", "same screen"):
             self.assertIn(phrase, text)
         manual_steps = next(block["items"] for block in publishing["blocks"] if block["type"] == "steps")
         self.assertNotIn("Blog Search > Post Metadata", " ".join(manual_steps))
         worklist = self.pages["manual"]
         self.assertIn("alternative", worklist["intro"])
-        for phrase in ("Not generated", "Needs approval", "progress page", "Review and approve"):
+        for phrase in ("Not generated", "Needs approval", "progress page", "Review and approve", "metadata-worklist.png"):
             self.assertIn(phrase, json.dumps(worklist))
 
     def test_global_defaults_do_not_imply_actions_on_posts(self):

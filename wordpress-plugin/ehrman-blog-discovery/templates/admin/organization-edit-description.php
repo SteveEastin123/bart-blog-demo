@@ -41,7 +41,7 @@ echo esc_url(
 			<ul>
 				<li><?php esc_html_e( 'Clarify the wording or boundaries of the existing topic. Create a new topic for a substantially different subject.', 'ehrman-blog-discovery' ); ?></li>
 				<li><?php esc_html_e( 'This description guides future AI topic assignments. Saving does not reassign existing posts or regenerate their vectors.', 'ehrman-blog-discovery' ); ?></li>
-				<li><?php esc_html_e( 'Changing it requires pending metadata generated with the earlier vocabulary to be regenerated before approval.', 'ehrman-blog-discovery' ); ?></li>
+				<li><?php esc_html_e( 'If you change this description, pending metadata that still includes this topic must be regenerated before approval.', 'ehrman-blog-discovery' ); ?></li>
 			</ul>
 		</div>
 	<?php endif; ?>

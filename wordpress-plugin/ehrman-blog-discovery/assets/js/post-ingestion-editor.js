@@ -430,8 +430,8 @@
 					el(
 						'div',
 						null,
-						el( 'dt', null, __( 'Workflow', 'ehrman-blog-discovery' ) ),
-						el( 'dd', null, readableStatus( draft && draft.status ) ),
+						el( 'dt', null, __( 'Status', 'ehrman-blog-discovery' ) ),
+						el( 'dd', null, draft.statusLabel || readableStatus( draft.status ) ),
 					),
 					el(
 						'div',

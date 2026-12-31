@@ -1,7 +1,7 @@
 {
   "title": "Ehrman Search Publisher Guide",
   "subtitle": "Publishing Posts, Managing Search Content, and Reviewing AI Usage",
-  "date": "December 29, 2026",
+  "date": "December 30, 2026",
   "pages": [
     {
       "id": "start", "section": "1. Introduction", "title": "1. Introduction",
@@ -29,15 +29,15 @@
     },
     {
       "id": "publish", "section": "2. Adding a Post", "title": "2.1 Write the article",
-      "intro": "Open Posts > Add Post. On a desktop, the article is in the main column and Publish is in the right sidebar. On a smaller screen the panes may stack.",
+      "intro": "Open Posts > Add Post. On a small screen, the panes may stack below the editor.",
       "blocks": [
         {"type": "h2", "text": "Title, Author, and Post"},
         {"type": "p", "text": "Fill in <b>Title</b> and <b>Post</b>. Check <b>Author</b> if shown. Otherwise, WordPress uses your account."},
-        {"type": "image", "file": "editor-map.png", "height": 210, "caption": "The article on the left and the Publish pane on the right."},
+        {"type": "image", "file": "editor-map.png", "height": 282, "caption": "On a desktop, write on the left and use the Publish pane on the right."},
         {"type": "h2", "text": "Add Media (optional)"},
-        {"type": "p", "text": "If you want to include an image, audio, or video in your post, place the cursor where you want it to appear and select <b>Add Media</b>. Choose <b>Upload files</b>, <b>Media Library</b>, or <b>Insert from URL</b>, then select <b>Insert into post</b>."},
-        {"type": "image", "file": "add-media.png", "height": 150, "caption": "Insert from URL places hosted media at the cursor."},
-        {"type": "note", "text": "<b>Adding audio or video?</b> Search metadata comes from written text, not the recording. If your post already describes the recording's main points, no extra text is needed. Otherwise, write a short summary in the post or add a private transcript in the <a href=\"#audience-cutoff\">Audio/Video Transcript pane (Section 2.2)</a>."}
+        {"type": "p", "text": "To include media, place the cursor where it belongs and select <b>Add Media</b>. Choose <b>Upload files</b>, <b>Media Library</b> or <b>Insert from URL</b>, then <b>Insert into post</b>."},
+        {"type": "image", "file": "add-media.png", "height": 112, "display_width": 420, "caption": "Select Preview and press Play. Check that the recording plays instead of showing only a link."},
+        {"type": "note", "text": "<b>Audio or video?</b> Metadata comes from written text. If the article covers the recording's main points, no extra text is needed. Otherwise, add a summary to the post or a private transcript in the <a href=\"#audience-cutoff\">Audio/Video Transcript pane (Section 2.2)</a>."}
       ]
     },
     {
@@ -76,7 +76,7 @@
         {"type": "split", "file": "publish-panel.png", "height": 390, "caption": "The Publish pane with Metadata expanded. When Yoast SEO is active, SEO analysis and Readability analysis appear above Audience.", "items": [
           "<b>Save Draft</b> keeps the article off the public site. <b>Preview</b> opens it for inspection without publishing it.",
           "<b>Audience:</b> Leave <b>All Users</b> selected to apply neither membership tag, or choose <b>Gold</b> or <b>Platinum</b> to apply that tag. Other tags are preserved. This choice does not set the public preview cutoff.<br/><br/><b>If you receive an audience error:</b> The post may have been published without the intended membership restriction. Reopen the post and verify the <b>Audience</b> selection. If it is incorrect or you are unsure, return the post to <b>Draft</b> and contact your site administrator.",
-          "<b>Proofreading Status:</b> leave it at <b>In Progress</b> while editing. When the proofreader finishes, choose <b>Complete</b> and save the draft again. This tells the audio reader to start recording; it does not publish the post. Staff can also check the saved status in <b>Posts > All Posts</b>; readers do not see it.",
+          "<b>Proofreading Status:</b> Leave <b>In Progress</b> selected while editing. When proofreading is finished, select <b>Complete</b> and <b>Save Draft</b>. Return to <b>Posts > All Posts</b> to release the editing lock. The narrator can check the status there before recording. This does not publish the post. Readers never see the status.",
           "<b>Metadata:</b> <b>Automatic</b> generates and approves metadata after publication. It requires article text or a transcript before you can publish or schedule. <b>Manual</b> lets you review before approving. For a media-only post without text, choose Manual. If you see <b>Needs text</b>, add and save text before creating metadata. Select <b>Edit</b> to override the marked site default before first publication."
         ]},
         {"type": "h2", "text": "Publish now or schedule"},
@@ -88,15 +88,16 @@
       "intro": "The article can be live before it is ready for search. The metadata mode you chose determines what happens next.",
       "blocks": [
         {"type": "h2", "text": "Automatic: continue working"},
-        {"type": "p", "text": "Publishing immediately returns you to the <b>Posts list</b>. The notice offers <b>View Metadata</b>. You can leave: the plugin prepares the article for search in the background. Scheduled posts start processing at actual publication, not when you click Schedule."},
+        {"type": "p", "text": "Publishing immediately returns you to the <b>Posts list</b>. Metadata is generated and approved in the background. For scheduled posts, processing starts at actual publication."},
+        {"type": "p", "text": "To check this article, select <b>View Metadata</b> in the notice. If the status is <b>Generating</b>, wait and select <b>Refresh status</b>. To see all posts, select <b>Post Metadata</b> above the article title."},
         {"type": "h2", "text": "Manual: review in the post editor"},
         {"type": "steps", "items": [
-          "After publishing, stay on the <b>Add/Edit Post screen</b>. For a scheduled post, reopen it once it is live. In <b>Post Metadata</b>, select <b>Create Metadata</b> and wait for the proposal.",
+          "Stay on the <b>Add/Edit Post screen</b>. For a scheduled post, reopen it once it is live. Scroll down to the <b>Post Metadata</b> pane, select <b>Create Metadata</b> and wait for the proposal.",
           "Read <b>Description</b> and <b>Summary</b>. Check <b>Topics</b> and <b>Keywords</b>. Correct the text, remove a term with its x, or choose an existing term with <b>Add topic</b> or <b>Add keyword</b>. Keep at least one topic.",
-          "Select <b>Approve and Add to Search</b> on the same screen. You can check when the article is ready for Ask AI in the Post Metadata worklist."
+          "Select <b>Approve and Add to Search</b> on the same screen. Check the vector status there to see when the article is ready for Ask AI."
         ]},
         {"type": "image", "file": "metadata-review.png", "height": 250, "caption": "The last part of manual review: check the suggested terms, then approve. The terms shown are illustrative.", "display_width": 390},
-        {"type": "note", "text": "Finish later, check progress, or revise approved metadata in <a href=\"#metadata-status\">Section 3.3</a>. Later article edits do not automatically regenerate metadata."}
+        {"type": "note", "text": "To finish later, open <b>Blog Search > Post Metadata</b> and select <b>Review and approve</b> for the article. See <a href=\"#manual\">Section 3.2</a>."}
       ]
     },
     {
@@ -120,12 +121,13 @@
     },
     {
       "id": "manual", "section": "3. Post Metadata", "title": "3.2 Create and review from Post Metadata",
-      "intro": "Blog Search > Post Metadata is a separate screen for working with published posts. Use it to create missing metadata or return to a proposal awaiting approval. This is an alternative to reviewing in the post editor, not an extra publishing step.",
+      "intro": "Use Blog Search > Post Metadata to create missing metadata or finish a review. This is an alternative to reviewing in the post editor, not an extra publishing step.",
       "blocks": [
+        {"type": "image", "file": "metadata-worklist.png", "height": 150, "display_width": 467, "caption": "For Needs text, select Add text to open the editor. For Needs approval, select Review and approve."},
         {"type": "steps", "items": [
-          "Open <b>Blog Search > Post Metadata</b>. Find the article using <b>Post title</b> or the status and publication-date filters.",
+          "Find the article by <b>Post title</b>, status or publication date.",
           "For a post with <b>Not generated</b> status, select <b>Create Metadata</b>. A progress page opens, then displays the generated metadata for review.",
-          "For a post with <b>Needs approval</b> status, select <b>Review and approve</b> to open its existing proposal. You do not need to generate it again.",
+          "For <b>Needs approval</b>, select <b>Review and approve</b> to resume without generating again.",
           "Read the <b>Description</b> and <b>Summary</b>. Correct inaccurate wording without changing the article itself.",
           "Check <b>Topics</b> and <b>Keywords</b>. Select the <b>x</b> to remove an unsuitable item; restore it if needed.",
           "To add an existing term, select <b>Add topic</b> or <b>Add keyword</b>. Click in the box to browse alphabetically, or type to filter. Select one result; the picker closes. Repeat to add another.",
@@ -137,7 +139,7 @@
         {"type": "bullets", "items": [
           "<b>Save revisions</b> saves your draft without approving it.",
           "<b>Regenerate Metadata</b> requests a new proposal and can incur another AI charge.",
-          "<b>Discard draft</b> discards the metadata proposal, not the WordPress article."
+          "<b>Discard draft</b> removes the first metadata proposal, not the WordPress post. When revising approved metadata, <b>Cancel Changes</b> keeps the approved version in use."
         ]},
         {"type": "note", "text": "For posts already approved, or for generation and vector errors, see <a href=\"#metadata-status\">Section 3.3</a>."}
       ]
@@ -149,19 +151,20 @@
         {"type": "steps", "items": [
           "Open <b>Blog Search > Post Metadata</b>, or use a post's <b>View Metadata</b> link. This is the editorial worklist, not the cost-reporting tab inside AI Analytics.",
           "Search by <b>Post title</b>, or use the <b>Status</b> and publication-date filters. <b>All</b> is the default. <b>Clear filters</b> only resets the filters; it does not delete data.",
-          "Look for <b>Complete</b> in the worklist's Status and Vector columns. A detail screen may say <b>Approved</b> for the metadata. Vector completion confirms the Ask AI indexing stage."
+          "Look for <b>Complete</b> under both <b>Status</b> and <b>Vector</b>. A complete vector means the article is indexed for Ask AI."
         ]},
         {"type": "table", "widths": [0.26, 0.74], "headers": ["What you see", "What to do"], "rows": [
           ["Not generated", "Open the post's action and select Create Metadata when ready."],
           ["Needs text", "Select Add text to open the post. Add article text or a transcript, save the post, then create metadata. See <a href=\"#audience-cutoff\">Section 2.2</a>."],
           ["Generating", "Allow the current request to finish. Reopen or refresh the status page later; do not repeatedly submit new requests."],
           ["Needs approval", "Open the review, check the fields, and approve them."],
-          ["Failed / Error", "Open the details and read the message. Correct the stated issue before retrying. Contact your administrator if it persists."],
+          ["Failed", "Open the details and read the message. If only the vector failed, retry the vector instead of regenerating the metadata."],
           ["Vector error", "Use Retry Vector in the editor, or Retry semantic vector on the detail page, when offered. This retries the vector stage without regenerating the metadata."],
           ["Not applicable", "An excluded post does not need a vector. For example, a media post with only a very brief introduction may be classified as Ignore and not indexed for Ask AI."]
         ]},
         {"type": "h2", "text": "Changing approved metadata"},
         {"type": "p", "text": "Open the approved record and use <b>Edit Metadata</b> to revise it, or <b>Regenerate Metadata</b> for a fresh proposal. Review and select <b>Approve Changes</b>. The previous live metadata remains in use until the revision is approved."},
+        {"type": "p", "text": "The list shows the latest version of each linked post. Select <b>Version history</b> to view earlier versions. While changes await approval, <b>Approved version in use</b> identifies the version readers can find in search."},
         {"type": "note", "text": "Updating an article does not regenerate metadata. Save the article first, then regenerate if the source changed. If an imported article is missing, ask an administrator to check its WordPress link. Only administrators see unlinked records."}
       ]
     },
@@ -221,7 +224,7 @@
           "<b>Category:</b> explain the shared theme of its Topics in one or two clear sentences.",
           "<b>Topic:</b> define the specific subject and useful boundaries in about 25-50 words. Preserve its existing meaning; do not repurpose it into a different topic. These are guidelines, not required word counts."
         ]},
-        {"type": "note", "text": "Topic descriptions guide future AI assignments. Changing one does not retag approved posts, but pending proposals using the old vocabulary require regeneration before approval."}
+        {"type": "note", "text": "Topic descriptions guide future AI assignments. Changing a description does not retag approved posts. If a pending proposal still includes the changed topic, regenerate the metadata before approval."}
       ]
     },
     {
@@ -260,9 +263,9 @@
       "id": "analytics", "section": "5. AI Analytics", "title": "5.1 Start with Overview",
       "intro": "Editors and Administrators can view all three reports in Blog Search > AI Analytics. Overview combines the costs of reader questions and post metadata generation.",
       "blocks": [
-        {"type": "image", "file": "analytics-overview.png", "height": 235, "caption": "All three tabs share the same date shortcuts. All retained is selected by default."},
+        {"type": "image", "file": "analytics-overview.png", "height": 235, "caption": "In this example, Ask AI costs $0.12 and Post Metadata costs $0.38, for a total of $0.50."},
         {"type": "steps", "items": [
-          "Choose <b>Today</b>, <b>This month</b>, or <b>All retained</b>. The selected shortcut is highlighted.",
+          "Choose <b>Today</b>, <b>This month</b>, or <b>All retained</b> (the default). All three tabs highlight the selected period.",
           "For a custom period, enter <b>From</b> and <b>To</b> and select <b>Apply filters</b>. <b>Clear</b> removes the date restriction; it does not erase history.",
           "Read <b>Total estimated cost</b>, then compare <b>Ask AI cost</b> with <b>Post Metadata cost</b>. Use the activity links or tabs to examine either area. Date filters carry across the tabs."
         ]},
@@ -279,7 +282,7 @@
       "id": "ask-ai", "section": "5. AI Analytics", "title": "5.2 Review Ask AI usage",
       "intro": "Use the Ask AI tab to see search volume, estimated costs, and how many posts were returned.",
       "blocks": [
-        {"type": "image", "file": "analytics-ask-ai.png", "height": 220, "caption": "The Ask AI summary includes a Zero results filter for questions with no returned posts."},
+        {"type": "image", "file": "analytics-ask-ai.png", "height": 220, "caption": "The 12 questions cost $0.12 in total, or 1 cent each on average. One question returned no posts."},
         {"type": "table", "widths": [0.38, 0.62], "headers": ["Metric", "Meaning"], "rows": [
           ["Total estimated cost", "Query-vector creation plus AI review of candidate posts, within the current filters."],
           ["Average cost per question", "Estimated total divided by the question count. The card displays cents, not dollars."],
@@ -299,14 +302,15 @@
       "id": "metadata-costs", "section": "5. AI Analytics", "title": "5.3 Review post metadata costs",
       "intro": "Use the Post Metadata tab inside AI Analytics for costs. Use Blog Search > Post Metadata for creation, review, and approval.",
       "blocks": [
-        {"type": "image", "file": "analytics-post-metadata.png", "height": 195, "caption": "The summary combines metadata generation and post-vector costs."},
+        {"type": "image", "file": "analytics-post-metadata.png", "height": 140, "caption": "The total is in dollars and the average is in cents. Four runs cost $0.38 in total, or 9.5 cents per run."},
         {"type": "steps", "items": [
           "Choose the reporting dates. Read <b>Total estimated cost</b>, <b>Average cost per generation run</b>, and <b>Generation runs</b>.",
-          "Find the article in <b>Generation runs</b>. Expand its generation details when you need to understand the charges making up the total.",
-          "Administrators can select <b>Export metadata costs CSV</b> to download the filtered cost records."
+          "Find the article and expand <b>Generation details</b> to see the calls that make up the total.",
+          "Administrators can select <b>Export metadata costs CSV</b> for a separate row per call."
         ]},
+        {"type": "image", "file": "generation-detail.png", "height": 145, "display_width": 567, "caption": "This run includes two calls: one to generate metadata and one to create the post vector."},
         {"type": "h2", "text": "A run is not the same as a post"},
-        {"type": "p", "text": "Generating metadata again starts another run, even for the same article. Retries within a run remain part of that run. The total includes both the metadata request and its post-vector work. For example, generating an article twice can produce two runs for one article."},
+        {"type": "p", "text": "Regenerating metadata for the same article starts a new run. Retries within a run count toward its cost but do not start another run."},
         {"type": "bullets", "items": [
           "Small vector charges can round to <b>$0.0000</b>; that display does not always mean the work was free.",
           "A failed attempt may still have a recorded charge. Follow any warning about missing usage or incomplete estimates.",

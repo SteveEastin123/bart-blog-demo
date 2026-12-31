@@ -204,7 +204,10 @@ final class Post_Ingestion_Admin_Actions {
 		$service   = new Post_Ingestion_Service();
 		$parent_id = Database::integer( $draft['revision_parent_id'] ?? null );
 		$deleted   = $service->discard( $draft_id, Post_Ingestion_Review_Workflow::revision( $draft ) );
-		self::redirect_with_notice( $deleted ? $parent_id : $draft_id, $deleted, $deleted ? __( 'Pending changes discarded. Approved metadata was not changed.', 'ehrman-blog-discovery' ) : __( 'The draft could not be discarded. Reload its current status before trying again.', 'ehrman-blog-discovery' ) );
+		$message   = $parent_id > 0
+			? __( 'Changes canceled. Approved metadata is unchanged.', 'ehrman-blog-discovery' )
+			: __( 'Metadata draft discarded. The WordPress post is unchanged.', 'ehrman-blog-discovery' );
+		self::redirect_with_notice( $deleted ? $parent_id : $draft_id, $deleted, $deleted ? $message : __( 'The draft could not be discarded. Reload its current status before trying again.', 'ehrman-blog-discovery' ) );
 	}
 
 	/**

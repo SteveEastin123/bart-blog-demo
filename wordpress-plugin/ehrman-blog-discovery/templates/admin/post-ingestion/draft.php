@@ -19,18 +19,25 @@ if ( $view['analysis_active'] ) {
 ?>
 <p><a href="<?php echo esc_url( $view['history_url'] ); ?>">&larr; <?php echo esc_html__( 'Post Metadata', 'ehrman-blog-discovery' ); ?></a></p>
 <h2><?php echo esc_html( $view['title'] ); ?></h2>
-<?php if ( $view['is_revision'] && 'approved' !== $view['status'] ) : ?>
+<?php if ( '' !== $view['latest_url'] ) : ?>
+	<p><strong><?php echo $view['in_use'] ? esc_html__( 'Approved version in use', 'ehrman-blog-discovery' ) : esc_html__( 'Previous version', 'ehrman-blog-discovery' ); ?></strong>
+		&middot; <a href="<?php echo esc_url( $view['latest_url'] ); ?>"><?php echo esc_html__( 'View latest metadata record', 'ehrman-blog-discovery' ); ?></a></p>
+<?php elseif ( $view['is_revision'] && 'approved' !== $view['status'] ) : ?>
 	<p><?php echo esc_html__( 'Approved metadata remains active until you approve these changes.', 'ehrman-blog-discovery' ); ?></p>
 <?php endif; ?>
-<?php if ( '' !== $view['parent_url'] ) : ?>
-	<p><a href="<?php echo esc_url( $view['parent_url'] ); ?>"><?php echo esc_html__( 'View previous approved version', 'ehrman-blog-discovery' ); ?></a></p>
-<?php endif; ?>
-<?php if ( '' !== $view['latest_url'] ) : ?>
-	<p><a href="<?php echo esc_url( $view['latest_url'] ); ?>"><?php echo esc_html__( 'View latest metadata record', 'ehrman-blog-discovery' ); ?></a></p>
+<?php if ( '' !== $view['versions_url'] || '' !== $view['parent_url'] ) : ?>
+	<p>
+		<?php if ( '' !== $view['versions_url'] ) : ?>
+			<a href="<?php echo esc_url( $view['versions_url'] ); ?>"><?php echo esc_html__( 'Version history', 'ehrman-blog-discovery' ); ?></a>
+		<?php endif; ?>
+		<?php if ( '' !== $view['parent_url'] ) : ?>
+			<a class="ehrman-ingestion__versions" href="<?php echo esc_url( $view['parent_url'] ); ?>"><?php echo esc_html__( 'View previous approved version', 'ehrman-blog-discovery' ); ?></a>
+		<?php endif; ?>
+	</p>
 <?php endif; ?>
 <table class="widefat striped ehrman-ingestion__meta">
 	<tbody>
-		<tr><th><?php echo esc_html__( 'Status', 'ehrman-blog-discovery' ); ?></th><td><span class="ehrman-ingestion__status"><?php echo esc_html( $view['status'] ); ?></span></td></tr>
+		<tr><th><?php echo esc_html__( 'Status', 'ehrman-blog-discovery' ); ?></th><td><span class="ehrman-ingestion__status"><?php echo esc_html( $view['status_label'] ); ?></span></td></tr>
 		<tr><th><?php echo esc_html__( 'Publication', 'ehrman-blog-discovery' ); ?></th><td><?php echo esc_html( $view['date'] ); ?> &middot; <?php echo esc_html( $view['author'] ); ?></td></tr>
 		<tr><th><?php echo esc_html__( 'WordPress ID', 'ehrman-blog-discovery' ); ?></th><td><?php echo esc_html( $view['wp_id'] ); ?></td></tr>
 		<tr><th><?php echo esc_html__( 'URL', 'ehrman-blog-discovery' ); ?></th><td><a href="<?php echo esc_url( $view['url'] ); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html( $view['url'] ); ?></a></td></tr>
@@ -48,6 +55,13 @@ if ( $view['analysis_active'] ) {
 </table>
 <?php if ( '' !== $view['error'] ) : ?>
 <div class="notice notice-error inline"><p><?php echo esc_html( $view['error'] ); ?></p></div>
+<?php endif; ?>
+<?php if ( '' !== $view['latest_url'] ) : ?>
+	<?php
+	// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Read-only version; the template escapes its fields.
+	echo Template::render( 'admin/post-ingestion/approved.php', $view['approved'] + array( 'historical_proposal' => 'approved' !== $view['status'] ) );
+	?>
+	<?php return; ?>
 <?php endif; ?>
 <?php if ( $view['analysis_active'] && ! ( $view['analysis_stale'] && 'approved' === $view['status'] ) ) : ?>
 	<?php if ( $view['analysis_stale'] || ( ! $view['automatic'] && 'queued' === $view['status'] ) ) : ?>

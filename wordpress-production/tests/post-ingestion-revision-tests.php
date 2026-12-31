@@ -87,6 +87,15 @@ if ( ! defined( 'ABSPATH' ) ) { exit( 1 ); }
 		$_GET = array( 'draft' => $revision_id );
 		ob_start(); Post_Ingestion_Page::render(); $html = ob_get_clean();
 		$assert( str_contains( $html, 'Approve Changes' ) && str_contains( $html, 'Cancel Changes' ) && str_contains( $html, 'View previous approved version' ), 'Tools revision controls missing.' );
+		$assert_same( 'Needs approval', $response->get_data()['draft']['statusLabel'], 'Editor and detail status differ for a revision.' );
+		$assert( str_contains( $html, 'Cancel these changes and keep the approved metadata?' ) && str_contains( $html, 'versions=' . $editor_post_id ), 'Missing revision confirmation or history link.' );
+		$_GET = array( 'versions' => $editor_post_id );
+		ob_start(); Post_Ingestion_Page::render(); $history_html = ob_get_clean();
+		$assert( str_contains( $history_html, 'Approved version in use' ) && str_contains( $history_html, 'Latest' ) && str_contains( $history_html, 'draft=' . $editor_draft_id ), 'Version history does not identify the active approval and latest revision.' );
+		$_GET = array( 'draft' => $editor_draft_id );
+		ob_start(); Post_Ingestion_Page::render(); $earlier_html = ob_get_clean();
+		$assert( str_contains( $earlier_html, 'View latest metadata record' ) && ! str_contains( $earlier_html, '<form' ), 'Earlier versions must be read-only.' );
+		$_GET = array( 'draft' => $revision_id );
 		$assert( str_contains( $html, 'ehrman_ingestion_prepare_regeneration' ), 'Regeneration does not use the progress screen.' );
 		$bad = $send( 'cancel-revision', array( 'revision' => 'stale' ) );
 		$assert_same( 409, $bad->get_status(), 'Stale cancellation succeeded.' );
@@ -140,6 +149,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit( 1 ); }
 			$assert_same( $current_pending, $ingestion_store->draft( $revision_id ), 'Tools cancellation removed newer saved edits.' );
 		}
 		$notice = $discard_form( array( 'draft_id' => $revision_id, 'revision' => Post_Ingestion_Review_Workflow::revision( $current_pending ) ) );
+		$assert_same( 'Changes canceled. Approved metadata is unchanged.', $notice['message'], 'Revision cancellation notice is incorrect.' );
 		$assert_same( true, $notice['success'], 'Tools could not cancel the current revision.' );
 		$assert_same( null, $ingestion_store->draft( $revision_id ), 'Cancelled draft remains stored.' );
 		$assert_same( false, wp_next_scheduled( 'ehrman_ingestion_process_draft', array( $revision_id ) ), 'Successful cancellation retained queued work.' );
@@ -159,6 +169,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit( 1 ); }
 		$empty = $ingestion_store->draft( $empty_id );
 		$notice = $discard_form( array( 'draft_id' => $empty_id, 'revision' => Post_Ingestion_Review_Workflow::revision( $empty ) ) );
 		$assert_same( true, $notice['success'], 'A current draft without a proposal could not be discarded.' );
+		$assert_same( 'Metadata draft discarded. The WordPress post is unchanged.', $notice['message'], 'Initial discard notice is incorrect.' );
 
 		$revision = $service->edit_metadata( $editor_draft_id );
 		$proposal = json_decode( $revision['proposal_json'], true );
@@ -166,6 +177,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit( 1 ); }
 		$response = $approve( $revision, array( 'removed_keywords' => $proposal['secondaryKeywords'], 'description' => 'Explains how publishers can revise approved metadata while keeping the original search entry active until the changes are approved.' ) );
 		$assert_same( 200, $response->get_status(), 'Manual revision failed: ' . wp_json_encode( $response->get_data() ) );
 		$current_id = (int) $response->get_data()['draft']['id'];
+		$assert_same( 'Complete', $response->get_data()['draft']['statusLabel'], 'Editor and detail status differ after approval.' );
 		$assert_same( false, $ingestion_store->store_proposal( $revision, wp_json_encode( $proposal ), 'ready' ), 'A late save changed approved history back to pending.' );
 		$source = ( new EhrmanBlogDiscovery\Post_Ingestion_Validator() )->validate_submission( EhrmanBlogDiscovery\Post_Ingestion_Post_Source::input( get_post( $editor_post_id ) ) );
 		$assert_same( false, $ingestion_store->update_pending_source( $revision, $source ), 'A late regeneration copied full text back into approved history.' );

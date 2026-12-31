@@ -79,10 +79,11 @@ final class Post_Ingestion_Review_Workflow {
 		if ( is_wp_error( $draft ) ) {
 			return $draft;
 		}
+		$taxonomy = $this->repository->vocabulary();
 		$proposal = $this->validator->proposal_from_input( $input );
 		$checked  = $this->validator->validate_proposal(
 			$proposal,
-			$this->repository->vocabulary(),
+			$taxonomy,
 			true,
 			false,
 			Database::text( $draft['title'] ?? null ),
@@ -90,6 +91,12 @@ final class Post_Ingestion_Review_Workflow {
 		);
 		if ( is_wp_error( $checked ) ) {
 			return $checked;
+		}
+		$stored = $this->validator->decode_proposal( Database::text( $draft['proposal_json'] ?? null ) );
+		if ( isset( $stored['_termVersions'] ) && is_array( $stored['_termVersions'] ) ) {
+			// Editing prose must not silently accept a changed definition. Only newly picked terms get today's version.
+			$current                  = Post_Ingestion_Vocabulary_Reader::selection_versions( $checked, $taxonomy );
+			$checked['_termVersions'] = array_intersect_key( $stored['_termVersions'], $current ) + $current;
 		}
 		$encoded = wp_json_encode( $checked );
 		if ( ! is_string( $encoded ) ) {
@@ -126,13 +133,12 @@ final class Post_Ingestion_Review_Workflow {
 				__( 'Metadata approval is disabled in this environment. Contact an administrator to enable it.', 'ehrman-blog-discovery' )
 			);
 		}
-		$proposal = $this->validator->decode_proposal( Database::text( $draft['proposal_json'] ?? null ) );
-		if ( null !== $input ) {
-			$proposal = $this->validator->proposal_from_input( $input );
-		}
-		$checked = $this->validator->validate_proposal(
+		$stored           = $this->validator->decode_proposal( Database::text( $draft['proposal_json'] ?? null ) );
+		$proposal         = null === $input ? $stored : $this->validator->proposal_from_input( $input );
+		$current_taxonomy = $this->repository->vocabulary();
+		$checked          = $this->validator->validate_proposal(
 			$proposal,
-			$this->repository->vocabulary(),
+			$current_taxonomy,
 			false,
 			false,
 			Database::text( $draft['title'] ?? null ),
@@ -148,12 +154,20 @@ final class Post_Ingestion_Review_Workflow {
 			return new WP_Error( 'ehrman_ingestion_new_keywords', __( 'Explicitly approve the proposed new secondary keywords before applying this post.', 'ehrman-blog-discovery' ) );
 		}
 
-		$current_taxonomy = $this->repository->vocabulary();
-		$approved_json    = wp_json_encode( $checked );
+		$approved_json = wp_json_encode( $checked );
 		if ( ! is_string( $approved_json ) ) {
 			return new WP_Error( 'ehrman_ingestion_storage_error', __( 'The approved proposal could not be encoded.', 'ehrman-blog-discovery' ) );
 		}
-		if ( ! $this->repository->vocabulary_matches( Database::text( $draft['taxonomy_version'] ?? null ), $current_taxonomy ) ) {
+		if ( isset( $stored['_termVersions'] ) && is_array( $stored['_termVersions'] ) ) {
+			// The validator already checked removals and new selections against the current vocabulary.
+			$current = Post_Ingestion_Vocabulary_Reader::selection_versions( $checked, $current_taxonomy );
+			foreach ( array_intersect_key( $stored['_termVersions'], $current ) as $term => $version ) {
+				if ( $current[ $term ] !== $version ) {
+					return new WP_Error( 'ehrman_ingestion_taxonomy_changed', __( 'A selected topic or keyword changed after analysis. Use Regenerate Metadata before approval.', 'ehrman-blog-discovery' ) );
+				}
+			}
+		} elseif ( ! $this->repository->vocabulary_matches( Database::text( $draft['taxonomy_version'] ?? null ), $current_taxonomy ) ) {
+			// Older pending drafts have no per-term baseline, so an unrelated change cannot be distinguished safely.
 			return new WP_Error( 'ehrman_ingestion_taxonomy_changed', __( 'The topic or keyword vocabulary changed after analysis. Use Regenerate Metadata before approval.', 'ehrman-blog-discovery' ) );
 		}
 

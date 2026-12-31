@@ -34,6 +34,24 @@ final class Post_Ingestion_Worklist {
 	}
 
 	/**
+	 * Maps a single record to the same labels as the worklist's SQL status filter.
+	 *
+	 * @param array<string,mixed> $draft Ingestion record.
+	 */
+	public static function status_label( array $draft ): string {
+		if ( Post_Ingestion_Automation::active( $draft ) ) {
+			return self::statuses()[ Post_Ingestion_Automation::stalled( $draft ) ? 'failed' : 'generating' ];
+		}
+		$status = match ( $draft['status'] ?? '' ) {
+			'queued', 'analyzing' => 'generating',
+			'held', 'ready'       => 'needs_approval',
+			'approved'            => in_array( $draft['embedding_status'] ?? '', array( 'pending', 'error' ), true ) ? 'failed' : 'complete',
+			default               => 'failed',
+		};
+		return self::statuses()[ $status ];
+	}
+
+	/**
 	 * Normalizes read-only filters before using them in SQL or links.
 	 *
 	 * @param array<string,mixed> $input Request values.
@@ -58,9 +76,13 @@ final class Post_Ingestion_Worklist {
 	 */
 	public function page( array $input ): array {
 		$filters = self::filters( $input );
-		$wpdb    = Database::client();
-		$source  = $this->source_sql( 'all' !== $filters['status'] );
-		$where   = array( Post_Ingestion_Access::record_scope_sql() );
+		if ( isset( $input['versions'] ) ) {
+			return $this->versions( absint( Database::text( $input['versions'] ) ), $filters['paged'] );
+		}
+
+		$wpdb   = Database::client();
+		$source = $this->source_sql();
+		$where  = array( Post_Ingestion_Access::record_scope_sql() );
 		if ( 'attention' === $filters['status'] ) {
 			$where[] = "workflow_status IN ('not_generated','needs_text','needs_approval','failed')";
 		} elseif ( 'all' !== $filters['status'] ) {
@@ -85,10 +107,85 @@ final class Post_Ingestion_Worklist {
 		$rows             = Database::associative_rows( $wpdb->get_results( "SELECT * FROM ({$source}) worklist WHERE {$where_sql} ORDER BY published_at DESC,updated_at DESC,kind ASC,id DESC {$limit}", ARRAY_A ) );
 		$filters['paged'] = $page;
 		return array(
-			'rows'    => $rows,
-			'total'   => $total,
-			'pages'   => $pages,
-			'filters' => $filters,
+			'versions' => null,
+			'rows'     => $rows,
+			'total'    => $total,
+			'pages'    => $pages,
+			'filters'  => $filters,
+		);
+	}
+
+	/**
+	 * Identifies the latest revision and the approved version it would replace.
+	 * Use local ownership only, never a matching title, URL or imported source ID.
+	 *
+	 * @param int $post_id Local WordPress post identifier.
+	 * @return array{latest:int,live:int,total:int}
+	 */
+	public function version_context( int $post_id ): array {
+		$latest = null;
+		if ( Post_Ingestion_Access::can_manage( $post_id ) ) {
+			$wpdb   = Database::client();
+			$table  = Database::tables()['ingestion_drafts'];
+			$latest = Database::associative_row(
+				$wpdb->get_row(
+					$wpdb->prepare(
+						'SELECT id,status,revision_parent_id,(SELECT COUNT(*) FROM %i WHERE wordpress_post_id=%d) total
+						FROM %i WHERE wordpress_post_id=%d ORDER BY id DESC LIMIT 1',
+						$table,
+						$post_id,
+						$table,
+						$post_id
+					),
+					ARRAY_A
+				)
+			);
+		}
+		$id = Database::integer( $latest['id'] ?? null );
+		return array(
+			'latest' => $id,
+			'live'   => 'approved' === ( $latest['status'] ?? '' ) ? $id : Database::integer( $latest['revision_parent_id'] ?? null ),
+			'total'  => Database::integer( $latest['total'] ?? null ),
+		);
+	}
+
+	/**
+	 * Fetches one page of version summaries without article or proposal text.
+	 *
+	 * @param int $post_id Local WordPress post identifier.
+	 * @param int $paged   Requested page.
+	 * @return array<string,mixed> Version list and pagination.
+	 */
+	private function versions( int $post_id, int $paged ): array {
+		$context = $this->version_context( $post_id );
+		$pages   = max( 1, (int) ceil( $context['total'] / self::PAGE_SIZE ) );
+		$page    = min( $paged, $pages );
+		$rows    = array();
+		if ( $context['total'] > 0 ) {
+			$wpdb = Database::client();
+			$rows = Database::associative_rows(
+				$wpdb->get_results(
+					$wpdb->prepare(
+						"SELECT id,'draft' kind,wordpress_post_id,title,updated_at,status,automatic_status,embedding_status
+						FROM %i WHERE wordpress_post_id=%d ORDER BY id DESC LIMIT %d OFFSET %d",
+						Database::tables()['ingestion_drafts'],
+						$post_id,
+						self::PAGE_SIZE,
+						( $page - 1 ) * self::PAGE_SIZE
+					),
+					ARRAY_A
+				)
+			);
+		}
+		return array(
+			'versions' => $context,
+			'rows'     => $rows,
+			'total'    => $context['total'],
+			'pages'    => $pages,
+			'filters'  => array(
+				'versions' => $post_id,
+				'paged'    => $page,
+			),
 		);
 	}
 
@@ -126,17 +223,15 @@ final class Post_Ingestion_Worklist {
 
 	/**
 	 * Returns prepared UNION branches with only lightweight list columns.
-	 *
-	 * @param bool $current_only Exclude superseded native-post records from status filters.
 	 */
-	private function source_sql( bool $current_only ): string {
+	private function source_sql(): string {
 		$wpdb   = Database::client();
 		$tables = Database::tables();
 		$match  = $this->native_index_match();
 		// Imported source IDs are not automatically local IDs: only explicit ownership or the same source site qualifies.
-		$posts  = $wpdb->prepare(
+		$posts   = $wpdb->prepare(
 			"SELECT p.ID id,'post' kind,p.ID wordpress_post_id,p.post_title title,p.post_date published_at,p.post_modified_gmt updated_at,
-			CASE WHEN EXISTS (SELECT 1 FROM %i m WHERE m.post_id=p.ID AND m.meta_key=%s AND m.meta_value='1') THEN 'needs_text' ELSE 'not_generated' END workflow_status,'not_requested' embedding_status FROM %i p
+			CASE WHEN EXISTS (SELECT 1 FROM %i m WHERE m.post_id=p.ID AND m.meta_key=%s AND m.meta_value='1') THEN 'needs_text' ELSE 'not_generated' END workflow_status,'not_requested' embedding_status,0 has_history FROM %i p
 			WHERE p.post_type='post' AND p.post_status='publish'
 			AND NOT EXISTS (SELECT 1 FROM %i d WHERE d.wordpress_post_id=p.ID)
 			AND NOT EXISTS (SELECT 1 FROM %i e WHERE ",
@@ -146,27 +241,23 @@ final class Post_Ingestion_Worklist {
 			$tables['ingestion_drafts'],
 			$tables['external_posts']
 		) . $match . ')';
-		$drafts = $wpdb->prepare(
+		$drafts  = $wpdb->prepare(
 			"SELECT d.id,'draft' kind,d.wordpress_post_id,d.title,d.published_at,d.updated_at,
-			CASE WHEN d.automatic_status IN ('queued','running') AND d.updated_at >= UTC_TIMESTAMP() - INTERVAL 10 MINUTE THEN 'generating'
+			CASE WHEN d.automatic_status IN ('queued','running') AND d.updated_at > UTC_TIMESTAMP() - INTERVAL 10 MINUTE THEN 'generating'
 			WHEN d.automatic_status IN ('queued','running') THEN 'failed'
 			WHEN d.status IN ('ready','held') THEN 'needs_approval'
-			WHEN d.status='error' OR (d.status='approved' AND d.embedding_status='pending') THEN 'failed'
+			WHEN d.status='error' OR (d.status='approved' AND d.embedding_status IN ('pending','error')) THEN 'failed'
 			WHEN d.status IN ('queued','analyzing') THEN 'generating'
-			WHEN d.status='approved' THEN 'complete' ELSE 'failed' END workflow_status,d.embedding_status
-			FROM %i d",
+			WHEN d.status='approved' THEN 'complete' ELSE 'failed' END workflow_status,d.embedding_status,
+			EXISTS (SELECT 1 FROM %i older WHERE older.wordpress_post_id=d.wordpress_post_id AND older.id<d.id) has_history
+			FROM %i d WHERE NOT EXISTS (SELECT 1 FROM %i newer WHERE newer.wordpress_post_id=d.wordpress_post_id AND newer.id>d.id)",
+			$tables['ingestion_drafts'],
+			$tables['ingestion_drafts'],
 			$tables['ingestion_drafts']
 		);
-		if ( $current_only ) {
-			// Native ownership is stable across URL changes; unlinked legacy records remain independent.
-			$drafts .= $wpdb->prepare(
-				' WHERE NOT EXISTS (SELECT 1 FROM %i newer WHERE newer.wordpress_post_id=d.wordpress_post_id AND newer.id>d.id)',
-				$tables['ingestion_drafts']
-			);
-		}
 		$indexed = $wpdb->prepare(
 			"SELECT e.id,'indexed' kind,e.wordpress_post_id,e.title,e.published_at,e.published_at updated_at,'complete' workflow_status,
-			CASE WHEN v.source_wp_id IS NOT NULL THEN 'complete' ELSE 'not_requested' END embedding_status
+			CASE WHEN v.source_wp_id IS NOT NULL THEN 'complete' ELSE 'not_requested' END embedding_status,0 has_history
 			FROM %i e LEFT JOIN %i v ON v.source_wp_id=e.source_wp_id
 			WHERE NOT EXISTS (SELECT 1 FROM %i d WHERE d.url_hash=e.url_hash OR (e.wordpress_post_id IS NOT NULL AND d.wordpress_post_id=e.wordpress_post_id))",
 			$tables['external_posts'],

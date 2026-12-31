@@ -325,6 +325,7 @@ final class Post_Ingestion_REST_Controller {
 			'previousVersionUrl'   => Database::integer( $draft['revision_parent_id'] ?? null ) > 0 ? Post_Ingestion_Page::page_url( Database::integer( $draft['revision_parent_id'] ) ) : '',
 			'revision'             => Post_Ingestion_Review_Workflow::revision( $draft ),
 			'status'               => sanitize_key( Database::text( $draft['status'] ?? null ) ),
+			'statusLabel'          => Post_Ingestion_Worklist::status_label( $draft ),
 			'updatedAt'            => Database::text( $draft['updated_at'] ?? null ),
 			'description'          => Database::text( $proposal['description'] ?? null ),
 			'searchSummary'        => Database::text( $proposal['searchSummary'] ?? null ),

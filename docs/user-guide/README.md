@@ -112,9 +112,12 @@ queued; workers and external requests were disabled. Disposable posts were remov
 The editor overview and Publish close-up were refreshed with Yoast SEO active to
 show its SEO and readability rows above Audience, Proofreading Status, and Metadata.
 The expanded transcript screenshot uses illustrative text on the isolated site.
-The Add Media capture is from December 9. The unchanged Manage Topics, Analytics,
-and Guide & System Info images are from November 27-29; empty history and
-sample values are illustrative. Do not capture private accounts, real subscriber
+On December 30, we checked playback in WordPress Preview with the Twenty
+Twenty-Five theme and captured the player. The Post Metadata worklist and
+AI Analytics screenshots use fictional posts and illustrative usage records
+on the isolated site. No paid requests were made for these examples.
+The unchanged Manage Topics and Guide & System Info images are from
+November 27-29. Do not capture private accounts, real subscriber
 content, credentials, or plugin notices unrelated to the documented action.
 When updating the guide, use current screenshots where behavior has changed;
 do not replace a still-accurate image merely to change its date.

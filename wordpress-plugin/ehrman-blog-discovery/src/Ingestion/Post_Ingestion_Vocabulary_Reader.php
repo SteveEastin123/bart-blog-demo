@@ -72,6 +72,33 @@ final class Post_Ingestion_Vocabulary_Reader {
 	}
 
 	/**
+	 * Capture just the existing terms in a pending proposal, using the definitions
+	 * supplied to the analyzer. Proposed new keywords are checked by the validator.
+	 *
+	 * @param array<string,mixed> $proposal Selected terms.
+	 * @param array<string,mixed> $taxonomy Vocabulary at selection time.
+	 * @phpstan-param Vocabulary $taxonomy
+	 * @return array<string,string> Definition fingerprints keyed by kind and normalized label.
+	 */
+	public static function selection_versions( array $proposal, array $taxonomy ): array {
+		$topics   = Database::strings( $proposal['topics'] ?? null );
+		$keywords = Database::strings( $proposal['secondaryKeywords'] ?? null );
+		$versions = array();
+		foreach ( $taxonomy['topics'] as $topic ) {
+			if ( in_array( $topic['name'], $topics, true ) ) {
+				$versions[ 'topic:' . Search_Service::normalize( $topic['name'] ) ] = hash( 'sha256', (string) wp_json_encode( $topic ) );
+			}
+		}
+		foreach ( $taxonomy['keywords'] as $keyword ) {
+			if ( in_array( $keyword['label'], $keywords, true ) ) {
+				unset( $keyword['count'] );
+				$versions[ 'keyword:' . Search_Service::normalize( $keyword['label'] ) ] = hash( 'sha256', (string) wp_json_encode( $keyword ) );
+			}
+		}
+		return $versions;
+	}
+
+	/**
 	 * Fingerprints vocabulary definitions, not changing keyword usage counts.
 	 *
 	 * @param array<string,mixed> $taxonomy Approved vocabulary.

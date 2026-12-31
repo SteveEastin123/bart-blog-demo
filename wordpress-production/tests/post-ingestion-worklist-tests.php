@@ -91,6 +91,8 @@ try {
 		$result = $worklist->page( array( 'status' => $display, 'search' => 'Worklist state fixture' ) );
 		$assert_same( 1, $result['total'], 'Status filter failed for ' . $stored );
 		$assert_same( $display, $result['rows'][0]['workflow_status'], 'Incorrect display status.' );
+		$assert_same( Post_Ingestion_Worklist::statuses()[ $display ], Post_Ingestion_Worklist::status_label( $repository->draft( $draft_id ) ), 'Detail status differs from the worklist for ' . $stored );
+		$assert( empty( $result['rows'][0]['has_history'] ), 'A first proposal offers history.' );
 		$expected = in_array( $display, array( 'needs_approval', 'failed' ), true ) ? 1 : 0;
 		$assert_same( $expected, $worklist->page( array( 'status' => 'attention', 'search' => 'Worklist state fixture' ) )['total'], 'Needs attention includes the wrong states.' );
 		$assert_same( 1, $worklist->page( array( 'search' => 'Worklist state fixture' ) )['total'], 'Default All filter omitted a workflow state.' );
@@ -122,14 +124,21 @@ try {
 	$complete = $worklist->page( array_merge( $history_filters, array( 'status' => 'complete' ) ) );
 	$assert_same( array( (string) $new_id ), array_column( $complete['rows'], 'id' ), 'Current completion does not use the newest record.' );
 	$all_history = $worklist->page( array_merge( $history_filters, array( 'status' => 'all' ) ) );
-	$assert_same( 2, $all_history['total'], 'All discarded historical records.' );
-	$assert_same( $all_history, $worklist->page( array( 'search' => 'Worklist history fixture' ) ), 'Default filter differs from explicit All history.' );
-	$assert_same( array( 'complete', 'failed' ), array_column( $all_history['rows'], 'workflow_status' ), 'History lost original workflow statuses.' );
+	$assert_same( 1, $all_history['total'], 'All showed more than one version.' );
+	$assert_same( $all_history, $worklist->page( array( 'search' => 'Worklist history fixture' ) ), 'Default filter differs from explicit All.' );
+	$assert_same( array( (string) $new_id ), array_column( $all_history['rows'], 'id' ), 'All did not show the newest version.' );
+	$assert( ! empty( $all_history['rows'][0]['has_history'] ), 'Earlier versions are not reachable.' );
+	$versions = $worklist->page( array( 'versions' => $worklist_posts[5] ) );
+	$assert_same( array( (string) $new_id, (string) $old_id ), array_column( $versions['rows'], 'id' ), 'Version history lost an earlier record or has the wrong sort order.' );
+	$assert_same( array( 'Complete', 'Failed' ), array_map( array( Post_Ingestion_Worklist::class, 'status_label' ), $versions['rows'] ), 'History lost original workflow statuses.' );
+	wp_set_current_user( $writer );
+	$assert_same( 0, $worklist->page( array( 'versions' => $worklist_posts[5] ) )['total'], 'An author can view the history of another author.' );
+	wp_set_current_user( $manager );
 	$assert_same( $old_record, $repository->draft( $old_id ), 'Reading current status rewrote failed history.' );
 	$assert_same( $new_record, $repository->draft( $new_id ), 'Reading current status rewrote current metadata.' );
 	$assert_same( 0, $worklist->page( array( 'status' => 'attention', 'search' => 'Worklist history fixture original' ) )['total'], 'Title filter revived a superseded failure.' );
 	$assert_same( 0, $worklist->page( array_merge( $history_filters, array( 'date_to' => '2026-10-31' ) ) )['total'], 'Date filter revived a superseded failure.' );
-	$assert_same( 1, $worklist->page( array( 'status' => 'all', 'search' => 'Worklist history fixture original', 'date_to' => '2026-10-31' ) )['total'], 'Old history cannot be found by title and date.' );
+	$assert_same( 0, $worklist->page( array( 'status' => 'all', 'search' => 'Worklist history fixture original', 'date_to' => '2026-10-31' ) )['total'], 'Old title and date revived an earlier version.' );
 
 	// Every current actionable state survives; the older vector failure must not duplicate it.
 	foreach ( array(
@@ -155,6 +164,8 @@ try {
 	$legacy_failure = $create_record( 0, 'error', 'not_requested', array( 'title' => 'Worklist identity fixture', 'source_wp_id' => 999999971, 'url' => 'https://foreign-source.example/legacy-history/' ) );
 	$create_record( 0, 'approved', 'complete', array( 'title' => 'Worklist identity fixture', 'source_wp_id' => 999999972, 'url' => 'https://foreign-source.example/another-history/' ) );
 	$assert_same( 2, $worklist->page( $identity_filters )['total'], 'Unlinked legacy records were grouped together.' );
+	$assert_same( 5, $worklist->page( array( 'search' => $identity_filters['search'] ) )['total'], 'The same title, URL or source ID merged distinct articles.' );
+	$assert_same( 0, $worklist->page( array( 'versions' => 0 ) )['total'], 'Unlinked records were grouped into one history.' );
 	$assert( in_array( (string) $legacy_failure, array_column( $worklist->page( $identity_filters )['rows'], 'id' ), true ), 'Unlinked historical failure is inaccessible.' );
 
 	// Many versions of one post must not inflate counts or consume current-result pages.
@@ -168,9 +179,10 @@ try {
 	$assert_same( 1, $one_page['pages'], 'Superseded versions inflated current pages.' );
 	$assert_same( 1, $one_page['filters']['paged'], 'Current page was not clamped after superseded rows were excluded.' );
 	$assert_same( array( (string) $latest_id ), array_column( $one_page['rows'], 'id' ), 'Current pagination returned historical rows.' );
-	$all_page_one = $worklist->page( array_merge( $pagination_filters, array( 'status' => 'all' ) ) );
-	$all_page_two = $worklist->page( array_merge( $pagination_filters, array( 'status' => 'all', 'paged' => 2 ) ) );
-	$assert_same( 31, $all_page_one['total'], 'All omitted older versions from its count.' );
+	$assert_same( 1, $worklist->page( array( 'search' => $pagination_filters['search'] ) )['total'], 'All counted old versions.' );
+	$all_page_one = $worklist->page( array( 'versions' => $worklist_posts[8] ) );
+	$all_page_two = $worklist->page( array( 'versions' => $worklist_posts[8], 'paged' => 2 ) );
+	$assert_same( 31, $all_page_one['total'], 'History omitted older versions from its count.' );
 	$assert_same( 25, count( $all_page_one['rows'] ), 'History page size changed.' );
 	$assert_same( 6, count( $all_page_two['rows'] ), 'Older history is not accessible on the second page.' );
 	$assert_same( array(), array_values( array_intersect( array_column( $all_page_one['rows'], 'id' ), array_column( $all_page_two['rows'], 'id' ) ) ), 'History pagination repeated versions.' );

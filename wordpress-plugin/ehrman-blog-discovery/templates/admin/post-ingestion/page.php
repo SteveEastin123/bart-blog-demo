@@ -86,7 +86,12 @@ $view = $ehrman_blog_discovery_context;
 	.ehrman-ingestion__status {
 		display: inline-block;
 		font-weight: 600;
-		text-transform: capitalize;
+	}
+
+	.ehrman-ingestion__versions {
+		display: inline-block;
+		margin-inline-start: 8px;
+		vertical-align: middle;
 	}
 
 	.ehrman-ingestion__rationales {

@@ -165,6 +165,7 @@ try {
 	$assert( str_contains( $html, '1,234 input tokens, 56 output tokens, approximately $0.0123' ), 'Analysis usage formatting changed.' );
 	$update_page_draft( array( 'status' => 'analyzing', 'analysis_started_at' => current_time( 'mysql', true ) ) );
 	$assert( str_contains( $page_render( $id ), 'Refresh status' ), 'Running analysis lost its refresh link.' );
+	$assert_same( 'Generating', $page_dom( $page_render( $id ) )->evaluate( 'string(//span[@class="ehrman-ingestion__status"])' ), 'Running analysis has inconsistent wording.' );
 	$update_page_draft( array( 'analysis_started_at' => '2000-01-01 00:00:00' ) );
 	$html = $page_render( $id );
 	$page_check_forms( $page_dom( $html ), array( 'ehrman_ingestion_reanalyze' ) );
@@ -192,6 +193,8 @@ try {
 		$assert_same( (string) $id, $dom->evaluate( 'string(//input[@name="draft_id"]/@value)' ), 'Form draft identifier changed.' );
 		$assert_same( Post_Ingestion_Review_Workflow::revision( $repository->draft( $id ) ), $dom->evaluate( 'string(//input[@name="revision"]/@value)' ), 'History review lost its proposal revision.' );
 		$assert( str_contains( $dom->evaluate( 'string(//form[input[@value="ehrman_ingestion_discard"]]/@onsubmit)' ), 'window.confirm(' ), 'Discard confirmation is missing.' );
+		$assert( str_contains( $html, 'Discard this metadata draft? The WordPress post will not change.' ), 'Initial discard confirmation implies an earlier approval.' );
+		$assert_same( 'Needs approval', $dom->evaluate( 'string(//span[@class="ehrman-ingestion__status"])' ), 'Proposal has inconsistent status wording.' );
 		$assert_same( Post_Ingestion_Review_Workflow::revision( $repository->draft( $id ) ), $dom->evaluate( 'string(//form[input[@value="ehrman_ingestion_discard"]]/input[@name="revision"]/@value)' ), 'Discard form lost its revision token.' );
 		$label = 'ready' === $status ? 'Post metadata is ready for review.' : 'Metadata cannot be approved yet.';
 		$assert( str_contains( $html, $label ), 'Missing review-state notice.' );
@@ -222,7 +225,8 @@ try {
 		$history = $page_dom( $page_render( 0, array( 'search' => 'Ingestion page fixture' ) ) );
 		$assert_same( $vector_label, trim( $history->evaluate( 'string(//table[@class="widefat striped"]/tbody/tr/td[4])' ) ), 'Worklist vector label capitalization changed.' );
 		$page_check_forms( $dom, 'pending' === $vector_status ? array( 'ehrman_ingestion_retry_embedding' ) : array() );
-		$assert( str_contains( $html, 'Approved enrichment' ) && ! str_contains( $html, 'Review proposal' ), 'Approved records became editable.' );
+		$assert_same( 'pending' === $vector_status ? 'Failed' : 'Complete', $dom->evaluate( 'string(//span[@class="ehrman-ingestion__status"])' ), 'Approved detail and list statuses differ.' );
+		$assert( str_contains( $html, 'Approved metadata' ) && ! str_contains( $html, 'Review proposal' ), 'Approved records became editable.' );
 		$assert_same( 0, $dom->query( '//textarea|//select|//img|//script' )->length, 'Approved display is unsafe or editable.' );
 	}
 	$history = $page_dom( $page_render( 0, array( 'status' => 'all', 'search' => 'Ingestion page fixture' ) ) );

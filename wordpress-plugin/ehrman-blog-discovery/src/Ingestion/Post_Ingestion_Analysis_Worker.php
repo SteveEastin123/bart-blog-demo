@@ -96,6 +96,7 @@ final class Post_Ingestion_Analysis_Worker {
 				$this->repository->mark_analysis_error( $draft_id, $result->get_error_message(), $attempt );
 				return $result;
 			}
+			$result['proposal']['_termVersions'] = Post_Ingestion_Vocabulary_Reader::selection_versions( $result['proposal'], $taxonomy );
 			if ( ! $this->repository->store_analysis( $draft_id, $result['proposal'], $result['metrics'], $taxonomy_hash, $attempt ) ) {
 				return $this->repository->draft( $draft_id );
 			}

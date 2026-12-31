@@ -312,23 +312,23 @@ Sandbox missing posts: section 5.
 
 Link each search record to its WordPress post so publishers can edit the metadata.
 
-**Sandbox missing articles:** Skip to [section 5](#5-website-integration) and record the untested items listed in [section 3.4](#34-choose-the-sandbox-path). **Never skip linking in production.**
+**Sandbox missing articles:** Note the gaps in [section 3.4](#34-choose-the-sandbox-path). Skip to [section 5](#5-website-integration). **Always link in production.**
 
 #### 4.4.1 Preview and verify matches
 
-If you reconnected, repeat [step 4.1.2](#412-identify-the-wordpress-installation). Preview matches without saving links. `--path` selects the destination. Keep `--source-site` set to the original blog, even on the sandbox.
+If you reconnected, repeat [step 4.1.2](#412-identify-the-wordpress-installation). Preview without saving links. `--path` selects the destination. Keep `--source-site` set to the original blog, even on the sandbox.
 
 ```sh
 wp --path="$WP_ROOT" ehrman-discovery link-posts \
   --source-site=https://ehrmanblog.org --verify-package="$PACKAGE"
 ```
 
-**Pass:** `Unresolved: 0` and `Success: All imported posts matched. Ready to apply links.`
+**Pass:** `Unresolved: 0` and one of these messages:
 
-For [step 4.4.2](#442-apply-the-reviewed-matches), copy only the 64-character value next to **Preview fingerprint** on the line above the success message.
+- `Success: All imported posts matched. Ready to apply links.` Copy the 64 characters after **Preview fingerprint:** on the preceding line for [step 4.4.2](#442-apply-the-reviewed-matches).
+- `Success: All imported posts are already linked. No action needed.` Skip to [step 4.4.3](#443-verify-all-links).
 
-- **All posts already linked:** Skip to [step 4.4.3](#443-verify-all-links).
-- **Unresolved:** Stop. Check each reported reason: ID, publication status, title, permalink path, query or conflicting link. Resolve the issue and repeat the preview. Add `--show-all` to list every post.
+**Unresolved:** Stop. Fix each reported mismatch and repeat the preview. Use `--show-all` to list every post.
 
 #### 4.4.2 Apply the reviewed matches
 
@@ -340,7 +340,7 @@ wp --path="$WP_ROOT" ehrman-discovery link-posts \
   --apply --expect=PREVIEW_FINGERPRINT
 ```
 
-**Pass:** `Success: All imported posts are linked. Verify the links in step 4.4.3.` If matches change, repeat [step 4.4.1](#441-preview-and-verify-matches).
+**Pass:** `Success: All imported posts are linked. Verify the links in step 4.4.3.` If matches change, repeat [4.4.1](#441-preview-and-verify-matches).
 
 #### 4.4.3 Verify all links
 
@@ -353,7 +353,9 @@ wp --path="$WP_ROOT" ehrman-discovery status \
 
 **Pass:** Every row, including **Linked posts**, says `PASS`. The last line reads `Success: All imported posts are linked to their published WordPress articles.`
 
-In **Blog Search > Post Metadata**, select **View** for a known import. Confirm **Approved**, the original URL, the correct WordPress ID and an enabled **Edit Metadata** button. On failure, keep publishing paused and see [section 6.4](#64-recovery). Otherwise, continue to [section 5](#5-website-integration).
+In **Blog Search > Post Metadata**, select **View** for a known import. Check for **Status: Complete**, the original URL, the right WordPress ID and an enabled **Edit Metadata** button.
+
+**Analysis is not configured** is normal before OpenAI setup in [section 5.2](#52-configure-openai-before-testing). If a link check fails, keep publishing paused and see [section 6.4](#64-recovery). Otherwise, continue to [section 5](#5-website-integration).
 
 <!-- page -->
 
@@ -361,7 +363,7 @@ In **Blog Search > Post Metadata**, select **View** for a known import. Confirm 
 
 ### 5.1 Add the three search tools to the site menu
 
-Add the three search pages to the blog's navigation. If the blog stays online during setup, limit access to the new pages and their search API routes to the release team. The **Developer Reference**, section 5.2, lists those routes.
+While the blog is online during setup, restrict the new pages and their search API routes to the release team. See **Developer Reference**, section 5.2, for the routes.
 
 #### 5.1.1 Verify the search pages
 
@@ -373,13 +375,11 @@ In **Pages > All Pages**, hover over each title and select **View**. Confirm eac
 | Keyword Search | `[ehrman_keyword_search]` | `/keyword-search/` |
 | Ask AI | `[ehrman_ask_ai]` | `/ask-ai/` |
 
-New pages include their shortcodes. **Do not add a second copy.** If a page is missing or shows unrelated content, stop and check [section 3.3](#33-check-search-page-addresses). If the intended Keyword Search page lacks its shortcode, add it once and verify the page again.
-
-If you redesign a page, edit the existing page to preserve its ID. Keep one copy of its shortcode in a Shortcode block or compatible page builder field.
+New pages include their shortcodes. If a page is missing or unrelated, stop and check [section 3.3](#33-check-search-page-addresses). If the intended Keyword Search page lacks its shortcode, add it once and recheck. When redesigning, keep the existing page ID and just one shortcode in a Shortcode block or compatible page builder field.
 
 #### 5.1.2 Choose the page addresses
 
-Both options give readers the same menu, for example **Search > Browse Topics**. The difference is the address they see in the browser.
+Both options give readers the same menu, such as **Search > Browse Topics**, but different URLs.
 
 **Option 1: Keep the existing addresses.** Leave the pages at the top level. Browse Topics stays at `/browse-topics/`. You can group the links in the menu without creating a Search page.
 
@@ -389,7 +389,9 @@ With **Plain** permalinks, both options use addresses such as `?page_id=5`. Keep
 
 #### 5.1.3 Add the menu links
 
-**For either option**, add or select **Search** in the site's navigation editor. For option 1, use a submenu heading. For option 2, link it to the Search page. Add the three existing pages beneath it. Include any separate mobile menu. If the blog stays online, preview the menu changes and publish them at launch.
+Open the site's menu editor. For example, with a block theme, go to **Appearance > Editor > Navigation**. Check whether the theme already lists the three pages. Move existing links instead of adding duplicates.
+
+Group the three links under **Search**. Use a submenu heading for option 1 or link **Search** to the parent page for option 2. Update any separate mobile menu. On a live site, preview changes now and publish at launch.
 
 **Pass:** Each menu link opens the right tool on desktop and mobile. Open a result from Browse Topics or Keyword Search and confirm it leads to the correct article.
 
@@ -413,7 +415,7 @@ Metadata generation sends OpenAI the article, including protected text, and any 
 
 #### 5.2.2 Check the configuration without making an API call
 
-Open **Blog Search > Post Metadata** in WordPress. If **Analysis is not configured** appears, check that the web server's PHP process received the key. Do not regenerate metadata during installation.
+Open **Blog Search > Post Metadata** in WordPress. If **Analysis is not configured** still appears after setup, check that the web server's PHP process received the key. Do not regenerate metadata during installation.
 
 If WP-CLI shares the site's environment, run this check without displaying the key:
 
@@ -435,9 +437,20 @@ The previous checks confirm only that the key is present. With charges approved,
 
 Ehrman Blog Search assigns WordPress tags and inserts shortcodes. **MemberPress rules control access.**
 
-1. Confirm the **Gold** and **Platinum** tags exist and match the site's membership rules.
-2. Verify that the site registers both `standardcta` and `mepr-show`.
-3. In **Blog Search > Settings > Public Preview Cutoff**, select the supported **Shortcode format** and enter the published MemberPress **partial rule ID**, not a membership ID. Verify the default (674) before using it.
+1. Under **Posts > Tags**, confirm that **Gold** and **Platinum** exist and match the tags used by the site's membership rules.
+2. In **MemberPress > Rules**, find the published partial rule for post previews. Record its **rule ID**, not a membership ID. Use the default (674) only if it matches that rule.
+3. Check that WordPress recognizes both shortcodes. Each line should say `registered`.
+
+```sh
+wp --path="$WP_ROOT" eval '
+foreach (["standardcta", "mepr-show"] as $code) {
+    echo $code, ": ", shortcode_exists($code) ? "registered" : "missing", PHP_EOL;
+}'
+```
+
+**Stop if either tag, either shortcode handler or the published rule is missing.** Ask the site administrator to resolve the issue before you continue.
+
+In **Blog Search > Settings > Public Preview Cutoff**, choose the supported **Shortcode format** and enter the verified rule ID. The examples below use 674.
 
 ```text
 Current: [standardcta][mepr-show rules="674"]

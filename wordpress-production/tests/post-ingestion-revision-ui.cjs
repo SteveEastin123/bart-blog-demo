@@ -164,9 +164,11 @@ const url = base + '/wp-admin/admin.php?page=ehrman-post-ingestion';
     }
     await historyTab.goto(worklistUrl + '&status=complete');
     assert.equal(await historyTab.locator('[data-ebd-metadata-worklist] tbody tr').count(), 1);
-    assert.equal(await historyTab.locator('[data-ebd-metadata-worklist] a').getAttribute('href'), approvedUrl);
+    assert.equal(await historyTab.getByRole('link', { name: 'View', exact: true }).getAttribute('href'), approvedUrl);
     await historyTab.goto(worklistUrl + '&status=all');
-    assert.equal(await historyTab.locator('[data-ebd-metadata-worklist] tbody tr').count(), 2, 'All lost the prior failed version');
+    assert.equal(await historyTab.locator('[data-ebd-metadata-worklist] tbody tr').count(), 1, 'All duplicated a post with revisions');
+    await historyTab.getByRole('link', { name: 'Version history', exact: true }).click();
+    assert.equal(await historyTab.locator('[data-ebd-metadata-worklist] tbody tr').count(), 2, 'Version history lost the prior failed version');
     assert.deepEqual((await historyTab.locator('[data-ebd-metadata-worklist] tbody tr td:nth-child(3)').allTextContents()).sort(), ['Complete', 'Failed']);
     await historyTab.screenshot({ path: path.join(output, 'preserved-history.png'), fullPage: true });
     await historyTab.locator('[data-ebd-metadata-worklist] a[href="' + url + '&draft=' + fixture.id + '"]').click();

@@ -361,10 +361,10 @@ expose Generating and Complete records, with title search and inclusive
 publication-date bounds.
 **Clear filters** restores All records, clears the title/date filters, and returns
 to the first page. It never deletes posts, metadata, vectors, or history.
-For WordPress-linked posts, status filters use only the latest metadata record,
-so an older failure or pending vector retry does not remain actionable after a
-newer revision supersedes it. **All** retains every historical version and its
-original status. Direct history links and cost reporting are unchanged. Unlinked
+For WordPress-linked posts, all filters including **All** use only the latest
+metadata record. **Version history** lists the versions for that post, newest
+first, with the approved version still in use identified during revision.
+Older records are read-only. Direct history links and cost reporting are unchanged. Unlinked
 legacy records remain independent; matching source IDs alone do not establish
 that they belong to the same local post.
 Results are ordered by publication date, newest first, with deterministic
@@ -419,16 +419,18 @@ edits. Retrying analysis from Post Metadata refreshes the draft from the current
 saved WordPress post. Legacy external drafts without a native-post link continue
 to use their retained source text; source IDs are never assumed to be local IDs.
 
-Vocabulary approval fingerprints cover topic and keyword definitions, including
-topic aliases, but exclude keyword usage counts. Approving or removing another
-post that uses existing keywords therefore does not invalidate newly generated
-metadata or manual revisions. Usage counts remain available to the generation
-prompt. Actual vocabulary changes still require regeneration.
+New proposals and manual revisions record a fingerprint for each selected
+existing topic and keyword. These include topic descriptions and aliases,
+but not keyword usage counts. Saving edits keeps the original fingerprints
+for retained terms and records current definitions for new selections.
+Approval checks the final selections against the current vocabulary. A changed
+definition on a retained term requires regeneration. Unrelated changes do not
+block approval. Proposed new keywords still undergo duplicate checks.
 
-Older pending drafts retain their original count-bearing fingerprint and can be
-approved only if that full snapshot still matches. If it no longer matches,
-regenerate metadata: the old hash cannot distinguish count-only changes from
-definition changes. No upgrade rewrites pending drafts or approved history.
+Older pending drafts without per-term fingerprints still require a match
+against their original whole-vocabulary fingerprint. The oldest fingerprints
+also include keyword usage counts. If the check fails, regenerate the metadata.
+No upgrade rewrites pending drafts or approved history.
 
 ## Native Post Lifecycle
 

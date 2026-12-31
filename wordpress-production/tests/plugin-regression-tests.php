@@ -778,6 +778,9 @@ try {
 		$assert( $completed instanceof WP_REST_Response, is_wp_error( $completed ) ? $completed->get_error_message() : 'Generation failed.' );
 		$assert_same( 200, $completed->get_status(), 'Generation returned before completion.' );
 		$assert_same( 'ready', $completed->get_data()['draft']['status'], 'Finished metadata was not returned for approval.' );
+		$pending = json_decode( $ingestion_store->draft( $editor_draft_id )['proposal_json'], true );
+		$assert_same( Post_Ingestion_Vocabulary_Reader::selection_versions( $generated_proposal, $editor_taxonomy ), $pending['_termVersions'] ?? null, 'Analysis did not preserve the selected definitions.' );
+		$assert( ! isset( $completed->get_data()['draft']['_termVersions'] ), 'Internal term versions leaked into the editor response.' );
 		$assert_same( false, $completed->get_data()['draft']['analysisActive'], 'Finished metadata still appears active.' );
 		$assert_same( 'not_requested', $completed->get_data()['draft']['embeddingStatus'], 'Vector ran before approval.' );
 		$assert_same( 2, $generation_calls, 'Unexpected generation requests.' );

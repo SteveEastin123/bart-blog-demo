@@ -63,7 +63,9 @@ final class Post_Ingestion_Revisions {
 			$proposal['secondaryKeywords']    = array_values( array_unique( array_merge( Database::strings( $proposal['secondaryKeywords'] ?? null ), Database::strings( $proposal['newSecondaryKeywords'] ?? null ) ) ) );
 			$proposal['newSecondaryKeywords'] = array();
 			$proposal['status']               = 'ready';
-			$id                               = $repository->create_draft( $input, $repository->vocabulary_hash( $repository->vocabulary() ), get_current_user_id(), $post->ID );
+			$taxonomy                         = $repository->vocabulary();
+			$proposal['_termVersions']        = Post_Ingestion_Vocabulary_Reader::selection_versions( $proposal, $taxonomy );
+			$id                               = $repository->create_draft( $input, $repository->vocabulary_hash( $taxonomy ), get_current_user_id(), $post->ID );
 			if ( is_wp_error( $id ) ) {
 				throw new RuntimeException( $id->get_error_message() );
 			}

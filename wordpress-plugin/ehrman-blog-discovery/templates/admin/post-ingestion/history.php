@@ -11,9 +11,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-$view    = $ehrman_blog_discovery_context;
-$filters = $view['filters'];
+$view     = $ehrman_blog_discovery_context;
+$filters  = $view['filters'];
+$versions = null !== $view['versions'];
 ?>
+<?php if ( $versions ) : ?>
+	<p><a href="<?php echo esc_url( Post_Ingestion_Page::page_url() ); ?>">&larr; <?php echo esc_html__( 'Post Metadata', 'ehrman-blog-discovery' ); ?></a></p>
+	<h2><?php echo esc_html__( 'Version history', 'ehrman-blog-discovery' ); ?></h2>
+<?php else : ?>
 <form method="get" class="ehrman-ingestion__filters">
 	<input type="hidden" name="page" value="ehrman-post-ingestion">
 	<div class="ehrman-ingestion__filter">
@@ -31,23 +36,29 @@ $filters = $view['filters'];
 	<a class="button" href="<?php echo esc_url( Post_Ingestion_Page::page_url() ); ?>"><?php echo esc_html__( 'Clear filters', 'ehrman-blog-discovery' ); ?></a>
 </form>
 <p>
-<?php
+	<?php
 	/* translators: %s: number of matching metadata records. */
 	echo esc_html( sprintf( _n( '%s record', '%s records', $view['total'], 'ehrman-blog-discovery' ), number_format_i18n( $view['total'] ) ) );
-?>
+	?>
 </p>
+<?php endif; ?>
 <?php
 if ( empty( $view['rows'] ) ) :
 	?>
 	<p><?php echo esc_html__( 'No posts match these filters.', 'ehrman-blog-discovery' ); ?></p><?php return; ?><?php endif; ?>
 <div class="ehrman-ingestion__table">
 <table class="widefat striped" data-ebd-metadata-worklist>
-	<thead><tr><th><?php echo esc_html__( 'Published', 'ehrman-blog-discovery' ); ?></th><th><?php echo esc_html__( 'Post', 'ehrman-blog-discovery' ); ?></th><th><?php echo esc_html__( 'Status', 'ehrman-blog-discovery' ); ?></th><th><?php echo esc_html__( 'Vector', 'ehrman-blog-discovery' ); ?></th><th><?php echo esc_html__( 'Action', 'ehrman-blog-discovery' ); ?></th></tr></thead>
+	<thead><tr><th><?php echo $versions ? esc_html__( 'Updated', 'ehrman-blog-discovery' ) : esc_html__( 'Published', 'ehrman-blog-discovery' ); ?></th><th><?php echo esc_html__( 'Post', 'ehrman-blog-discovery' ); ?></th><th><?php echo esc_html__( 'Status', 'ehrman-blog-discovery' ); ?></th><th><?php echo esc_html__( 'Vector', 'ehrman-blog-discovery' ); ?></th><th><?php echo esc_html__( 'Action', 'ehrman-blog-discovery' ); ?></th></tr></thead>
 	<tbody>
 	<?php foreach ( $view['rows'] as $row ) : ?>
 		<tr>
-			<td><?php echo esc_html( $row['published'] ); ?></td>
-			<td><strong><?php echo esc_html( $row['title'] ); ?></strong></td>
+			<td><?php echo esc_html( $versions ? $row['updated'] : $row['published'] ); ?></td>
+			<td>
+				<strong><?php echo esc_html( $row['title'] ); ?></strong>
+				<?php if ( $versions ) : ?>
+					<br><?php echo esc_html( $row['version'] ); ?>
+				<?php endif; ?>
+			</td>
 			<td><?php echo esc_html( $row['status'] ); ?></td>
 			<td><?php echo esc_html( $row['vector'] ); ?></td>
 			<td>
@@ -60,6 +71,9 @@ if ( empty( $view['rows'] ) ) :
 					</form>
 				<?php else : ?>
 					<a class="button button-small" href="<?php echo esc_url( $row['url'] ); ?>"><?php echo esc_html( $row['action'] ); ?></a>
+					<?php if ( '' !== $row['history'] ) : ?>
+						<a class="ehrman-ingestion__versions" href="<?php echo esc_url( $row['history'] ); ?>"><?php echo esc_html__( 'Version history', 'ehrman-blog-discovery' ); ?></a>
+					<?php endif; ?>
 				<?php endif; ?>
 			</td>
 		</tr>

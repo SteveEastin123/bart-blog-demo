@@ -120,27 +120,30 @@ final class Post_Ingestion_Approval_Writer {
 	}
 
 	/**
-	 * Prevents a deleted Topic from being assigned by an approval already in progress.
+	 * Rechecks selected topics under lock in case they changed during vector preparation.
 	 *
 	 * @param array<string,mixed> $proposal Approved proposal.
 	 * @param array<string,mixed> $taxonomy Previously validated vocabulary.
 	 * @phpstan-param Proposal $proposal
 	 * @phpstan-param Vocabulary $taxonomy
-	 * @throws RuntimeException When a selected Topic no longer exists.
+	 * @throws RuntimeException When a selected Topic changed or no longer exists.
 	 */
 	private function lock_topics( array $proposal, array $taxonomy ): void {
 		$wpdb     = Database::client();
 		$selected = array();
 		foreach ( $taxonomy['topics'] as $topic ) {
 			if ( in_array( $topic['name'], $proposal['topics'], true ) ) {
-				$selected[ $topic['id'] ] = $topic['name'];
+				$selected[ $topic['id'] ] = $topic;
 			}
 		}
 		ksort( $selected, SORT_NUMERIC );
-		foreach ( $selected as $id => $name ) {
-			$current = $wpdb->get_var( $wpdb->prepare( 'SELECT name FROM %i WHERE id=%d LOCK IN SHARE MODE', Database::tables()['topics'], $id ) );
-			if ( $current !== $name || '' !== $wpdb->last_error ) {
+		foreach ( $selected as $id => $topic ) {
+			$current = Database::associative_row( $wpdb->get_row( $wpdb->prepare( 'SELECT name,description FROM %i WHERE id=%d LOCK IN SHARE MODE', Database::tables()['topics'], $id ), ARRAY_A ) );
+			if ( null === $current || ( $current['name'] ?? null ) !== $topic['name'] || '' !== $wpdb->last_error ) {
 				throw new RuntimeException( 'A selected Topic no longer exists. Regenerate the metadata before approval.' );
+			}
+			if ( Database::text( $current['description'] ?? null ) !== $topic['description'] ) {
+				throw new RuntimeException( 'A selected Topic description changed. Regenerate the metadata before approval.' );
 			}
 		}
 	}

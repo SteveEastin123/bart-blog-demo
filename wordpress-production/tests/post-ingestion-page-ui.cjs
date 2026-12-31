@@ -202,8 +202,8 @@ const samples = process.argv[2] ? JSON.parse(fs.readFileSync(process.argv[2], 'u
     assert.equal(secondTitles.length, 25);
     assert.notDeepEqual(secondTitles, firstTitles, 'Pagination returned the first page again');
     await page.locator('[data-ebd-metadata-worklist] tbody tr').first().getByRole('link', { name: 'View', exact: true }).click();
-    await page.getByText('Approved enrichment', { exact: true }).waitFor({ state: 'visible' });
-    assert(await page.getByText('Approved enrichment', { exact: true }).isVisible());
+    await page.getByText('Approved metadata', { exact: true }).waitFor({ state: 'visible' });
+    assert(await page.getByText('Approved metadata', { exact: true }).isVisible());
     await page.goto(url + '&status=all&search=not-found-worklist-97124');
     assert(await page.getByText('No posts match these filters.', { exact: true }).isVisible());
     for (const width of [1440, 390]) {

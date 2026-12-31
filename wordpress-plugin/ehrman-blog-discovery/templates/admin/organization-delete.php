@@ -48,7 +48,7 @@ $args      = array(
 				<p><?php /* translators: %d: Number of topic aliases. */ echo esc_html( sprintf( __( 'Alternative Topic search names also removed: %d.', 'ehrman-blog-discovery' ), $deletion['aliases'] ) ); ?></p>
 			<?php endif; ?>
 			<?php if ( 'topics' === $view['tab'] ) : ?>
-				<p><?php esc_html_e( 'Pending metadata based on the earlier Topic vocabulary will need to be regenerated before approval.', 'ehrman-blog-discovery' ); ?></p>
+				<p><?php esc_html_e( 'If pending metadata includes this topic, remove or replace it, or regenerate the metadata before approval.', 'ehrman-blog-discovery' ); ?></p>
 			<?php endif; ?>
 		<?php endif; ?>
 	<?php endif; ?>
