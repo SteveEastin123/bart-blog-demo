@@ -1,6 +1,6 @@
 # Ehrman Search Developer Reference
 
-**Ehrman Blog Search 1.0.0** | Database schema **1.16.0** | Revised December 29, 2026
+**Ehrman Blog Search 1.0.0** | Database schema **1.16.0** | Revised December 31, 2026
 
 ## 1. Architecture
 
@@ -27,14 +27,18 @@ The three paths share the index. The initial installation loads supplied metadat
 
 ## 2. Code organization
 
-Both `ehrman-blog-search.zip` and `plugin-source.zip` use the folder `ehrman-blog-search/`. All plugin paths below start there. The installable ZIP includes the built search assets. The server does not need Composer or Node.js.
+Both `ehrman-blog-search.zip` and `plugin-source.zip` use `ehrman-blog-search/` as the plugin root. The installable ZIP includes the built assets. The server needs neither Composer nor Node.js.
 
 ### 2.1 Startup and request handling
 
-1. **Load the plugin.** `ehrman-blog-search.php` defines the plugin constants and loads `src/Core/Autoloader.php`. Classes share the `EhrmanBlogDiscovery` namespace. Look for each class in its feature folder.
-2. **Register entry points.** On `plugins_loaded`, `Plugin::register()` connects the editor, menus, scheduled work and REST API. `Page_Controller::register()` registers the search shortcodes.
-3. **Set up storage and pages.** On activation, `Activator` asks `Database` to create or update the tables. Activation does not import articles or search data. On `init`, the plugin checks the managed search pages when their stored version differs from the plugin version.
-4. **Handle a request.** A controller or admin action reads the input and calls the feature service. For example, keyword suggestions go through `Search_REST_Controller`, `Search_Service` and `Search_Suggestion_Service`. Change ranking in the service, not in the text box.
+1. **Activation.** `ehrman-blog-search.php` loads `src/Core/Autoloader.php` for the `EhrmanBlogDiscovery` namespace. `Activator::activate()` installs tables and resets the page version without importing data.
+2. **Startup.** On `plugins_loaded`, `Plugin::register()` checks the schema, records `ehrman_discovery_plugin_version` and registers menus, editor tools, jobs, shortcodes and REST routes.
+3. **Pages.** On `init`, the plugin checks managed pages if `ehrman_discovery_pages_version` differs from the plugin version.
+4. **Requests.** Controllers call feature services. For example, keyword suggestions pass through `Search_REST_Controller`, `Search_Service` and `Search_Suggestion_Service`.
+
+**Schema upgrades.** Back up first. `Database::maybe_upgrade()` runs `install()` if `ehrman_discovery_schema_version` is below `EHRMAN_DISCOVERY_SCHEMA_VERSION`. It updates tables with `dbDelta()`, migrates legacy browse data and draft usage totals, then records the schema version. A plugin update does not necessarily change the schema version.
+
+**Removal.** `uninstall.php` preserves the tables and data. Reinstalling does not reset the index.
 
 ### 2.2 Source folders
 
@@ -52,9 +56,7 @@ Both `ehrman-blog-search.zip` and `plugin-source.zip` use the folder `ehrman-blo
 
 ### 2.3 Find a screen in the source
 
-Select a colored path to find the file in [section 7](#7-source-file-inventory). All paths start at the plugin root.
-
-`src/Core/Admin_Menu.php` registers the menu in `add_pages()`. Check `view_capability()` for page access. Authors can open Guide & System Info. Editors can also view and export the topic structure and read full AI reports. Topic changes, settings, AI exports and resets require `manage_options`.
+Select a colored path for its entry in [section 7](#7-source-file-inventory). `src/Core/Admin_Menu.php` checks menu access in `view_capability()`. Authors can open Post Metadata and Guide & System Info. Editors can also view and export the topic structure and read full AI reports. Topic changes, settings, AI exports and resets require `manage_options`. For post ownership and proofreading, see [section 4.2](#42-publish-now-or-on-schedule) and **Installation and Integration Guide, section 8.2**.
 
 | Blog Search menu | Entry point and related files |
 | --- | --- |
@@ -97,15 +99,15 @@ The `external_posts` table holds the live search records for imported articles a
 
 ### 3.2 Visibility and ownership
 
-`Post_Visibility::ids_sql()` keeps unlinked imports eligible for search. A linked record must point to a local `post` with status `publish`. This check does not test the visitor's membership tier.
+`Post_Visibility::ids_sql()` includes unlinked imports. Linked posts must have status `publish`. Search does not check membership. See the [public response fields](#what-a-signed-out-visitor-receives) in section 5.2.
 
-- **Read-only import:** Check `wordpress_post_id` before changing permissions. The same numeric source ID on an unrelated site is not evidence of ownership.
+- **Read-only import:** Without `wordpress_post_id`, only users with `manage_options` and `publish_posts` can view the record in Post Metadata. A matching source ID does not grant ownership.
 - **Missing linked result:** Verify the local post still exists and is published. A trashed post can have intact search data without appearing in results.
 - **Stale article details:** Editing an article does not regenerate its approved search record. Review the saved post and its metadata separately.
 
 #### Ask AI vector coverage
 
-An eligible article has a source ID, a summary and no Ignore topic. Sample output from **Installation and Integration Guide section 7.1**:
+Vector coverage counts records with a source ID, a summary and no Ignore topic, regardless of visibility. Example for the status check in **Installation and Integration Guide, section 7.1**:
 
 ```text
 Content embeddings: 120 current of 120 eligible (0 missing, 0 stale, 0 obsolete).
@@ -155,7 +157,7 @@ The editor uses WordPress tags, post content, post metadata and site options. Th
 | Audience | The `post_tag` taxonomy holds the Gold or Platinum tag. All Users means neither audience tag is assigned. Other tags are independent. |
 | Public Preview Cutoff | The opening and closing shortcodes are part of `post_content`. The plugin stores cutoff state in `_ehrman_public_preview`. |
 | Proofreading Status | `_ehrman_proofreading_status`. Only `complete` displays Complete. Missing or unknown values display In Progress. |
-| Audio/Video Transcript | `_ehrman_metadata_transcript` holds the private text used for analysis. It is not appended to the public article. |
+| Audio/Video Transcript | `_ehrman_metadata_transcript` stores private analysis text. `_ehrman_metadata_needs_text` flags missing text for the worklist. |
 | Metadata Generation | `_ehrman_metadata_mode` selects `manual` or `automatic`. A missing override or `inherit` uses the site default. |
 | Scheduled publication | `_ehrman_metadata_publisher` identifies the publisher whose permissions the plugin can check when the post goes live. |
 
@@ -176,7 +178,9 @@ Read post metadata with `get_post_meta()`. The article's content and tags are no
 
 ### 3.5 Read a metadata job's status
 
-**First identify the record.** A WordPress article can have multiple metadata drafts. Use `wordpress_post_id` to find its rows in `ingestion_drafts`, then follow one draft by `id`. A draft ID is not a WordPress post ID. For imported records, see [section 3.1](#31-three-identifiers-for-one-article).
+**Find the right version.** For a linked article, look up `ingestion_drafts` by `wordpress_post_id`. The highest draft `id` is **Latest**. Post Metadata normally shows only this version. For imported records, see [section 3.1](#31-three-identifiers-for-one-article).
+
+**Version history** shows earlier versions as read-only. If the latest version is approved, it supplies the search metadata. While a revision is pending, `revision_parent_id` identifies the **Approved version in use**. A failed revision does not replace it.
 
 #### Three fields describe one job
 
@@ -184,21 +188,21 @@ Read post metadata with `get_post_meta()`. The article's content and tags are no
 | --- | --- |
 | `status` | Progress of the proposal: `queued`, `analyzing`, `ready` or `held` for review, `approved` or `error`. |
 | `automatic_status` | The background job: `queued`, `running`, `complete` or `attention`. An empty value does not indicate an active automatic job. |
-| `embedding_status` | The article vector: `not_requested`, `pending`, `complete` or `not_applicable`. Check `embedding_error` before deciding to retry. |
+| `embedding_status` | Vector state: `not_requested`, `pending`, `complete` or `not_applicable`. A failed first attempt stays `pending` with an `embedding_error`. |
 
-#### Why the screens can disagree
+#### How the screens report status
 
-**Blog Search > Post Metadata** summarizes the workflow. **Posts > All Posts** flags articles that need the publisher's attention. The detail screen can show the saved proposal state instead.
+The Post Metadata list, detail view and editor use the same status labels for a given draft. **Posts > All Posts** also flags problems with the saved article.
 
 | Stored condition | What the publisher sees and what to check |
 | --- | --- |
-| Recent automatic job: `queued` or `running` | **Generating** takes priority while the worker owns the job. It can still be finishing the vector. See [section 6.3](#63-trace-a-stalled-automatic-job). |
-| Automatic job idle for over ten minutes | **Failed** in Post Metadata and **Needs attention** in All Posts. This is a time check, not proof the worker stopped. |
-| `ready` or `held`, no active job | **Needs approval**. If the saved article changed, All Posts can show **Needs reanalysis** instead. |
-| `approved` with a `pending` vector after a failed attempt | The proposal is approved, but the worklist shows **Failed**. All Posts shows **Needs attention**. Retry the vector, not the proposal. |
-| `approved` with `complete` or `not_applicable` | **Complete** after processing ends. A post assigned to Ignore needs no vector. |
+| Automatic job `queued` or `running` | **Generating** takes priority even while finishing the vector. See [section 6.3](#63-trace-a-stalled-automatic-job). |
+| No automatic job update for 10 minutes or more | **Failed** in Post Metadata and **Needs attention** in All Posts. The worker might still be running. |
+| `ready` or `held`, no active job | **Needs approval**. All Posts shows **Needs reanalysis** if the saved article changed. |
+| `approved` with `pending` or `error` after processing | **Failed** in Post Metadata, **Needs attention** in All Posts. For a pending vector, retry only the vector. |
+| `approved` with `complete` or `not_applicable` | **Complete** after processing. A post assigned to Ignore needs no vector. |
 
-For label mapping, compare `src/Ingestion/Post_Ingestion_Worklist.php` with `src/Ingestion/Post_Ingestion_Admin_Status.php`. A published post with no draft or index entry can show **Not generated** or **Needs text** without any job having failed.
+Compare `src/Ingestion/Post_Ingestion_Worklist.php` with `src/Ingestion/Post_Ingestion_Admin_Status.php`. **Not generated** or **Needs text** can mean no job has started.
 
 <!-- page -->
 
@@ -231,7 +235,13 @@ For label mapping, compare `src/Ingestion/Post_Ingestion_Worklist.php` with `src
 
 ### 4.2 Publish now or on schedule
 
-`Post_Publisher` customizes the classic post editor. WordPress still handles the article, featured image, media library, draft saves, revisions and scheduling. The plugin adds controls through editor hooks rather than replacing the WordPress save operation.
+`Post_Publisher` customizes the classic editor. WordPress still saves the article, featured image, media, revisions and schedule.
+
+#### Check access for this article
+
+- **Add Post and metadata:** `src/Ingestion/Post_Ingestion_Access.php` checks `publish_posts` and `edit_post`. Authors normally manage their own posts. Editors and Administrators can also work on others' posts with `edit_others_posts`. Setting Audience requires permission to assign tags.
+- **Proofreading:** Viewing or changing the status requires `edit_post` for that article. A narrator who needs to see other authors' drafts normally needs Editor access.
+- **Unlinked imports:** See [section 3.2](#32-visibility-and-ownership) for the read-only exception and **Installation and Integration Guide, section 8.2** for the full permissions table.
 
 #### What the editor saves
 
@@ -256,20 +266,26 @@ For label mapping, compare `src/Ingestion/Post_Ingestion_Worklist.php` with `src
 
 #### From saved post to searchable record
 
-1. **Read the source.** `Post_Ingestion_Post_Source` prepares the saved article and any transcript. The vocabulary reader supplies the current topics and keywords. A metadata draft is separate from the public post.
-2. **Generate a proposal.** `Post_Ingestion_Analyzer` sends the text and vocabulary to OpenAI. `Post_Ingestion_Proposal_Validator` checks the returned description, summary, topics and keywords. A ready proposal has not yet changed the index.
-3. **Request approval.** A publisher submits a reviewed proposal, or the automatic worker submits a validated one. `Post_Ingestion_Review_Workflow` checks that the proposal is current. The next step depends on whether an approved record already exists.
+1. **Read the source.** `Post_Ingestion_Post_Source` prepares the saved article and any transcript. The vocabulary reader supplies topics and keywords.
+2. **Generate a proposal.** `Post_Ingestion_Analyzer` sends the input to OpenAI. `Post_Ingestion_Proposal_Validator` checks the response. The live index has not changed.
+3. **Request approval.** A publisher or the automatic worker submits a ready proposal. A held proposal needs review. `Post_Ingestion_Review_Workflow` checks the following before writing.
+
+#### What changed since generation?
+
+- **Article:** Compare the saved ID, title, URL, author, publication date and normalized text, including any transcript. If the source changed, regenerate from the saved post.
+- **Proposal:** If someone edited the proposal, reload it before approving. If the live record changed underneath a revision, cancel the revision and start from the current approved version.
+- **Vocabulary:** `_termVersions` in `proposal_json` records selected topic and keyword definitions. A changed definition still in use requires regeneration. Unrelated terms and keyword counts do not. Older drafts without these fingerprints use the full `taxonomy_version` check. See [section 6.4](#64-locate-the-failing-request).
 
 #### When the vector is prepared
 
 | Operation | Order of events and recovery |
 | --- | --- |
-| **First approval** | The plugin saves approved metadata first, then requests the vector. If that request fails, the metadata stays approved. Retry the vector without generating the metadata again. |
-| **Revision of approved metadata** | The plugin prepares the replacement vector or reuses a valid one before saving the revision. If preparation fails, the previous metadata and vector stay live. Correct the problem and retry the revision. |
+| **First approval** | Save the metadata, then request the vector. If it fails, the metadata stays approved. Retry only the vector. |
+| **Revision** | Prepare or reuse the vector before saving. If preparation fails, the previous metadata and vector stay live. Retry approval. |
 
 The plugin can reuse a vector when the title and summary fingerprint, model and dimensions still match. An article assigned to `Ignore` does not require a vector.
 
-`Post_Ingestion_Approval_Writer` saves the search record, relationships and search terms in a transaction. The workflow clears search caches after a successful write. If another change supersedes an open revision, start again from the current approved record.
+`Post_Ingestion_Approval_Writer` rechecks selected topics under lock and saves the record, relationships and search terms in a transaction. Success invalidates the search caches.
 
 #### Unpublishing and permanent deletion
 
@@ -372,14 +388,14 @@ If a control is missing or a job does not start, check the hook before changing 
 
 ### 5.2 Form submissions and REST requests
 
-The editor and `assets/js/post-ingestion-progress.js` use REST for metadata generation. Without JavaScript, the progress page offers a form that submits to `admin-post.php`.
+The editor and `assets/js/post-ingestion-progress.js` use REST. Without JavaScript, the progress form uses `admin-post.php`.
 
 #### Administrative actions
 
 | Hook or route | Where the request goes |
 | --- | --- |
-| `admin_post_ehrman_ingestion_*` | `admin-post.php` dispatches Post Metadata actions to `Post_Ingestion_Admin_Actions`. |
-| `load-{screen}` | `Admin_Menu` connects Manage Topics to `Topic_Organization_Page::save()` and Post Metadata to `Post_Ingestion_Page::prepare_progress()`. |
+| `admin_post_ehrman_ingestion_*` | `Post_Ingestion_Admin_Actions` handles Post Metadata forms. |
+| `load-{screen}` | `Topic_Organization_Page::save()` or `Post_Ingestion_Page::prepare_progress()`. |
 | `admin_post_ehrman_organization_export` | `Organization_Export_Page` checks Manage Topics access for both PDF and CSV. |
 | `wp_ajax_ehrman_public_preview` | `Post_Public_Preview::editor_action()` handles cutoff changes in the editor. |
 | `wp_ajax_ehrman_post_video` | `Post_Video::preview()` handles video preview requests. |
@@ -387,17 +403,52 @@ The editor and `assets/js/post-ingestion-progress.js` use REST for metadata gene
 
 #### REST namespace: ehrman-discovery/v1
 
-Use the URLs supplied by WordPress. The first three rows are public; the remaining two require permission to manage the selected post.
+Use the URLs supplied by WordPress. The first three rows are public. The last two require post access.
 
 | Hook or route | Purpose |
 | --- | --- |
-| `GET /status` | Public status response. |
+| `GET /status` | Plugin and schema versions, database connectivity, import state and table counts. |
 | `GET /suggestions`, `GET /search` | Suggest terms and return matching articles. |
 | `POST /semantic-search` | Submit an Ask AI question and return ranked results. |
 | `GET /ingestion/post/{id}` | Protected: read metadata status for a local post. |
 | `POST /ingestion/post/{id}/{action}` | Protected: `analyze`, `reanalyze`, `approve`, `edit-metadata`, `retry-embedding` or `cancel-revision`. |
 
-`Post_Ingestion_REST_Controller` checks access to the local WordPress post identified by `{id}`. Cookie-authenticated editor requests also need a WordPress REST nonce.
+`Post_Ingestion_REST_Controller` checks access to the local post. Cookie-authenticated editor requests also require a WordPress REST nonce.
+
+Next: [Public response fields](#what-a-signed-out-visitor-receives), [Ask AI request limit](#ask-ai-request-limit) and [AI Analytics actions](#ai-analytics-actions).
+
+<!-- page -->
+
+### 5.2 Form submissions and REST requests (continued)
+
+#### What a signed-out visitor receives
+
+The plugin checks publication status, not membership. Check the public response as well as the screen.
+
+| Hook or route | Public response |
+| --- | --- |
+| `GET /suggestions` | Labels, normalized terms, post counts, modes, topic flags and descriptions. |
+| `GET /search` | Matching `posts`, terms, sort order, counts and pagination. |
+| `POST /semantic-search` | `posts`, `broader.posts`, scores, counts, review outcome, notice and request IDs. |
+
+**Article fields.** Both search routes return the matching `external_posts` fields: `id`, `source_wp_id`, `wordpress_post_id`, `title`, `url`, `url_hash`, `author`, `date_text`, `published_at`, `description` and `search_summary`. Ask AI removes the vector, its magnitude and its content fingerprint.
+
+**Treat summaries as public.** `assets/src/js/results.js` displays `description`, but visitors also receive `search_summary` for restricted articles. Post bodies and transcripts are not result fields.
+
+#### Ask AI request limit
+
+Except in `local` environments, `src/Http/Semantic_Ask_AI_REST_Controller.php` counts requests by `REMOTE_ADDR`. Each accepted request restarts a five-minute timer. After 20 requests, further requests return **429** until the timer expires. A 429 does not restart it. Behind a proxy, check whether readers share an address.
+
+#### AI Analytics actions
+
+`src/Analytics/AI_Analytics_Page.php` registers these actions on `admin-post.php`. Both require `manage_options` and an action-specific WordPress nonce.
+
+| Hook or route | Handler and effect |
+| --- | --- |
+| `admin_post_ehrman_ai_analytics_csv` | `export_csv()` passes the selected dataset and filters to `AI_Analytics_Exporter`. |
+| `admin_post_ehrman_ai_analytics_reset` | `reset_test_analytics()` delegates to `AI_Analytics_Reset_Handler`. It deletes active Ask AI questions and linked reviews and usage, then invalidates search caches. |
+
+**Reset is destructive.** It is not limited to the displayed date range or to sample questions. It leaves post metadata costs and retired search methods intact.
 
 <!-- page -->
 
@@ -435,23 +486,24 @@ For controls or result markup, follow the renderer and template in [section 2.3]
 
 ### 6.1 Publishing and metadata problems
 
-Reproduce the symptom in a private sandbox with the affected role. Record the local post ID, time and screen. Use [section 2.3](#23-find-a-screen-in-the-source) for the screen files and [section 3.5](#35-read-a-metadata-jobs-status) for job states. See [section 6.6](#66-package-and-verify-the-repair) for regression checks.
+Reproduce the issue in a private sandbox with the affected role. Record the post ID, time and screen. See [section 2.3](#23-find-a-screen-in-the-source) for files, [section 3.5](#35-read-a-metadata-jobs-status) for states and [section 6.6](#66-package-and-verify-the-repair) for retesting.
 
 #### Editor and access
 
 | Reported problem | Confirm the cause, correct it and retest |
 | --- | --- |
-| **Imported record is read-only** | Check `wordpress_post_id` and publication status before changing permissions. For an unlinked record, inspect `build()` in `src/Import/Post_Link_Plan.php`. Resolve the mismatch and preview again. For a linked article, check `can_manage()` in `src/Ingestion/Post_Ingestion_Access.php`. Verify the owner can edit and another Author cannot. |
-| **Audience error or incorrect cutoff** | If access is uncertain, return the post to Draft and notify the administrator. <br> **Audience:** `save()` in `src/Ingestion/Post_Publisher_Audience.php` runs on `wp_after_insert_post`, after WordPress saves the post. A tag error does not undo publication. Check for a missing new tag or an old tag that remains. <br> **Cutoff:** Check the codes and rule ID. Trace placement to `apply()` in `src/Ingestion/Post_Public_Preview_Content.php`. <br> Verify membership rules in signed-out, Gold and Platinum sessions. |
+| **Imported record is read-only** | Check `wordpress_post_id`. If unlinked, inspect `build()` in `src/Import/Post_Link_Plan.php`, resolve the mismatch and preview again. Otherwise check publication status and `Post_Ingestion_Access::can_manage()`. Verify access as the owner and another Author. |
+| **Audience error or incorrect cutoff** | If access is uncertain, return the post to Draft and notify the administrator. <br> **Audience:** `save()` in `src/Ingestion/Post_Publisher_Audience.php` runs after WordPress saves the post. Tag errors do not undo publication. Check for missing or old tags. <br> **Cutoff:** Verify the codes and rule ID. Check `apply()` in `src/Ingestion/Post_Public_Preview_Content.php`. Test signed-out, Gold and Platinum access. |
 | **Media post stays in draft** | Check `guard_publication()` in `src/Ingestion/Post_Metadata_Text.php`. A video URL alone is not analysis text. Add a summary or transcript and save. Verify Automatic can publish and the transcript stays private. |
 
 #### Generation and approval
 
 | Reported problem | Confirm the cause, correct it and retest |
 | --- | --- |
-| **Automatic mode did not run** | Check the mode and publisher at first publication. Use [section 6.3](#63-trace-a-stalled-automatic-job) to distinguish no job from a delayed or failed job. Test the fix on a new post, not an update. |
+| **Automatic mode did not run** | Check mode and publisher at first publication. Trace the job in [section 6.3](#63-trace-a-stalled-automatic-job). Retest with a new post, not an update. |
 | **Generated proposal is rejected** | Read the rejection message. Compare `analyze()` in `src/Ingestion/Post_Ingestion_Analyzer.php` with `validate()` in `src/Ingestion/Post_Ingestion_Proposal_Validator.php`. Align the prompt and rule; bump `PROMPT_VERSION` in `src/Ingestion/Post_Ingestion_Settings.php` if instructions change. Verify a valid proposal reaches review. |
-| **Vector fails during approval** | Read `embedding_error` and follow `approve()` in `src/Ingestion/Post_Ingestion_Review_Workflow.php`. Correct the provider or configuration error. For first approval, retry just the vector. For a revision, confirm the old result remains available, then retry the revision. See [section 4.3](#43-generate-approve-and-revise-metadata). |
+| **First vector fails** | The metadata stays `approved`. For a `pending` vector, read `embedding_error`. Fix the cause and choose **Retry Vector** in the editor or **Retry semantic vector** in Post Metadata. Verify completion. |
+| **Revision vector fails** | Read the approval notice or REST error, not `embedding_error`. Check `approve()` in `src/Ingestion/Post_Ingestion_Review_Workflow.php`. Confirm the old version is live. Fix the cause, retry approval and verify the replacement ([section 4.3](#43-generate-approve-and-revise-metadata)). |
 
 <!-- page -->
 
@@ -512,32 +564,34 @@ Restore the scheduler if needed. Recheck the row: a late worker may have finishe
 
 ### 6.4 Locate the failing request
 
-#### Capture only what you need
-
-1. **Browser:** Record the endpoint, method, HTTP status and error code in the Network panel. No request? Check the console and the script in [section 2.3](#23-find-a-screen-in-the-source).
-2. **Server:** Match timestamps with PHP, WordPress and scheduled worker logs.
-3. **Database:** Use draft IDs ([section 6.3](#63-trace-a-stalled-automatic-job)) or request IDs ([section 4.5](#45-distinguish-cached-and-fresh-results)). Never share full rows, request headers, keys, private questions or article text.
+Record the endpoint, method, HTTP status, error code and time. Check browser and worker logs. Match draft IDs ([section 6.3](#63-trace-a-stalled-automatic-job)) or request IDs ([section 4.5](#45-distinguish-cached-and-fresh-results)). Keep rows, headers, keys, questions and article text private.
 
 #### Editor and metadata errors
 
-`src/Http/Post_Ingestion_REST_Controller.php` translates service errors into HTTP responses.
+HTTP codes below apply to `src/Http/Post_Ingestion_REST_Controller.php`, not form redirects.
 
 | Code or message | Interpretation and next action |
 | --- | --- |
-| `ehrman_ingestion_forbidden` | **403.** Verify `publish_posts` and `edit_post` for this post and account. Do not bypass capability checks. |
-| `ehrman_ingestion_review_changed` | **409.** The proposal changed. Reload it before editing; do not resubmit an old form. |
-| `ehrman_ingestion_source_changed` | **409.** The article changed. Regenerate from the current saved post before approval. |
-| `ehrman_ingestion_invalid_output` | The analyzer could not accept the structured response. Check the validation message and prompt before retrying. |
-| `ehrman_ingestion_output_limit` | The expanded response limit was reached. Check the output budget and requested fields before retrying. |
+| `ehrman_ingestion_forbidden` | **403.** Check `publish_posts` and `edit_post`. |
+| `ehrman_ingestion_analysis_active` | **409.** Reload. Check worker status and permissions. |
+| `ehrman_ingestion_review_changed` | **409.** Reload the proposal. If the live version changed, cancel and restart the revision. |
+| `ehrman_ingestion_unpublished` | **409.** Check that the linked post is published. |
+| `ehrman_ingestion_source_changed` | **409.** Regenerate from the saved article. |
+| `ehrman_ingestion_taxonomy_changed` | **400.** Regenerate after a definition change ([section 4.3](#43-generate-approve-and-revise-metadata)). |
+| `ehrman_ingestion_invalid_proposal` | **400.** Check the message. Use existing terms and retain at least one topic. |
+| `ehrman_ingestion_duplicate` | **400.** Check the source ID and URL for an existing entry before creating another. |
+| `ehrman_ingestion_embedding_failed` | **400.** Revision not saved. Retry as in [section 6.1](#61-publishing-and-metadata-problems). |
+| `ehrman_ingestion_invalid_output` | Compare the AI response with the validation rules. |
+| `ehrman_ingestion_output_limit` | Check the response budget and requested fields. |
 
 #### Ask AI errors and fallback
 
 | Code or message | Interpretation and next action |
 | --- | --- |
-| `ehrman_ai_semantic_rate_limit` | **429.** The plugin temporarily limited questions. Wait before testing again. |
-| `ehrman_embedding_not_configured` | **503.** Check server-side credentials for the process making the request. Never print the key. |
-| `ehrman_semantic_index_empty` | **503.** No usable results. Check vector coverage (Installation and Integration Guide, section 7.1). |
-| `ehrman_ai_refine_invalid` | Invalid review. Even **200** can mean a fallback to broader matches. Check the review error and notice. |
+| `ehrman_ai_semantic_rate_limit` | **429.** Wait five minutes. See the [request limit](#ask-ai-request-limit) in 5.2. |
+| `ehrman_embedding_not_configured` | **503.** Check the server-side key without logging it. |
+| `ehrman_semantic_index_empty` | **503.** Check vector coverage in [section 3.2](#32-visibility-and-ownership). |
+| `ehrman_ai_refine_invalid` | A **200** response can still be a fallback. Check the review error and notice. |
 
 <!-- page -->
 
@@ -565,7 +619,7 @@ composer check
 #### Public JavaScript and CSS
 
 1. **Obtain the matching checkout.** Ask the release maintainer for repository access or a complete checkout at `sourceCommit` in `release.json`. The plugin ZIPs do not contain the repository build tools.
-2. **Edit that checkout.** Open the plugin folder under `wordpress-plugin/`. Change files under `assets/src/js/` or `assets/src/css/`. If you started in `plugin-source.zip`, transfer your edits from `ehrman-blog-search/` to the checkout first.
+2. **Edit the checkout.** Work in `wordpress-plugin/ehrman-blog-discovery/` under `assets/src/js/` or `assets/src/css/`. Transfer any edits from `plugin-source.zip` first. Keep the checkout's entry filename until packaging (see [section 6.6](#66-package-and-verify-the-repair)).
 3. **Build and check.** Run these commands at the repository root with Node.js 22 and npm:
 
 ```sh
@@ -584,28 +638,29 @@ See `assets/README.md` for import order and checks. Keep both generated files wi
 
 #### Build a replacement plugin ZIP
 
-For a plugin fix, retain the original release and a clean copy of the changed source. Update the release version consistently. For site-only CSS, test the theme change without replacing the plugin.
+Keep the original release. Update the plugin version for a code fix. Site-only CSS needs no plugin ZIP.
 
-1. **Stage the runtime files.** Create a clean `ehrman-blog-search/` folder. Copy `ehrman-blog-search.php`, `readme.txt`, `uninstall.php` and the complete `src/`, `templates/`, `assets/` and `docs/` directories from the checked plugin. Keep the bundled export library under `assets/vendor/`.
-2. **Inspect the ZIP.** Compress that folder as `ehrman-blog-search.zip`. Its first level must be the single plugin folder, with the main PHP file immediately inside. Exclude the root Composer `vendor/` directory, development tools, secrets, test data and the separate search data package.
-3. **Rehearse an upgrade.** Back up a private sandbox. Record versions, links and vector coverage. Follow section 7.4 of the Installation and Integration Guide. Do not repeat the initial import. Reproduce the issue with the same role and data.
+1. **Choose the entry file.** `plugin-source.zip` already has `ehrman-blog-search.php`. From a checkout, copy `wordpress-plugin/ehrman-blog-discovery/ehrman-blog-discovery.php` as `ehrman-blog-search.php` in the package only. The release builder does this automatically.
+2. **Stage the plugin.** Put that one entry file, `readme.txt`, `uninstall.php`, `src/`, `templates/`, `assets/` and `docs/` in a clean `ehrman-blog-search/` folder. Include `assets/vendor/` but exclude root `vendor/`, development tools, secrets and search data.
+3. **Inspect the ZIP.** In `ehrman-blog-search.zip`, verify one top-level folder and one entry file: `ehrman-blog-search/ehrman-blog-search.php`.
+4. **Rehearse the upgrade.** Follow section 7.4 of the Installation and Integration Guide on a backed-up sandbox. Do not repeat the initial import.
 
 #### Choose regression tests
 
-Repeat the failing scenario first. Use the **Testing Guide** for publishing and membership checks. Check public pages on desktop and mobile. Obtain approval for any AI charges.
+Use the **Testing Guide** with the same role and data. Obtain approval for AI charges.
 
 | Changed area | What to verify after a fix |
 | --- | --- |
-| Search pages and ranking | Repeat the affected query and an unrelated one. Verify all three tools using sections 5.1 and 5.2 of the Installation and Integration Guide. |
-| Permissions and import links | Compare access as the author, an Editor and another Author. Check linked articles using step 4.4.3 of the Installation and Integration Guide. |
-| Editor and proofreading | Check that drafts, images and proofreading status persist across the handoff. |
+| Search pages and ranking | Test all three tools on desktop and mobile with two queries (Installation and Integration Guide, sections 5.1 and 5.2). |
+| Permissions and import links | Compare the owner, an Editor and another Author. Verify links per Installation and Integration Guide step 4.4.3. |
+| Editor and proofreading | Confirm drafts, images and proofreading status persist. |
 | Metadata workflows | Verify who can manage metadata and confirm a scheduled post generates metadata when it goes live. |
 | Video and transcript | Verify playback, transcript privacy and the transcript requirement for a video without text. |
 | Audience and preview | Verify tags and cutoffs in separate reader sessions. |
 
-**For administration fixes**, compare an Editor and an Administrator. Both can export the topic structure as PDF or CSV and see the same questions, AI reviews and per-post costs. Only the Administrator can change the structure or settings, export AI reports or reset analytics.
+**Administration:** Editors and Administrators can export the topic structure and read full AI reports. Only Administrators can change topics or settings, export AI reports or reset analytics.
 
-**Pass:** The issue is fixed, other workflows still work and editorial changes are intact. Record the release, evidence and skipped tests. If verification fails, follow section 6.4 of the Installation and Integration Guide.
+**Pass:** Confirm the fix and preserve editorial changes. Record results and skipped tests. For recovery, follow section 6.4 of the Installation and Integration Guide.
 
 <!-- page -->
 
