@@ -55,8 +55,30 @@ $unknown  = $metadata ? $summary['unknown'] : $overview['metadata']['unknown'] +
 		<table class="widefat striped" style="min-width:560px" data-ebd-cost-overview>
 			<thead><tr><th><?php echo esc_html__( 'Activity', 'ehrman-blog-discovery' ); ?></th><th><?php echo esc_html__( 'Total cost', 'ehrman-blog-discovery' ); ?></th><th><?php echo esc_html__( 'Questions / runs', 'ehrman-blog-discovery' ); ?></th><th><?php echo esc_html__( 'Average cost', 'ehrman-blog-discovery' ); ?></th></tr></thead>
 			<tbody>
-				<tr><td><a href="<?php echo esc_url( $view['activities']['ask-ai'] ); ?>"><?php echo esc_html__( 'Ask AI', 'ehrman-blog-discovery' ); ?></a></td><td><?php echo esc_html( AI_Cost_Renderer::money( $overview['search']['total_cost'] ) ); ?></td><td><?php echo esc_html( number_format_i18n( $overview['search']['questions'] ) . ' ' . __( 'questions', 'ehrman-blog-discovery' ) ); ?></td><td><?php echo esc_html( AI_Analytics_Renderer::cents( $overview['search']['average_question'] ) . ' ' . __( 'per question', 'ehrman-blog-discovery' ) ); ?></td></tr>
-				<tr><td><a href="<?php echo esc_url( $view['activities']['post-metadata'] ); ?>"><?php echo esc_html__( 'Post Metadata', 'ehrman-blog-discovery' ); ?></a></td><td><?php echo esc_html( AI_Cost_Renderer::money( $overview['metadata']['total'] ) ); ?></td><td><?php echo esc_html( number_format_i18n( $overview['metadata']['runs'] ) . ' ' . __( 'generation runs', 'ehrman-blog-discovery' ) ); ?></td><td><?php echo esc_html( AI_Analytics_Renderer::cents( $overview['metadata']['average'] ) . ' ' . __( 'per run', 'ehrman-blog-discovery' ) ); ?></td></tr>
+				<tr>
+					<td><a href="<?php echo esc_url( $view['activities']['ask-ai'] ); ?>"><?php echo esc_html__( 'Ask AI', 'ehrman-blog-discovery' ); ?></a></td>
+					<td><?php echo esc_html( AI_Cost_Renderer::money( $overview['search']['total_cost'] ) ); ?></td>
+					<td>
+						<?php
+						$questions = $overview['search']['questions'];
+						/* translators: %s: number of Ask AI questions. */
+						echo esc_html( sprintf( _n( '%s question', '%s questions', $questions, 'ehrman-blog-discovery' ), number_format_i18n( $questions ) ) );
+						?>
+					</td>
+					<td><?php echo esc_html( AI_Analytics_Renderer::cents( $overview['search']['average_question'] ) . ' ' . __( 'per question', 'ehrman-blog-discovery' ) ); ?></td>
+				</tr>
+				<tr>
+					<td><a href="<?php echo esc_url( $view['activities']['post-metadata'] ); ?>"><?php echo esc_html__( 'Post Metadata', 'ehrman-blog-discovery' ); ?></a></td>
+					<td><?php echo esc_html( AI_Cost_Renderer::money( $overview['metadata']['total'] ) ); ?></td>
+					<td>
+						<?php
+						$runs = $overview['metadata']['runs'];
+						/* translators: %s: number of post metadata generation runs. */
+						echo esc_html( sprintf( _n( '%s generation run', '%s generation runs', $runs, 'ehrman-blog-discovery' ), number_format_i18n( $runs ) ) );
+						?>
+					</td>
+					<td><?php echo esc_html( AI_Analytics_Renderer::cents( $overview['metadata']['average'] ) . ' ' . __( 'per run', 'ehrman-blog-discovery' ) ); ?></td>
+				</tr>
 			</tbody>
 		</table>
 		</div>

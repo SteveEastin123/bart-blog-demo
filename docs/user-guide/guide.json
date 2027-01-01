@@ -158,8 +158,8 @@
           ["Needs text", "Select Add text to open the post. Add article text or a transcript, save the post, then create metadata. See <a href=\"#audience-cutoff\">Section 2.2</a>."],
           ["Generating", "Allow the current request to finish. Reopen or refresh the status page later; do not repeatedly submit new requests."],
           ["Needs approval", "Open the review, check the fields, and approve them."],
-          ["Failed", "Open the details and read the message. If only the vector failed, retry the vector instead of regenerating the metadata."],
-          ["Vector error", "Use Retry Vector in the editor, or Retry semantic vector on the detail page, when offered. This retries the vector stage without regenerating the metadata."],
+          ["Status: Failed<br/>Vector: Not requested", "Select <b>View</b> and read the error message. Once the problem is resolved, select <b>Regenerate Metadata</b> if available."],
+          ["Status: Failed<br/>Vector: Pending", "Select <b>View</b>. If the metadata is approved, select <b>Retry semantic vector</b> there or <b>Retry Vector</b> in the editor. Do not regenerate the metadata. Check that both columns change to <b>Complete</b>."],
           ["Not applicable", "An excluded post does not need a vector. For example, a media post with only a very brief introduction may be classified as Ignore and not indexed for Ask AI."]
         ]},
         {"type": "h2", "text": "Changing approved metadata"},
@@ -310,7 +310,7 @@
         ]},
         {"type": "image", "file": "generation-detail.png", "height": 145, "display_width": 567, "caption": "This run includes two calls: one to generate metadata and one to create the post vector."},
         {"type": "h2", "text": "A run is not the same as a post"},
-        {"type": "p", "text": "Regenerating metadata for the same article starts a new run. Retries within a run count toward its cost but do not start another run."},
+        {"type": "p", "text": "Regenerating metadata starts a new run. Approving an edited summary can start a separate run to update the vector without analyzing the article again. Retries count toward the original run's cost, not as new runs."},
         {"type": "bullets", "items": [
           "Small vector charges can round to <b>$0.0000</b>; that display does not always mean the work was free.",
           "A failed attempt may still have a recorded charge. Follow any warning about missing usage or incomplete estimates.",

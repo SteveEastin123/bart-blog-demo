@@ -11,6 +11,7 @@ use EhrmanBlogDiscovery\AI_Cost_Renderer;
 use EhrmanBlogDiscovery\AI_Refinements;
 use EhrmanBlogDiscovery\AI_Requests;
 use EhrmanBlogDiscovery\AI_Usage;
+use EhrmanBlogDiscovery\Template;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit( 1 );
@@ -44,6 +45,27 @@ $render_dashboard = static function ( array $values, int $page = 1, bool $was_re
 		ob_end_clean();
 	}
 };
+
+// Keep the two counts independent so a row using the other activity's count also fails.
+foreach ( array(
+	array( 0, 2, '0 questions', '2 generation runs' ),
+	array( 1, 0, '1 question', '0 generation runs' ),
+	array( 2, 1, '2 questions', '1 generation run' ),
+) as [ $questions, $runs, $question_label, $run_label ] ) {
+	$overview = $dashboard_dom( Template::render( 'admin/analytics/costs.php', array(
+		'tab' => 'overview', 'navigation' => '', 'filters' => $filters, 'periods' => array(),
+		'metrics' => array(), 'summary' => array(), 'clear_url' => '',
+		'activities' => array( 'ask-ai' => '', 'post-metadata' => '' ),
+		'overview' => array(
+			'search' => array( 'questions' => $questions, 'total_cost' => 0, 'average_question' => 0, 'unknown' => 0 ),
+			'metadata' => array( 'runs' => $runs, 'total' => 0, 'average' => 0, 'unknown' => 0 ),
+		),
+	) ) );
+	$rows = '//table[@data-ebd-cost-overview]/tbody/tr';
+	$assert_same( $question_label, $overview->evaluate( "normalize-space({$rows}[td/a='Ask AI']/td[3])" ), 'Incorrect question count in the Overview table.' );
+	$assert_same( $run_label, $overview->evaluate( "normalize-space({$rows}[td/a='Post Metadata']/td[3])" ), 'Incorrect generation run count in the Overview table.' );
+}
+
 $assert( false !== $wpdb->query( 'START TRANSACTION' ), 'Could not start analytics test transaction.' );
 try {
 	wp_set_current_user( (int) $status_admins[0] );

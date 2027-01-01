@@ -56,7 +56,7 @@ Both `ehrman-blog-search.zip` and `plugin-source.zip` use `ehrman-blog-search/` 
 
 ### 2.3 Find a screen in the source
 
-Select a colored path for its entry in [section 7](#7-source-file-inventory). `src/Core/Admin_Menu.php` checks menu access in `view_capability()`. Authors can open Post Metadata and Guide & System Info. Editors can also view and export the topic structure and read full AI reports. Topic changes, settings, AI exports and resets require `manage_options`. For post ownership and proofreading, see [section 4.2](#42-publish-now-or-on-schedule) and **Installation and Integration Guide, section 8.2**.
+Select a colored path for its entry in [section 7](#7-source-file-inventory). For post ownership and proofreading, see [section 4.2](#42-publish-now-or-on-schedule). To change who can view a screen, save changes or download a report, see [section 5.4](#54-changing-access-permissions). The **Installation and Integration Guide, section 8.2** lists the standard roles for each task.
 
 | Blog Search menu | Entry point and related files |
 | --- | --- |
@@ -448,7 +448,7 @@ Except in `local` environments, `src/Http/Semantic_Ask_AI_REST_Controller.php` c
 | `admin_post_ehrman_ai_analytics_csv` | `export_csv()` passes the selected dataset and filters to `AI_Analytics_Exporter`. |
 | `admin_post_ehrman_ai_analytics_reset` | `reset_test_analytics()` delegates to `AI_Analytics_Reset_Handler`. It deletes active Ask AI questions and linked reviews and usage, then invalidates search caches. |
 
-**Reset is destructive.** It is not limited to the displayed date range or to sample questions. It leaves post metadata costs and retired search methods intact.
+**Reset is destructive.** It is not limited to the displayed date range or to sample questions. It leaves post metadata costs and retired search methods intact. See [section 5.4](#54-changing-access-permissions) to change export access separately.
 
 <!-- page -->
 
@@ -479,6 +479,57 @@ For controls or result markup, follow the renderer and template in [section 2.3]
 **Queued but not running:** Verify that the event runs, the draft still exists and its publisher still has access. After a failed run, check the saved source and the recorded error. Do not republish to retry.
 
 > Keep API keys, transcripts and private article text out of debugging output.
+
+<!-- page -->
+
+### 5.4 Changing access permissions
+
+A WordPress **role** groups permissions. A **capability** is the permission the code checks. For example, Editors can read AI reports because they have `edit_others_posts`. Downloading those reports requires a different capability, `manage_options`, which Editors normally lack.
+
+**Start with the action, not the menu.** Check the code that displays the control and the code that handles the request. Hiding a button does not prevent a direct request. Showing it does not authorize the action.
+
+#### Where the plugin checks access
+
+| Activity | Current rule and source |
+| --- | --- |
+| Open Blog Search, Post Metadata or Guide & System Info | `src/Core/Admin_Menu.php` uses `publish_posts` for these entries. See `add_pages()` and `view_capability()`. |
+| Edit a post with the custom form or manage its metadata | `src/Ingestion/Post_Ingestion_Access.php`: `can_manage()` requires `publish_posts` and `edit_post` for that post. For unlinked imports, see [section 3.2](#32-visibility-and-ownership). |
+| View or change Proofreading Status | `src/Ingestion/Post_Proofreading_Status.php` checks `edit_post` for the individual post, including when displaying the status in All Posts. |
+| View Manage Topics or AI Analytics | `src/Core/Admin_Menu.php`: `view_capability()` accepts `edit_others_posts` or `manage_options`. |
+| Export the topic structure | `src/Browse/Organization_Export_Page.php` uses the same permission as viewing Manage Topics for PDF and CSV. |
+| Change topics, categories or subject areas | `src/Browse/Topic_Organization_Page.php` and the relevant service check `manage_options`. Deletion also requires Allow Deletion and the relationship safeguards. |
+| Change publishing defaults | `src/Core/Plugin.php`: `render_admin_page()` requires `manage_options`. WordPress also checks access when saving through `/wp/v2/settings`. |
+| Export AI reports or reset analytics | `src/Analytics/AI_Analytics_Page.php` checks `manage_options` for exports. `src/Analytics/AI_Analytics_Reset_Handler.php` checks it separately for reset. |
+
+Do not grant `manage_options` just to enable one download. The [export example](#example-allow-editors-to-export-metadata-costs) shows how to change only that action. Check custom roles too: a capability check applies to everyone who has that capability.
+
+<!-- page -->
+
+### 5.4 Changing access permissions (continued)
+
+#### Example: Allow Editors to export metadata costs
+
+**Example only.** In this release, Editors can read all three AI Analytics tabs but cannot export either CSV. Suppose the site owner wants Editors to download metadata costs without exporting readers' questions or resetting analytics. This requires a code change, not a Blog Search setting.
+
+1. **Define one export rule.** In `src/Analytics/AI_Analytics_Page.php`, add a shared check such as `can_export( $dataset )`. Keep both exports available to users with `manage_options`. For other users, require both `current_user_can( 'edit_others_posts' )` and `'post-metadata' === $dataset`.
+2. **Enforce it in the handler.** In `export_csv()`, read `$request->query_value( 'dataset' )` once. Apply the shared check to that value and pass the same value to the exporter. Keep the HTTP 403 response for denied requests and the `ehrman_ai_analytics_csv` nonce check. A valid nonce alone does not grant access.
+3. **Match the buttons to the rule.** Use the same check for **Export metadata costs CSV** in `templates/admin/analytics/costs.php` and **Export questions CSV** in `templates/admin/analytics/dashboard.php`. Do not change the reset control or its handler.
+
+**Check the default.** `src/Analytics/AI_Analytics_Exporter.php` exports questions when `dataset` is missing, empty or set to `questions`. Allow these cases for Editors only if the site owner approves both exports. Continue to reject unsupported datasets.
+
+#### Verify the change in a sandbox
+
+Use separate sessions and sample data. Check both the buttons and the download requests. These are the expected results **after the example change**, not the release defaults.
+
+| Standard role | Expected result |
+| --- | --- |
+| Author | No AI Analytics menu. Neither CSV request returns a file. |
+| Editor | All reports remain readable. Only the metadata costs CSV downloads. Question exports and reset remain unavailable. |
+| Administrator | Both CSVs download with the selected filters. Reset remains restricted to Administrators. Do not run it to test downloads. |
+
+In the Editor session, repeat the costs request with `dataset=questions`, an empty value and no dataset parameter. Keep the Editor's valid nonce. Each request must return **403** without a file. Separately, confirm that a costs request without a valid nonce fails.
+
+Before release, update the role table, Publisher Guide and role tests. See [section 6.6](#66-package-and-verify-the-repair).
 
 <!-- page -->
 
@@ -658,7 +709,7 @@ Use the **Testing Guide** with the same role and data. Obtain approval for AI ch
 | Video and transcript | Verify playback, transcript privacy and the transcript requirement for a video without text. |
 | Audience and preview | Verify tags and cutoffs in separate reader sessions. |
 
-**Administration:** Editors and Administrators can export the topic structure and read full AI reports. Only Administrators can change topics or settings, export AI reports or reset analytics.
+**Administration:** Check the approved permissions against the controls and request handlers in [section 5.4](#54-changing-access-permissions). Verify both allowed and denied actions.
 
 **Pass:** Confirm the fix and preserve editorial changes. Record results and skipped tests. For recovery, follow section 6.4 of the Installation and Integration Guide.
 
